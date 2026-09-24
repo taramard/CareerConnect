@@ -1,0 +1,74 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    line-height:1.5;
+}
+
+header, main, footer {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 16px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border-bottom: 1px solid #ccc;
+}
+
+header a {
+    margin-right: 16px;
+}
+
+.logo {
+    font-size: 24px; 
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.search {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 24px 0;
+}
+
+.search input{
+    flex: 1;
+    min-width: 180px;
+    padding: 10px;
+    font-size: 16px;
+}
+
+.search button{
+    padding: 10px 20px;
+    font-size: 16px;
+}
+
+.hero {
+    text-align: center;
+    margin-top: 32px;
+}
+
+.features {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 32px 0;
+}
+
+.features div{
+    flex: 1;
+    min-width: 200px;
+    border: 1px solid #ccc;
+    padding: 16px;
+}
+
+footer{
+    border-top: 1px solid #ccc;
+    margin-top: 32px;
+    font-size: 14px;
+}
