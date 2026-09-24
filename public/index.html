@@ -9,6 +9,7 @@
   <body>
 
     <header>
+      <!--NAVIGATION-->
       <nav>
         <a class="logo" href = "index.html">CareerConnect</a>
         <a href="#">Find jobs</a>
@@ -23,7 +24,8 @@
     </header>
 
     <main>
-      <section class="hero">
+      <!--INTRODUCTION-->
+      <section class="intro">
         <h1>Your job search, all in one place</h1>
         <p>Search for jobs, save the ones you like, and track every application.</p>
       </section>
@@ -31,15 +33,17 @@
       <!-- Search bar: not working yet-->
       <form class="search" onsubmit="event.preventDefault(); alert('Job search coming later!');">
         <input type="text" name="keywords" placeholder="Job title, keywords, or company">
-        <input type="text" name="location" placeholder="City or province" value="Montréa,QC"> <!--WHY????-->
+        <input type="text" name="location" placeholder="City or province" value="Montréal,QC"> 
         <button type="submit">Find jobs</button>
       </form>
 
-      <section class = "hero">
+      <!--Continuation of the intro-->
+      <section class = "intro">
         <p>Create an account to upload your resume and track your application.</p>
         <p><a href = "#"><button type="button">Get started</button></a></p>
       </section>
 
+      <!--FEATURES-->
       <section class = "features">
         <div>
           <h3>Manage your profile</h3>
@@ -56,6 +60,7 @@
       </section>
     </main>
 
+    <!--FOOTER-->
     <footer>
       <p>CareerConnect &copy; 2026 &ndash; SOEN 341 Team Project</p>
     </footer>
