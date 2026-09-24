@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset = "UTF-8">
+    <meta name = "viewport" content = "width = device-width, initial-scale = 1">
+    <title>CareerConnect</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+
+    <header>
+      <nav>
+        <a class="logo" href = "index.html">CareerConnect</a>
+        <a href="#">Find jobs</a>
+        <a href="#">Saved jobs</a>
+        <a href="#">My application</a>
+      </nav>
+      <nav>
+        <a href="#">Sign in></a>
+        <a href="#">Register></a>
+        <a href="#">Employers / Post a job</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1>Your job search, all in one place</h1>
+        <p>Search for jobs, save the ones you like, and track every application.</p>
+      </section>
+
+      <!-- Search bar: not working yet-->
+      <form class="search" onsubmit="event.preventDefault(); alert('Job search coming later!');">
+        <input type="text" name="keywords" placeholder="Job title, keywords, or company">
+        <input type="text" name="location" placeholder="City or province" value="Montréa,QC"> <!--WHY????-->
+        <button type="submit">Find jobs</button>
+      </form>
+
+      <section class = "hero">
+        <p>Create an account to upload your resume and track your application.</p>
+        <p><a href = "#"><button type="button">Get started</button></a></p>
+      </section>
+
+      <section class = "features">
+        <div>
+          <h3>Manage your profile</h3>
+          <p>Create a profile and upload your resume.</p>
+        </div>
+        <div>
+          <h3>Track your applications</h3>
+          <p>See the status of each application: Applied, Interview, Offered, or Rejected.</p>
+        </div>
+        <div>
+          <h3>Save jobs</h3>
+          <p>Keep the jobs you are interested in so you can come to them.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>CareerConnect &copy; 2026 &ndash; SOEN 341 Team Project</p>
+    </footer>
+      
+  </body>
+</html>
