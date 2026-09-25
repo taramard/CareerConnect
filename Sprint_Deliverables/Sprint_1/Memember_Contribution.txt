@@ -1,4 +1,7 @@
-Tara: 
+Tara: Set up the Github, added all the contributors. 
+Created the folder organization and seperation for the repository. 
+Created one User Story (US-12)
+Modified 2 Generated User Stories (US-9 and US-10)
 
 Elsa:
 
