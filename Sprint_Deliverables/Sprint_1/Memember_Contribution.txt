@@ -3,7 +3,11 @@ Created the folder organization and seperation for the repository.
 Created one User Story (US-12)
 Modified 2 Generated User Stories (US-9 and US-10)
 
-Elsa:
+Elsa: 
+Created the frontend and backend for the Login and Signup pages.
+Organize and wrote the meeting minutes.
+Created US-12.
+Modified 2 AI generated user stories (US-7 and US-8)
 
 
 Donya:
