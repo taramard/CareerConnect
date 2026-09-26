@@ -1,0 +1,50 @@
+Meeting Minutes Written by Elsa
+-----------------------------------------------------------------------------------------
+Monday the 21st of September
+Meeting Run Time: 14h till 15h
+Attendance: Adila, Amreen, Donya, Elsa, Tara. (5/5)
+
+Goals
+- Assigning Tasks to Group Members
+  = Everyone has one MAIN task to make sure gets done.
+  = Process on each task is posted in the groupchat or in-person.
+  = User stories and ai usage log is done individually.
+
+Decisions Made
+- Defined the structure of the website for Sprint 1
+  = Basic Website: HTML, CSS, JavaScript, NodeJS, Json.
+  = Two Basic Features: Login/Signup and Resume Upload.
+- Established boundaries
+  =  Work on each of our respective tasks and ask questions in the groupchat.
+  = Being active and participating in group discussions and decisions.
+  = Have everything to submit by Saturday, using Sunday as a backup day for last minute errors.
+- Workload
+  = Pull/Push requests need to be validated by at least one person before continuing.
+  = If there is too much work communicate with teamates to redistribute items.
+
+Next Meeting
+- Updates from each member on progress over the week.
+- Consult TA for questions and clarification on outline.
+- Revisiting our timeline 
+- CSS colouring and visuals to be discussed.
+-----------------------------------------------------------------------------------------
+Thursday the 24th of September
+Meeting Run Time: 16h15 till 17h55
+Attendance: Adila, Amreen, Donya, Elsa, Tara. (5/5)
+
+- Reastablishing deliverables and goals for sprint one, making it clear the distribution of work between groupmates
+- Breaking down each bullet point for grades
+- Adila Main page for career connect with a basic search feature
+- Questions for the group
+- Tara Repository set up
+- Donya Readme file
+- Any push and pull request is made in a groupchat and approved by 1 person before continuing
+- Don't remove code when modifying someone elses, put it in a comment
+- IF you want to edit someone elses section, contact them and ask them if it's okay, block out code with comments if needed, write your name above the added section and highlight it.
+- Colour scheme based off of Adilas main page
+
+Adila: Finishing up front-end for main page
+Amreen: Working on task brakedown and all information relating to the github put into an excel.
+Donya: Readme file, working on profile main
+Elsa: Login and Signup
+Tara: Repository set up, history dashboard 
