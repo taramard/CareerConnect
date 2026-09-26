@@ -54,10 +54,11 @@ app.post('/api/signup', (req, res) => {
   // Start reading file
   const users = readUsers();
 
-  // Make sure there's no duplicates
-  const alreadyExists = users.some(u => u.username === username);
+    // ! Update: Changed username -> email
+   // Make sure there's no duplicates
+  const alreadyExists = users.some(u => u.email === email);
   if (alreadyExists) {
-    return res.status(409).json({ error: 'That username is already taken.' });
+    return res.status(409).json({ error: 'That email is already registered.' });
   }
 
   // CREATE NEW USER !!!!!!!!!!!
