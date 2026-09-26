@@ -1,0 +1,30 @@
+Task: To generate CSS files for the login and signup
+Purpose of AI Use: To create unique designs quickly to see what best fits the vision for the website. 
+Prompt/Response: “Create 3 CSS files for the login and signup, each in a different style and colouring to give visual ideas for the structure of our website. I want each to be unique and simple. “
+AI-Suggested Content: The AI created 3 files and a colour scheme for each design. 
+Validation: Viewed each of them and decided what to keep and what to change. Parts are taken from each and combined into something more palatable for the clients preferences.
+Decision: Did not use due to them being visual unappealing after consulting with the team.
+Reflection: A good base for the formatting of the CSS files and helped decide what kind of design we want.
+Responsible Person: Elsa Lauzon
+
+Task:
+Purpose of AI Use: To generate CSS for the login and signup
+Prompt/Response: "I want my login HTML and Signup HTML to have a css that looks similar to the site indeed, same colours and formatting. I want a centralized modal that is simple and clear." 
++ Included was a copy paste of the login html for the customization of titles and headings.
+AI-Suggested Content: The AI generated css code for the login and signup pages separatly. The design was simple white with some blue accents. 
+  The AI also generated a drawing of approximately what the pages would look like with the css applied. Gave a summary of the shades of colours included.
+Validation: Tested it in my code and disliked the wideness of the buttons and shape of the modal. Adjusted the sizing to be more compact on the page and chose a more suitable font.
+Decision: Decided to keep the css under login.css, as the quality and overall shape was satisfying and was more adjusted to the vision of the site.
+Reflection: More details are required for design prompting for CSS. It helped to get the base of the CSS down and made it easier to tweak to our preferences.
+Responsible Person: Elsa Lauzon
+
+Continue....
+
+Task:
+Purpose of AI Use:
+Prompt/Response:
+AI-Suggested Content: 
+Validation: 
+Decision:
+Reflection: 
+Responsible Person: Elsa Lauzon
