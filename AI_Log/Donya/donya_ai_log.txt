@@ -1,0 +1,7 @@
+**Task ID/Title:** Creating User Story Question
+**Purpose of AI Use:** Understanding what a user story is and how to create one.
+**Chat Link or Prompt/Response:** https://chatgpt.com/share/6ab747bc-a278-83e9-b730-42f37d67b661
+**AI-Suggested Content:** Explanation of what a user story is and examples.
+**Validation:** Reviewed on September 26.
+**Decision:** Followed the format suggested for editing the AI-generated user stories and creating my own user story.
+**Reflection:** Understood the purpose and format of a user story and how to create one.
