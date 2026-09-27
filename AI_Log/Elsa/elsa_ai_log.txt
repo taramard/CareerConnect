@@ -18,13 +18,11 @@ Decision: Decided to keep the css under login.css, as the quality and overall sh
 Reflection: More details are required for design prompting for CSS. It helped to get the base of the CSS down and made it easier to tweak to our preferences.
 Responsible Person: Elsa Lauzon
 
-Continue....
-
-Task:
-Purpose of AI Use:
-Prompt/Response:
-AI-Suggested Content: 
-Validation: 
-Decision:
-Reflection: 
+Task: Connect scripts through folders.
+Purpose of AI Use: Communication of scripts through new folder distribution.
+Prompt/Response: "Help me connect the CSS, scripts, and HTML so that it fits in the new folder distribution. There's a public folder that contains a script folder, a css folder, and the html for each page. The github repo has the index.html which I will add the main.js script and it's own respective css in the css folder. What do I need to add to the scripts for communication between each file?"
+AI-Suggested Content: Generated a mockup folder distribution according to my specifications and also provided a modified one with a server folder alongside the public one. It demonstrated what to change in the directory root for each folder path. 
+Validation: I tried doing the original folder path and it didn't run because there was no communication between the sever and frontend. I tried the server and public folders seperately and it worked easily with the few suggested tweaks. Running the code just needed the extra step of accessing the folder with cd server.
+Decision: I decided to use the suggested folder structure to keep the frontend and backend of the website seperate and make it easier for modifications in the future.
+Reflection: Helped me understand the breakdown of modifying my project files to fit the github repository and everyone elses parts.
 Responsible Person: Elsa Lauzon
