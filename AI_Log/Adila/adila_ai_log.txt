@@ -22,3 +22,13 @@
 **Reflection:** The AI was more useful as a reviewer than as a code generator. It also overstated one issue at first and corrected itself when I asked, so its answers need to be checked.
 **Responsible Person:** Adila Bugra
 
+---
+
+**Task:** User Story 15 (Company/recruiter profile page)
+**Purpose of AI Use:** To polish and format my user story idea into the team's standard structure.
+**Prompt/Response:** "I have this idea for a user story: as a job seeker, I want to view a recruiter's company page (name, description, other open postings) so I know more about who I'm applying to, could you help me write it out properly, formatted like our other user stories?"
+**AI-Suggested Content:** The AI took my idea and wrote it out as a full User Story, Acceptance Criteria, and Tasks section, matching the structure used by my teammates' existing issues.
+**Validation:** Compared the polished version against my original idea to make sure it hadn't changed the meaning, and checked it against the team's existing user stories (US-09, US-10, etc.) to confirm the format matched and it wasn't duplicating an existing story.
+**Decision:** Used the AI-polished version with minor wording adjustments before posting it as a GitHub issue.
+**Reflection:** The AI was useful for formatting and wording, but the idea itself was mine. I still had to review its phrasing carefully to make sure it captured what I actually meant.
+**Responsible Person:** Adila Bugra
