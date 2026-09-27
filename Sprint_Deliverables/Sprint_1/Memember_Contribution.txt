@@ -11,7 +11,9 @@ Modified 2 AI generated user stories (US-7 and US-8)
 
 
 Donya:
-
+Created the README file, including the project description, problems and solutions, features, instructions, and team members.
+Edited 2 AI-generated user stories (US-5 & US-6).
+Created one user story (US-14).
 
 Amreen:
 
