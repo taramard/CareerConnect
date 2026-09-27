@@ -32,19 +32,31 @@ Thursday the 24th of September
 Meeting Run Time: 16h15 till 17h55
 Attendance: Adila, Amreen, Donya, Elsa, Tara. (5/5)
 
-- Reastablishing deliverables and goals for sprint one, making it clear the distribution of work between groupmates
-- Breaking down each bullet point for grades
-- Adila Main page for career connect with a basic search feature
-- Questions for the group
-- Tara Repository set up
-- Donya Readme file
-- Any push and pull request is made in a groupchat and approved by 1 person before continuing
-- Don't remove code when modifying someone elses, put it in a comment
-- IF you want to edit someone elses section, contact them and ask them if it's okay, block out code with comments if needed, write your name above the added section and highlight it.
-- Colour scheme based off of Adilas main page
+Goals
+- Re-establishing Sprint 1 Deliverables
+  = Clearly defining the deliverables and goals for Sprint 1.
+  = Breaking down each deliverable and its requirements for grading.
+  = Making the distribution of work between group members clear.
 
-Adila: Finishing up front-end for main page
-Amreen: Working on task brakedown and all information relating to the github put into an excel.
-Donya: Readme file, working on profile main
-Elsa: Login and Signup
-Tara: Repository set up, history dashboard 
+Decisions Made
+- Talked about assigned Main Tasks:
+  = Adila: Finishing the front-end for the main page with a basic search feature.
+  = Amreen: Working on the task breakdown and putting all GitHub-related information into an Excel file.
+  = Donya: Working on the README file and profile main page.
+  = Elsa: Working on the Login and Signup pages.
+  = Tara: Setting up the repository and working on the history dashboard.
+- Established GitHub Rules
+  = Any push or pull request must be discussed in the groupchat and approved by at least one person before continuing.
+  = Do not remove someone else's code when modifying their section; place removed or changed code in a comment if necessary.
+  = If you want to edit someone else's section, contact them first and ask for permission.
+  = If changes need to be made to someone else's code, block out the original code with comments if necessary.
+  = Write your name above any section of code that you add to someone else's section so changes can be identified.
+- Established Website Colour Scheme
+  = The colour scheme and visual style will be based off of Adila's main page.
+  = CSS colouring and visual elements will be kept consistent throughout the website.
+
+Next Meeting
+- Check that all the work has been completed for Sprint 1.
+- Review our work loads and processes for Sprint 1 and make modifications for Sprint 2. 
+- Deciding what features to work on next and distributing the work.
+
