@@ -2,6 +2,17 @@
 
 ---
 
+**Task:** Site-wide styling (styles.css)
+**Purpose of AI Use:** To create the CSS styling for the home page layout based on the Sprint 1 requirements.
+**Prompt/Response:** I asked the AI to build a basic HTML/CSS layout for the home page matching the assignment requirements, then asked for the CSS to be split into its own file.
+**AI-Suggested Content:** The AI generated the full styles.css file, including layout, header, search bar, features section, and footer styling.
+**Validation:** Tested the page in the browser to confirm the layout matched what was intended and looked correct across the site's pages.
+**Decision:** Used the AI-generated CSS as the base styling for the site.
+**Reflection:** Since this was a plain, non-sensitive styling task, having the AI generate it directly was efficient and saved time compared to writing it by hand.
+**Responsible Person:** Adila Bugra
+
+---
+
 **Task:** Generate 10 user stories for CareerConnect
 **Purpose of AI Use:** 10 user stories
 **Chat Link:** https://claude.ai/share/c6fcede8-674c-480b-847f-302b10cca9e1 
@@ -15,6 +26,7 @@
 
 **Task:** Resume upload (frontend and backend) and header
 **Purpose of AI Use:** To get feedback on my resume upload and header code.
+**Chat Link:** https://claude.ai/share/a369519b-6944-4635-9917-3b029f0b14b4 
 **Prompt/Response:** "i need to write a resume upload code for my website, could you help for the resume html, front end and back end?" + Included my resume.html, resume_f.js, resume_b.js, header.html and include_header.js for review.
 **AI-Suggested Content:** The AI generated its own version of the code, then reviewed mine. It pointed out a missing uploads folder, a missing cors dependency, missing file checks in the browser, and a security issue where a crafted file name could save files outside the uploads folder.
 **Validation:** Compared the feedback to my code and tested it by running both servers locally. The AI's code didn't match our routes or how we store the logged-in user.
@@ -32,3 +44,4 @@
 **Decision:** Used the AI-polished version with minor wording adjustments before posting it as a GitHub issue.
 **Reflection:** The AI was useful for formatting and wording, but the idea itself was mine. I still had to review its phrasing carefully to make sure it captured what I actually meant.
 **Responsible Person:** Adila Bugra
+
