@@ -1,0 +1,37 @@
+// Adila
+// Loads header.html into any page that has <div id="site-header"></div>
+
+fetch('header.html')
+  .then(response => response.text()) // Read as plain text
+  .then(html => { 
+    document.getElementById('site-header').innerHTML = html; 
+
+    // Now the header exists on the page
+
+    // Check if someone's logged in
+    const currentUserRaw = localStorage.getItem('currentUser');
+
+    // Grab both reference in the header
+    const loggedOutNav = document.getElementById('nav-logged-out');
+    const loggedInNav = document.getElementById('nav-logged-in');
+
+    if (currentUserRaw) {
+      // Someone is logged in: show the logged-in nav, hide the other.
+      const currentUser = JSON.parse(currentUserRaw);
+      document.getElementById('nav-username').textContent =
+        `Hi, ${currentUser.username}`;
+
+      loggedOutNav.style.display = 'none';
+      loggedInNav.style.display = '';
+
+      // Wire up the Log out link inside the header.
+      document.getElementById('nav-logout').addEventListener('click', (event) => {
+        event.preventDefault();
+        localStorage.removeItem('currentUser');
+        window.location.href = 'login.html';
+      });
+    } else {
+      // Nobody logged in: keep showing the logged-out nav (already visible).
+      loggedInNav.style.display = 'none';
+    }
+  });

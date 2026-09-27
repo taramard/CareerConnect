@@ -72,3 +72,13 @@ footer{
     margin-top: 32px;
     font-size: 14px;
 }
+
+/* Resume upload box */
+#current-resume, #upload-section {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 20px;
+  max-width: 500px;
+  margin: 16px 0;
+  background-color: #fafafa;
+}

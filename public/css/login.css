@@ -21,9 +21,7 @@ body {
   color: var(--gray-dark);
   font-family: "Segoe UI", Arial, Helvetica, sans-serif;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
+  flex-direction: column;
 }
 
 .card {
@@ -33,6 +31,7 @@ body {
   padding: 40px;
   width: 100%;
   max-width: 400px;
+  margin: 40px auto;
   text-align: center;
 }
 

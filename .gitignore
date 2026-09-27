@@ -1,3 +1,9 @@
 .DS_Store
 .env
+# Dependencies (each teammate installs their own via npm install)
 node_modules/
+
+# Auto-generated data — not something we want to share/commit
+server/resumes.json
+server/uploads/*
+!server/uploads/.gitkeep

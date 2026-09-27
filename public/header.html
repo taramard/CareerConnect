@@ -1,0 +1,23 @@
+<header>
+  <nav>
+    <a class="logo" href="index.html">CareerConnect</a>
+    <a href="resume.html">My resume</a>
+    <!--
+    <a href="#">Find jobs</a>
+    <a href="#">Saved jobs</a>
+    <a href="#">My applications</a>
+  -->
+  </nav>
+
+  <!-- Shown when nobody is logged in. -->
+  <nav id="nav-logged-out">
+    <a href="login.html">Log in</a>
+    <a href="signup.html">Sign up</a>
+  </nav>
+
+  <!-- Shown when someone is logged in. Starts hidden; include-header.js reveals whichever one applies and fills in the username. -->
+  <nav id="nav-logged-in" style="display: none;">
+    <span id="nav-username"></span>
+    <a href="#" id="nav-logout">Log out</a>
+  </nav>
+</header>
