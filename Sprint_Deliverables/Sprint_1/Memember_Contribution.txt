@@ -16,6 +16,9 @@ Edited 2 AI-generated user stories (US-5 & US-6).
 Created one user story (US-14).
 
 Amreen:
+Created the spreadsheet for the task breakdown.
+Created user story US-13.
+Polished US-01, US-02, US-03, US-04 (AI generated user stories)
 
 
 Adila:
