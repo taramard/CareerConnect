@@ -19,3 +19,8 @@ Amreen:
 
 
 Adila:
+Built a basic home page (index.html).
+Built the resume upload feature, including the frontend page (resume.html, resume_f.js) and backend (resume_b.js) with file storage.
+Created the shared header system (header.html, include_header.js) so navigation updates based on login state across all pages.
+Generated 10 AI-generated user stories.
+Created one user story (US-15)
