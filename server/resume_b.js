@@ -40,8 +40,12 @@ const storage = multer.diskStorage({
     cb(null, UPLOADS_DIR);
   },
   filename: (req, file, cb) => {
+    // Remove any folder parts ("../../") and odd characters from the name,
+    // so the file can only ever be saved inside the uploads folder.
+    const safeName = path.basename(file.originalname).replace(/[^a-zA-Z0-9._-]/g, '_');
+
     // Prefix with a timestamp so multiple users' files don't overwrite each other.
-    const uniqueName = Date.now() + '-' + file.originalname;
+    const uniqueName = Date.now() + '-' + safeName;
     cb(null, uniqueName);
   }
 });
