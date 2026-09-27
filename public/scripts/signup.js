@@ -1,4 +1,6 @@
-// signup.js (ELSA)
+// signup.js 
+// ELSA: wrote the basis of the signup.js
+// ADILE: wrote pass/user requirements and check
 
 // Pull info from the form
 const form = document.getElementById('signup-form');
@@ -15,9 +17,9 @@ form.addEventListener('submit', async (event) => {
     const password = document.getElementById('password').value;
     const confirmPassword = document.getElementById('confirmPassword').value;
 
-    //ADILA suggestion
-    //const usernamePattern = /^[a-zA-Z0-9]+$/;
-    //const passwordPattern = /^(?=.*[a-zA-Z])(?=.*\d)[a-zA-Z0-9]{4,}$/;
+    // Username and Password requirements
+    const usernamePattern = /^[a-zA-Z0-9]+$/;
+    const passwordPattern = /^(?=.*[a-zA-Z])(?=.*\d)[a-zA-Z0-9]{4,}$/;
 
     // Set account type!!
     const accountType = document.querySelector('input[name="accountType"]:checked').value;
@@ -29,13 +31,12 @@ form.addEventListener('submit', async (event) => {
         return;
     }
 
-    //ADILA
     // Validate password strength before contacting the server
-    //if (!passwordPattern.test(password)) {
-    //messageBox.textContent = 'Password must be at least 4 characters, with at least 1 letter and 1 digit.';
-    //messageBox.className = 'message error';
-    //return;
-    //}
+    if (!passwordPattern.test(password)) {
+    messageBox.textContent = 'Password must be at least 4 characters, with at least 1 letter and 1 digit.';
+    messageBox.className = 'message error';
+    return;
+    }
     
     // Contacting the server
     try {
