@@ -1,5 +1,29 @@
 Meeting Minutes Written by Elsa
 -----------------------------------------------------------------------------------------
+Thursday the 17th of September
+Meeting Run Time: 16h15 till 17h55
+Attendance: Adila, Amreen, Donya, Elsa, Tara. (5/5)
+
+Goals
+- Form group
+- Establish a means of communication
+- Discuss strengths of each member
+
+Decisions Made
+- Calls every Monday from 14h to 15h online .
+- Communication via Instagram and a google doc compiled with project information.
+- Each person discussed their preferences and strengths when it comes to developement
+- Basic tasks were assigned.
+ = Tara was in charge of setting up the repository and sharing it with the group.
+ = Elsa was in charge of book keeping.
+- Each member was to research job listing sites and get inspiration.
+- Each member watched videos on github and how to use/upload files.
+
+Next Meeting
+- Divide up the work amongst ourselves
+- Establish the layout of the website
+
+-----------------------------------------------------------------------------------------
 Monday the 21st of September
 Meeting Run Time: 14h till 15h
 Attendance: Adila, Amreen, Donya, Elsa, Tara. (5/5)
