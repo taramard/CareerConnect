@@ -96,21 +96,8 @@ npm install
 ```
 *(only needed if `node_modules` isn't there yet)*
 
-### 3. Project Structure
 
-```text
-CareerConnect/
-├── public/
-│   ├── css/
-│   │   └── styles.css
-│   ├── fonts/
-│   │   └── fonts.css
-│   ├── images/
-│   ├── scripts/
-│   └── index.html
-```
-
-### 4. Run the Application
+### 3. Run the Application
 
 This project runs across **two terminals**:
 
