@@ -1,6 +1,6 @@
 // signup.js 
 // ELSA: wrote the basis of the signup.js
-// ADILE: wrote pass/user requirements and check
+// ADILA: wrote pass/user requirements and check
 
 // Pull info from the form
 const form = document.getElementById('signup-form');
