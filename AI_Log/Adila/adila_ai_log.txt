@@ -2,13 +2,23 @@
 
 ---
 
-**Task ID/Title:** Task 1.1 – Generate 10 user stories for CareerConnect
+**Task:** Generate 10 user stories for CareerConnect
 **Purpose of AI Use:** 10 user stories
-**Chat Link or Prompt/Response:** https://claude.ai/share/c6fcede8-674c-480b-847f-302b10cca9e1 
+**Chat Link:** https://claude.ai/share/c6fcede8-674c-480b-847f-302b10cca9e1 
 **AI-Suggested Content:** 10 user stories with acceptance criteria, tasks, priorities and estimates covering registration, login, profile, resume upload, job posting, search, application, status tracking, saved jobs and AI resume feedback.
-**Validation:** Reviewed at on September 24th during lab with team members
+**Validation:** Reviewed at on September 24th during lab with team members and decide to each review and modify 2
 **Decision:** Modified before use
-**Reflection:** [what the team learned; what was too generic or missing, such as the dashboard, reminders and recruiter-side stories]
+**Reflection:** It was quite useful and saved us time.
 **Responsible Person:** Adila Bugra
 
 ---
+
+**Task:** Resume upload (frontend and backend) and header
+**Purpose of AI Use:** To get feedback on my resume upload and header code.
+**Prompt/Response:** "i need to write a resume upload code for my website, could you help for the resume html, front end and back end?" + Included my resume.html, resume_f.js, resume_b.js, header.html and include_header.js for review.
+**AI-Suggested Content:** The AI generated its own version of the code, then reviewed mine. It pointed out a missing uploads folder, a missing cors dependency, missing file checks in the browser, and a security issue where a crafted file name could save files outside the uploads folder.
+**Validation:** Compared the feedback to my code and tested it by running both servers locally. The AI's code didn't match our routes or how we store the logged-in user.
+**Decision:** Kept my own code and only used the feedback. [Applied the file name fix in resume_b.js.]
+**Reflection:** The AI was more useful as a reviewer than as a code generator. It also overstated one issue at first and corrected itself when I asked, so its answers need to be checked.
+**Responsible Person:** Adila Bugra
+
