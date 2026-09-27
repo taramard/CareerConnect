@@ -1,68 +1,61 @@
 CareerConnect
 SOEN 341 – Software Process | Team Project | Fall 2026
 Project Description
-CareerConnect is a web-based platform designed to help job seekers manage their job search activities. The system allows users to create profiles, upload and manage resumes, search for job opportunities, track submitted applications, and follow the progress of their application process. The platform centralizes job-search activities and helps users stay organized throughout their career development journey.
-
+CareerConnect is a web-based platform designed to help job seekers manage and organize their job search activities. The system allows users to create profiles, upload and manage resumes, search for job opportunities, submit applications, and track the progress of their applications.
+The platform centralizes job-search activities in one place, helping users stay organized throughout their career development journey. CareerConnect also provides tools for recruiters to create job postings and manage applications from potential candidates.
 Primary Users: Job Seekers and Recruiters
 
 Identified Problem
-Job seekers often struggle to keep track of the many job applications they submit across different platforms — losing track of application statuses, deadlines, and follow-ups. Recruiters, on the other hand, lack a streamlined way to post jobs and manage incoming applications. There is no single, centralized tool that serves both sides of the hiring process in an organized, user-friendly way.
+Job seekers often struggle to keep track of the many job applications they submit across different platforms. This can result in losing track of application statuses, deadlines, follow-ups, and application history.
+Recruiters, on the other hand, need to manage job postings and applications from potential candidates, which can become difficult when using multiple platforms and tools.
+CareerConnect aims to address these challenges by providing a centralized and user-friendly platform that supports both job seekers and recruiters throughout the hiring process.
+
 Proposed Solution
-
-CareerConnect addresses this by providing:
-A unified dashboard where job seekers can track every application's status (Applied, Interview, Offered, Rejected) in one place.
-Resume upload and profile management so users don't need to re-enter information for each application.
-
+CareerConnect provides a centralized platform that allows job seekers and recruiters to manage their respective activities throughout the hiring process.
+The platform will provide:
+A unified dashboard where job seekers can track their application statuses, such as Applied, Interview, Offered, and Rejected.
+Resume upload and profile management so users can maintain their information in one place.
 Job posting and applicant management tools for recruiters.
-Search and filtering so job seekers can quickly find relevant postings.
-Notifications/reminders so deadlines aren't missed.
-AI-assisted features (e.g., resume feedback / job-matching suggestions) to give users a competitive edge.
+Search and filtering functionality to help job seekers find relevant job opportunities.
+Notifications and reminders to help users keep track of application deadlines and updates.
+AI-assisted features, such as resume feedback and job-matching suggestions, to support users during their job search.
 
 Proposed Features
-User registration, authentication, and profile management
+User registration and authentication
+User profile management
 Resume upload and management
-Job posting management (recruiters)
+Job posting management for recruiters
 Job search and filtering
 Job application submission
-Application status tracking (Applied, Interview, Offered, Rejected)
+Application status tracking:
+Applied
+Interview
+Offered
+Rejected
 Application history dashboard
 Notifications and reminders for deadlines
 Saved jobs / favourites
-AI-assisted resume feedback / job-matching suggestions
-Site Structure
-Page
-Description
-Redirects To
-Introduction
-Landing page with imagery, mission summary, and login/sign-up bar.
-Login, Sign-up
-Login
-Sign in with username/email and password; forgot-password option; back button.
-Introduction, Sign-up, Main
-Sign-up
-Create an account with email, password + confirmation, and account type (Recruiter or Applicant).
-Introduction, Login, Main
-Main
-Differs by role — Recruiters see applications to their postings; Applicants see a tracker of jobs applied to. Top bar has search, profile, history, and sign-out.
-Profile, Search, History Dashboard, Introduction
-Profile
-Public personal information and resume.
-—
-Search
-Search bar and modal for job listings or candidate skills.
-—
-Search Results
-Displays filtered/keyword results for selection.
-—
-Application Modal
-Submit an application to a job posting.
-—
-Job Posting Modal
-Recruiter tool to create/edit a job posting.
-—
-History Dashboard
-Summary of user activity: applications, interacted postings, viewed resumes.
-—
+AI-assisted resume feedback
+AI-assisted job-matching suggestions
+Scope Definition
+The scope of CareerConnect is to develop a web-based platform that centralizes and simplifies the job-search and recruitment process for job seekers and recruiters.
+For job seekers, the system will support account creation, profile management, resume upload and management, job searching and filtering, saving job postings, submitting applications, tracking application statuses, viewing application history, and receiving notifications or reminders. The platform will also include AI-assisted features such as resume feedback or job-matching suggestions, depending on the final implementation selected by the team.
+For recruiters, the system will support account creation, profile management, creating and managing job postings, and reviewing applications submitted to their postings.
+The project will focus on the core functionality required to demonstrate the platform's ability to connect job seekers and recruiters and organize the hiring process. Features such as payment processing, video interviews, direct messaging, automated hiring decisions, payroll management, and a fully automated external job-board integration are outside the scope of the project.
+The final implementation may be adjusted based on the team's available time, technical constraints, and sprint priorities.
+Future Identification
+Future versions of CareerConnect could expand the platform beyond its initial scope by introducing additional tools for both job seekers and recruiters. Potential future developments include:
+Advanced AI job matching: Automatically recommend job postings based on a user's skills, education, experience, and career interests.
+AI-powered resume optimization: Provide more detailed suggestions for improving resumes based on specific job descriptions.
+Direct messaging: Allow recruiters and applicants to communicate directly through the platform.
+Interview scheduling: Allow recruiters and applicants to schedule interviews through an integrated calendar.
+External job-board integration: Import job postings from external employment platforms to provide users with a larger selection of opportunities.
+Analytics and reporting: Provide applicants with insights into their application activity and recruiters with statistics about their job postings and applicants.
+Mobile application: Develop a dedicated mobile application to allow users to manage their job search or recruitment activities from mobile devices.
+Additional notification options: Support email and mobile notifications for application updates, deadlines, interviews, and recruiter communications.
+These features are considered potential future enhancements and are not required for the initial version of CareerConnect.
+
+
 
 Team Members
 Name
@@ -84,78 +77,37 @@ Adila Bugra
 40319763
 a_bugr@live.concordia.ca
 
-Team Process
-Weekly meetings: Mondays, 2:00 PM – 3:00 PM
-Group task ownership:
-Task
-Owner
-Details
-GitHub Setup & Initialization
-Tara
-Creates repository, adds members, sets up starting folder separation.
-README File
-Donya
-Project description, problems & solutions, features, instructions, team members.
-Sprint Planning
-Amreen
-Excel sheet with backlog, priorities, risks, effort estimation, team capacity.
-Team Process Definition
-Adila
-Defines workflow: branching, code review, definitions of "ready" and "done."
-Meeting Minutes
-Elsa
-Tracks meeting agendas, attendance, decisions, and action items.
 
-Individual responsibilities (each member):
-Maintain a personal AI Usage Log
-Contribute to generating 10 user stories
-Present a code demonstration of two basic features (User Login and User Profile Management or Resume Upload)
-Contribute to writing/tagging user stories and task breakdowns as GitHub issues
 Technologies
-Frontend: [e.g., React]
-Backend: [e.g., Node.js / Express]
-Database: [e.g., MongoDB / PostgreSQL]
-AI/ML: [e.g., OpenAI API]
-Version Control: Git & GitHub
-Project Management: GitHub Projects / Issues
-Codebase Layout
-public/
-├── css/
-│   └── styles.css
-├── fonts/
-│   └── fonts.css
-├── images/
-├── scripts/
-└── index.html        # Main page
-    ├── Sign in
-    ├── Register
-    ├── Job seeker or recruiter?
-    ├── Job seeker Profile
-    └── Recruiter Profile
+HTML5 – Structure and content of the web pages
+CSS3 – Styling, layout, and visual design
+JavaScript – Interactivity and client-side functionality
+Git & GitHub – Version control and collaboration
+
 Setup Instructions
-Clone the repository:
-git clone <your-repo-url>
+1. Clone the Repository
+git clone https://github.com/taramard/CareerConnect
 cd careerconnect
 
-Install dependencies:
-# Backend
-cd backend
+2. Install Dependencies
+cd server
 npm install
 
-# Frontend
-cd ../frontend
-npm install
-
-Configure environment variables:
-Create a .env file based on .env.example
-Add database connection string, API keys (including any AI API key), etc.
-Run the application:
-# Backend
-npm run dev
-
-# Frontend
+(only needed if node_modules isn't there yet)
+3. Run the Application
+Make sure both terminals are inside the server folder (`cd server` if needed). 
+This project runs across two terminals:
+Terminal 1:
 npm start
 
-Open http://localhost:3000 in your browser.
+Terminal 2 (separate terminal window/tab):
+npm run start:resume
+
+Then open your browser and go to:
+http://localhost:3000
+
+
 GitHub Repository
 https://github.com/taramard/CareerConnect
+
+
