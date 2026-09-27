@@ -84,7 +84,7 @@ The platform will provide:
 ### 1. Clone the Repository
 
 ```bash
-git clone <your-repo-url>
+git clone <https://github.com/taramard/CareerConnectl>
 cd careerconnect
 ```
 
@@ -98,7 +98,7 @@ npm install
 
 
 ### 3. Run the Application
-
+Make sure both terminals are inside the `server` folder (`cd server` if needed).
 This project runs across **two terminals**:
 
 **Terminal 1:**
