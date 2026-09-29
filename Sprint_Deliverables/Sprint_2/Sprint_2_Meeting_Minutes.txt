@@ -1,0 +1,19 @@
+Meeting Minutes Written by Tara
+-----------------------------------------------------------------------------------------
+Monday September 28 2026
+Meeting Run Time: 14h10 to 15h00
+Attendance: Adila, Amreen, Donya, Elsa, Tara. (5/5)
+
+Goals
+- Discuss the requirements for the new sprint
+- Divide the work amongst ourselves 
+
+Decisions Made
+- Distributed the work for this sprint among everyone: Tara will be doing the meeting minutes,
+Elsa will be doing the sprint planning and will be mapping it to github, everyone picked a feature they would like to work on 
+
+
+Next Meeting
+- Will go through all the github issues and tasks and will be formally assigning each issue amongst ourselves 
+- Go into more detail of what feature will look like
+
