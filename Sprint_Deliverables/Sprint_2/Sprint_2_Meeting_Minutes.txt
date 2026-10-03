@@ -17,3 +17,19 @@ Next Meeting
 - Will go through all the github issues and tasks and will be formally assigning each issue amongst ourselves 
 - Go into more detail of what feature will look like
 
+Thursday October 1 2026
+Meeting Run Time: 17h00 to 17h30
+Attendance: Adila, Amreen, Donya, Elsa, Tara. (5/5)
+
+Goals
+- Go over the sprint plan 
+- Divide the work amongst ourselves 
+- Discuss features and what we want to include
+
+Decisions Made
+- Distributed who will be incharge of each feature 
+
+Next Meeting
+- Discuss te work that has been done the past week 
+
+
