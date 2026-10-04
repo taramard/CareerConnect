@@ -216,10 +216,10 @@ Reflection: The generated story covered secure login/logout but didn't specify w
 
 
 --- User Story 5 ---
-
+Reflection: The original user story covered the main functionality for recruiters to create, edit, and close job postings, but the acceptance criteria and tasks needed more detail. I refined the acceptance criteria by specifying that recruiters can only manage their own postings and that required fields must be validated. I also added tasks for implementing field validation and ensuring that closed postings no longer appear in job search results.
 
 --- User Story 6 ---
-
+Reflection: The original user story covered the main search and filtering functionality, but the acceptance criteria and tasks needed more detail. I specified that filters can be combined or cleared individually, added pagination and an empty state for search results, and clarified that closed job postings should not appear in the results. I also added a task to ensure closed postings are excluded from search results.
 
 --- User Story 7 ---
 Reflection: The generated story described a user wanting to use their uploaded resumes. I thought this idea was great since it would allow for users to choose which resume they'd like to add depending on the job title. This gives them the opportunity to modify certain aspects of each and then choose which one is better suited for the application role. I had modified the section where a pop up would appear to confirm the upload since the user is already consenting to the upload by doing it manually.
