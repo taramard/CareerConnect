@@ -228,10 +228,10 @@ Reflection: The generated story described a user wanting to use their uploaded r
 Reflection: The generated story described wanting to be able to track the progress of an application. This would be tied into the applications page and the notifications. The tasks for this user story needed to be tweaked slightly for more specification in the demands, plus I added to it the option for notifications on application statuses without reapplying.
 
 --- User Story 9 ---
-
+Reflection: No changes were made to this user story because the original acceptance criteria and tasks already provided enough detail for the save and favourite job functionality.
 
 --- User Story 10 ---
-
+Reflection: The original user story already covered the main requirements for receiving AI-generated resume feedback. The main change I made was adding a dedicated page for the AI feedback feature so that the functionality has a clear and separate interface within CareerConnect. The existing acceptance criteria and tasks were kept because they already provided sufficient detail for the AI implementation and validation.
 
 ================================================
 4. OVERALL REFLECTION 
