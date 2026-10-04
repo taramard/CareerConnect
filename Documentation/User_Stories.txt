@@ -225,7 +225,7 @@ Tasks:
 Reflection: The generated story described a user wanting to use their uploaded resumes. I thought this idea was great since it would allow for users to choose which resume they'd like to add depending on the job title. This gives them the opportunity to modify certain aspects of each and then choose which one is better suited for the application role. I had modified the section where a pop up would appear to confirm the upload since the user is already consenting to the upload by doing it manually.
 
 --- User story 8 ---
-The generated story described wanting to be able to track the progress of an application. This would be tied into the applications page and the notifications. The tasks for this user story needed to be tweaked slightly for more specification in the demands, plus I added to it the option for notifications on application statuses without reapplying.
+Reflection: The generated story described wanting to be able to track the progress of an application. This would be tied into the applications page and the notifications. The tasks for this user story needed to be tweaked slightly for more specification in the demands, plus I added to it the option for notifications on application statuses without reapplying.
 
 --- User Story 9 ---
 
