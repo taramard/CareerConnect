@@ -237,6 +237,9 @@ Reflection: The original user story already covered the main requirements for re
 ================================================
 4. OVERALL REFLECTION 
 ================================================
+Overall, using AI to generate the initial user stories was helpful for creating a starting point and identifying the main features of CareerConnect. The generated stories covered many core functions well, such as account creation, authentication, resumes, job postings, applications, and application tracking.
+However, some stories lacked project-specific details or did not fully match our team's requirements. We reviewed each story and added or clarified details such as recruiter-company relationships, role-based access, privacy, ownership checks, validation, notifications, and closed job postings. Some stories already had sufficient detail and required little or no changes.
+This exercise showed us that AI is useful for brainstorming and structuring requirements, but the generated content still needs to be reviewed and adapted by the team to ensure it fits the project's goals and scope.
 
 
 
