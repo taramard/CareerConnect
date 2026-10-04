@@ -204,10 +204,10 @@ Tasks:
 3. JUSTIFICATION FOR AI-GENERATED SELECTIONS
 ================================================
 --- User Story 1 ---
-
+Reflection: The generated story covered the basics of account creation but didn't account for the fact that recruiters need to be tied to a company, not just an individual, without a company name, job postings wouldn't have anywhere to attach. I added that field as a conditional requirement when "Recruiter" is selected. I also added the Terms of Service/Privacy Policy acceptance step, since that's a standard legal requirement for account creation that the AI's version left out. The rest of the story (email/password validation, hashing, error handling) was solid as generated, so I kept it as is.
 
 --- User Story 2 ---
-
+Reflection: The generated story covered secure login/logout but didn't specify what happens after a successful login, so I added role-based redirecting (sending Job Seekers and Recruiters to different pages) since the two roles will need different dashboards. I also clarified the generic error message requirement to explicitly state that it shouldn't hint whether the email or password was wrong, which is a standard security practice the AI's version left implicit. I considered adding a "Forgot Password?" flow, but since it's not confirmed for this sprint, I flagged it as a maybe and added it as a separate task (2.4) rather than folding it into the core story, so we can decide later whether to implement it.
 
 --- User Story 3 ---
 
