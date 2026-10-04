@@ -210,10 +210,11 @@ Reflection: The generated story covered the basics of account creation but didn'
 Reflection: The generated story covered secure login/logout but didn't specify what happens after a successful login, so I added role-based redirecting (sending Job Seekers and Recruiters to different pages) since the two roles will need different dashboards. I also clarified the generic error message requirement to explicitly state that it shouldn't hint whether the email or password was wrong, which is a standard security practice the AI's version left implicit. I considered adding a "Forgot Password?" flow, but since it's not confirmed for this sprint, I flagged it as a maybe and added it as a separate task (2.4) rather than folding it into the core story, so we can decide later whether to implement it.
 
 --- User Story 3 ---
+Reflection: The generated story covered the core profile fields and edit flow, but I added the option for a contact email separate from the login email, a default placeholder avatar, and a task (3.6) to verify that changes persist after logout and login. The rest was solid as generated, so I kept it as is.
 
 
 --- User Story 4 ---
-
+Reflection: The generated story covered uploading and deleting resumes, but I added support for multiple resumes with a default, clear PDF/DOCX and file-size validation, and handling for what happens when the default is deleted. I also made ownership checks their own access-control task (4.3) so only the owner can access their files.
 
 --- User Story 5 ---
 Reflection: The original user story covered the main functionality for recruiters to create, edit, and close job postings, but the acceptance criteria and tasks needed more detail. I refined the acceptance criteria by specifying that recruiters can only manage their own postings and that required fields must be validated. I also added tasks for implementing field validation and ensuring that closed postings no longer appear in job search results.
