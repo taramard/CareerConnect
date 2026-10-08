@@ -7,3 +7,4 @@ node_modules/
 server/resumes.json
 server/uploads/*
 !server/uploads/.gitkeep
+server/users.json
