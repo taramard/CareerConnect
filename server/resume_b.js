@@ -1,12 +1,15 @@
 // Adila
 // Handles resume uploads. Stores files in /uploads and metadata in resumes.json.
+// Each user can keep multiple resumes, rename/delete them, and mark one as
+// their default.
 
-//Set up
+// Set up
 const express = require('express');
 const multer = require('multer');
 const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const app = express();
 const PORT = 3001;
@@ -33,6 +36,12 @@ function writeResumeData(data) {
   fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
 }
 
+// Finds a specific resume entry for a user (or undefined if it isn't there).
+function findResume(data, userId, resumeId) {
+  const list = data[userId] || [];
+  return list.find((r) => r.id === resumeId);
+}
+
 // --- Configure file storage ---
 
 const storage = multer.diskStorage({
@@ -44,13 +53,14 @@ const storage = multer.diskStorage({
     // so the file can only ever be saved inside the uploads folder.
     const safeName = path.basename(file.originalname).replace(/[^a-zA-Z0-9._-]/g, '_');
 
-    // Prefix with a timestamp so multiple users' files don't overwrite each other.
-    const uniqueName = Date.now() + '-' + safeName;
+    // Prefix with a timestamp + random bytes so files never collide, even
+    // when a user has several resumes with similar names.
+    const uniqueName = Date.now() + '-' + crypto.randomBytes(4).toString('hex') + '-' + safeName;
     cb(null, uniqueName);
   }
 });
 
-const allowedTypes = ['.pdf', '.doc', '.docx'];
+const allowedTypes = ['.pdf', '.docx'];
 
 const upload = multer({
   storage,
@@ -60,16 +70,16 @@ const upload = multer({
     if (allowedTypes.includes(ext)) {
       cb(null, true);
     } else {
-      cb(new Error('Only PDF, DOC, and DOCX files are allowed.'));
+      cb(new Error('Only PDF and DOCX files are allowed.'));
     }
   }
 });
 
 // --- Routes ---
 
-// Upload a resume. Expects multipart/form-data with fields:
+// Upload a new resume. Expects multipart/form-data with fields:
 //   resume: the file
-//   userId: a string identifying the user (temporary, until real login exists)
+//   userId: a string identifying the user
 app.post('/upload', upload.single('resume'), (req, res) => {
   const userId = req.body.userId;
 
@@ -81,56 +91,115 @@ app.post('/upload', upload.single('resume'), (req, res) => {
   }
 
   const data = readResumeData();
-
-  // If this user already had a resume, delete the old file so they don't pile up.
-  const existing = data[userId];
-  if (existing) {
-    const oldPath = path.join(UPLOADS_DIR, existing.storedName);
-    if (fs.existsSync(oldPath)) {
-      fs.unlinkSync(oldPath);
-    }
+  if (!data[userId]) {
+    data[userId] = [];
   }
 
-  // Saves/updates the user's entry in resumes.json
-  data[userId] = {
+  const newResume = {
+    id: crypto.randomBytes(8).toString('hex'),
     originalName: req.file.originalname,
     storedName: req.file.filename,
     uploadedAt: new Date().toISOString(),
-    size: req.file.size
+    size: req.file.size,
+    // The very first resume a user uploads becomes their default automatically.
+    isDefault: data[userId].length === 0
   };
 
+  data[userId].push(newResume);
   writeResumeData(data);
 
   // Sends response back to front-end
   res.json({
     message: 'Resume uploaded successfully.',
-    resume: data[userId]
+    resume: newResume
   });
 });
 
-// Get the current resume info for a user.
-app.get('/resume/:userId', (req, res) => {
+// List every resume a user has.
+app.get('/resumes/:userId', (req, res) => {
   const data = readResumeData();
-  const resume = data[req.params.userId];
-
-  if (!resume) {
-    return res.status(404).json({ message: 'No resume found for this user.' });
-  }
-
-  res.json({ resume });
+  const list = data[req.params.userId] || [];
+  res.json({ resumes: list });
 });
 
-// Download the actual resume file for a user.
-app.get('/resume/:userId/file', (req, res) => {
+// Download one specific resume file.
+app.get('/resume/:userId/:resumeId/file', (req, res) => {
   const data = readResumeData();
-  const resume = data[req.params.userId];
+  const resume = findResume(data, req.params.userId, req.params.resumeId);
 
   if (!resume) {
-    return res.status(404).json({ message: 'No resume found for this user.' });
+    return res.status(404).json({ message: 'Resume not found.' });
   }
 
   const filePath = path.join(UPLOADS_DIR, resume.storedName);
   res.download(filePath, resume.originalName);
+});
+
+// Rename a resume (changes the display name only, not the stored file).
+app.patch('/resume/:userId/:resumeId/rename', (req, res) => {
+  const { userId, resumeId } = req.params;
+  const { newName } = req.body;
+
+  if (!newName || !newName.trim()) {
+    return res.status(400).json({ error: 'A new name is required.' });
+  }
+
+  const data = readResumeData();
+  const resume = findResume(data, userId, resumeId);
+
+  if (!resume) {
+    return res.status(404).json({ message: 'Resume not found.' });
+  }
+
+  resume.originalName = newName.trim();
+  writeResumeData(data);
+
+  res.json({ message: 'Resume renamed successfully.', resume });
+});
+
+// Mark a resume as the user's default (clears the default flag on the rest).
+app.post('/resume/:userId/:resumeId/default', (req, res) => {
+  const { userId, resumeId } = req.params;
+  const data = readResumeData();
+  const list = data[userId] || [];
+  const resume = list.find((r) => r.id === resumeId);
+
+  if (!resume) {
+    return res.status(404).json({ message: 'Resume not found.' });
+  }
+
+  list.forEach((r) => { r.isDefault = (r.id === resumeId); });
+  writeResumeData(data);
+
+  res.json({ message: 'Default resume updated.', resume });
+});
+
+// Delete a resume. Tells the front end whether it was the default, so it
+// can prompt the user to pick a new one (or just clear the default state).
+app.delete('/resume/:userId/:resumeId', (req, res) => {
+  const { userId, resumeId } = req.params;
+  const data = readResumeData();
+  const list = data[userId] || [];
+  const index = list.findIndex((r) => r.id === resumeId);
+
+  if (index === -1) {
+    return res.status(404).json({ message: 'Resume not found.' });
+  }
+
+  const [removed] = list.splice(index, 1);
+
+  const filePath = path.join(UPLOADS_DIR, removed.storedName);
+  if (fs.existsSync(filePath)) {
+    fs.unlinkSync(filePath);
+  }
+
+  writeResumeData(data);
+
+  res.json({
+    message: 'Resume deleted successfully.',
+    wasDefault: removed.isDefault,
+    remaining: list
+  });
 });
 
 // Basic error handler so Multer errors (bad file type, too large) come back as JSON.

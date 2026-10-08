@@ -24,13 +24,13 @@
     <div id="resume-content">
       <section class="intro">
         <h1>Upload your resume</h1>
-        <p>Add a resume so you can apply to jobs faster.</p>
+        <p>Add a resume so you can apply to jobs faster. You can keep more than one and mark the one you use most as your default.</p>
       </section>
 
       <section id="upload-section">
         <form id="resume-form">
-          <label for="resume-file">Choose a file (PDF, DOC, or DOCX, max 5MB)</label><br>
-          <input type="file" id="resume-file" name="resume" accept=".pdf,.doc,.docx">
+          <label for="resume-file">Choose a file (PDF or DOCX, max 5MB)</label><br>
+          <input type="file" id="resume-file" name="resume" accept=".pdf,.docx">
           <button type="submit">Upload</button>
         </form>
 
@@ -38,9 +38,11 @@
         <p id="status-message"></p>
       </section>
 
-      <section id="current-resume">
-        <h3>Your current resume</h3>
-        <p id="current-resume-name">Loading...</p>
+      <section id="resume-list-section">
+        <h3>Your resumes</h3>
+        <div id="resume-list">
+          <p class="resume-empty" id="resume-list-status">Loading...</p>
+        </div>
       </section>
     </div>
   </main>

@@ -1,5 +1,7 @@
 // Adila
 // This file runs on the "resume.html" page.
+// Supports uploading multiple resumes, plus renaming, deleting,
+// and setting a default resume for the logged-in user.
 
 // SERVER_URL is the address of the resume backend.
 const SERVER_URL = 'http://localhost:3001';
@@ -22,7 +24,7 @@ if (!currentUserRaw) {
   runResumePage();
 }
 
-// --- Step 2: Set up the the resume page for logged-in user ---
+// --- Step 2: Set up the resume page for a logged-in user ---
 function runResumePage() {
 
   // Turn the saved string back into a real object.
@@ -36,36 +38,247 @@ function runResumePage() {
   const fileInput = document.getElementById('resume-file');
   const fileNameDisplay = document.getElementById('file-name');
   const statusMessage = document.getElementById('status-message');
-  const currentResumeName = document.getElementById('current-resume-name');
+  const resumeList = document.getElementById('resume-list');
 
-  // Builds the URL to view/download this user's resume.
-  function resumeFileUrl() {
-    return `${SERVER_URL}/resume/${encodeURIComponent(CURRENT_USER_ID)}/file`;
+  // Builds the URL to view/download one specific resume file.
+  function fileUrl(resumeId) {
+    return `${SERVER_URL}/resume/${encodeURIComponent(CURRENT_USER_ID)}/${resumeId}/file`;
   }
 
-  // Shows the current resume as a clickable link instead of plain text.
-  function showResumeLink(originalName) {
-    currentResumeName.innerHTML = ''; // Clears out the loading message
-    const link = document.createElement('a'); 
-    link.href = resumeFileUrl(); // URL
-    link.textContent = originalName;
-    link.target = '_blank'; // Opens the link in a new tab
-    currentResumeName.appendChild(link); // Inserts <a>
+  function formatSize(bytes) {
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   }
 
-  // --- Check if this user already has a resume saved ---
-  async function loadCurrentResume() {
+  function formatDate(isoString) {
+    return new Date(isoString).toLocaleDateString();
+  }
+
+  // Closes every open "..." menu (used when clicking elsewhere on the page).
+  function closeAllMenus(exceptMenu) {
+    document.querySelectorAll('.resume-menu.open').forEach((menu) => {
+      if (menu !== exceptMenu) menu.classList.remove('open');
+    });
+  }
+
+  // --- Builds one resume card (name, meta, default badge, "..." menu) ---
+  function buildResumeCard(resume) {
+    const card = document.createElement('div');
+    card.className = 'resume-card';
+
+    // Left side: name + metadata
+    const info = document.createElement('div');
+    info.className = 'resume-card-info';
+
+    const nameRow = document.createElement('div');
+    nameRow.className = 'resume-name';
+
+    const link = document.createElement('a');
+    link.href = fileUrl(resume.id);
+    link.target = '_blank';
+    link.textContent = resume.originalName;
+    nameRow.appendChild(link);
+
+    if (resume.isDefault) {
+      const badge = document.createElement('span');
+      badge.className = 'default-badge';
+      badge.textContent = 'Default';
+      nameRow.appendChild(badge);
+    }
+
+    const meta = document.createElement('div');
+    meta.className = 'resume-meta';
+    meta.textContent = `${formatDate(resume.uploadedAt)} · ${formatSize(resume.size)}`;
+
+    info.appendChild(nameRow);
+    info.appendChild(meta);
+
+    // Right side: "..." menu
+    const menuWrap = document.createElement('div');
+    menuWrap.className = 'resume-menu-wrap';
+
+    const menuButton = document.createElement('button');
+    menuButton.type = 'button';
+    menuButton.className = 'resume-menu-button';
+    menuButton.textContent = '⋯'; // "..."
+    menuButton.setAttribute('aria-label', 'Resume options');
+
+    const menu = document.createElement('div');
+    menu.className = 'resume-menu';
+
+    const downloadBtn = document.createElement('button');
+    downloadBtn.type = 'button';
+    downloadBtn.textContent = 'Download';
+    downloadBtn.addEventListener('click', () => {
+      window.open(fileUrl(resume.id), '_blank');
+      menu.classList.remove('open');
+    });
+
+    const renameBtn = document.createElement('button');
+    renameBtn.type = 'button';
+    renameBtn.textContent = 'Rename';
+    renameBtn.addEventListener('click', () => {
+      menu.classList.remove('open');
+      handleRename(resume);
+    });
+
+    const defaultBtn = document.createElement('button');
+    defaultBtn.type = 'button';
+    defaultBtn.textContent = 'Set as default';
+    defaultBtn.disabled = resume.isDefault;
+    defaultBtn.addEventListener('click', () => {
+      menu.classList.remove('open');
+      handleSetDefault(resume);
+    });
+
+    const deleteBtn = document.createElement('button');
+    deleteBtn.type = 'button';
+    deleteBtn.className = 'danger';
+    deleteBtn.textContent = 'Delete';
+    deleteBtn.addEventListener('click', () => {
+      menu.classList.remove('open');
+      handleDelete(resume);
+    });
+
+    menu.appendChild(downloadBtn);
+    menu.appendChild(renameBtn);
+    menu.appendChild(defaultBtn);
+    menu.appendChild(deleteBtn);
+
+    menuButton.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const isOpen = menu.classList.contains('open');
+      closeAllMenus();
+      if (!isOpen) menu.classList.add('open');
+    });
+
+    menuWrap.appendChild(menuButton);
+    menuWrap.appendChild(menu);
+
+    card.appendChild(info);
+    card.appendChild(menuWrap);
+
+    return card;
+  }
+
+  // Clicking anywhere else on the page closes any open menu.
+  document.addEventListener('click', () => closeAllMenus());
+
+  // --- Load and render every resume this user has ---
+  async function loadResumes() {
+    resumeList.innerHTML = '<p class="resume-empty">Loading...</p>';
+
     try {
-      const response = await fetch(`${SERVER_URL}/resume/${encodeURIComponent(CURRENT_USER_ID)}`);
+      const response = await fetch(`${SERVER_URL}/resumes/${encodeURIComponent(CURRENT_USER_ID)}`);
 
-      if (response.ok) {
-        const data = await response.json();
-        showResumeLink(data.resume.originalName);
-      } else {
-        currentResumeName.textContent = 'No resume uploaded yet.';
+      if (!response.ok) {
+        resumeList.innerHTML = '<p class="resume-empty">Could not load your resumes.</p>';
+        return;
       }
+
+      const data = await response.json();
+      renderResumes(data.resumes || []);
     } catch (error) {
-      currentResumeName.textContent = 'Could not reach the resume server. Is it running?';
+      resumeList.innerHTML = '<p class="resume-empty">Could not reach the resume server. Is it running?</p>';
+    }
+  }
+
+  function renderResumes(resumes) {
+    resumeList.innerHTML = '';
+
+    if (resumes.length === 0) {
+      resumeList.innerHTML = '<p class="resume-empty">No resumes uploaded yet.</p>';
+      return;
+    }
+
+    resumes.forEach((resume) => {
+      resumeList.appendChild(buildResumeCard(resume));
+    });
+  }
+
+  // --- Rename ---
+  async function handleRename(resume) {
+    const newName = prompt('Rename this resume:', resume.originalName);
+    if (!newName || !newName.trim() || newName.trim() === resume.originalName) return;
+
+    try {
+      const response = await fetch(
+        `${SERVER_URL}/resume/${encodeURIComponent(CURRENT_USER_ID)}/${resume.id}/rename`,
+        {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ newName: newName.trim() })
+        }
+      );
+
+      const data = await response.json();
+      if (!response.ok) {
+        statusMessage.textContent = data.error || 'Could not rename resume.';
+        return;
+      }
+
+      loadResumes();
+    } catch (error) {
+      statusMessage.textContent = 'Could not reach the resume server. Is it running?';
+    }
+  }
+
+  // --- Set as default ---
+  async function handleSetDefault(resume) {
+    try {
+      const response = await fetch(
+        `${SERVER_URL}/resume/${encodeURIComponent(CURRENT_USER_ID)}/${resume.id}/default`,
+        { method: 'POST' }
+      );
+
+      if (!response.ok) {
+        const data = await response.json();
+        statusMessage.textContent = data.error || 'Could not set default resume.';
+        return;
+      }
+
+      loadResumes();
+    } catch (error) {
+      statusMessage.textContent = 'Could not reach the resume server. Is it running?';
+    }
+  }
+
+  // --- Delete (prompts for a new default if the deleted one was the default) ---
+  async function handleDelete(resume) {
+    const confirmed = confirm(`Delete "${resume.originalName}"? This can't be undone.`);
+    if (!confirmed) return;
+
+    try {
+      const response = await fetch(
+        `${SERVER_URL}/resume/${encodeURIComponent(CURRENT_USER_ID)}/${resume.id}`,
+        { method: 'DELETE' }
+      );
+
+      const data = await response.json();
+      if (!response.ok) {
+        statusMessage.textContent = data.error || 'Could not delete resume.';
+        return;
+      }
+
+      statusMessage.textContent = 'Resume deleted.';
+
+      // If the deleted resume was the default and others remain, ask the
+      // user to pick a new default instead of leaving none set.
+      if (data.wasDefault && data.remaining && data.remaining.length > 0) {
+        const names = data.remaining.map((r, i) => `${i + 1}. ${r.originalName}`).join('\n');
+        const choice = prompt(`That was your default resume. Pick a new default by number:\n${names}`);
+        const index = parseInt(choice, 10) - 1;
+
+        if (data.remaining[index]) {
+          await handleSetDefault(data.remaining[index]);
+          return;
+        }
+      }
+
+      loadResumes();
+    } catch (error) {
+      statusMessage.textContent = 'Could not reach the resume server. Is it running?';
     }
   }
 
@@ -76,10 +289,10 @@ function runResumePage() {
       : '';
   });
 
-  // --- Handle the actual upload when the form is submitted ---
+  // --- Handle uploading a new resume ---
   form.addEventListener('submit', async (event) => {
-    event.preventDefault(); // Prevents from loading page 
-    statusMessage.textContent = ''; 
+    event.preventDefault(); // Prevents the page from reloading
+    statusMessage.textContent = '';
 
     // Check if a file was uploaded
     if (fileInput.files.length === 0) {
@@ -108,14 +321,14 @@ function runResumePage() {
       }
 
       statusMessage.textContent = 'Resume uploaded successfully.';
-      showResumeLink(data.resume.originalName);
       form.reset();
       fileNameDisplay.textContent = '';
+      loadResumes();
     } catch (error) {
       statusMessage.textContent = 'Could not reach the resume server. Is it running?';
     }
   });
 
-  // Run once when the page first loads, to show the existing resume (if any).
-  loadCurrentResume();
+  // Run once when the page first loads, to show existing resumes (if any).
+  loadResumes();
 }
