@@ -14,6 +14,24 @@ const crypto = require('crypto');
 const app = express();
 const PORT = 3001;
 
+// Set up for the profile page
+
+// Define where profile info gets saved
+const PROFILE_FILE = path.join(__dirname, 'profile.json');
+
+//
+function readProfileData(){
+  try{
+    return JSON.parse(fs.readFileSync(PROFILE_FILE, 'utf-8'));
+  } catch (e){
+    return {}
+  }
+}
+
+function writeProfileData(data){
+  fs.writeFileSync( PROFILE_FILE, JSON.stringify(data , null, 2));
+}
+
 // Define where uploaded files get saved and where the database lives
 const UPLOADS_DIR = path.join(__dirname, 'uploads');
 const DATA_FILE = path.join(__dirname, 'resumes.json');
@@ -207,6 +225,40 @@ app.use((err, req, res, next) => {
   res.status(400).json({ error: err.message });
 });
 
+//-----------------------------------------PROFILE-----------------------------------------
+// Send the profile info
+app.get('/api/profile/:userId', (req, res) => {
+  const data = readProfileData();
+  const profile = data[req.params.userId] || {fullName: "Full Name", location: "City, Province", phone: "", email: "", visibility: "employers"};
+  res.json(profile);
+
+});
+
+// Update the profile info
+app.put('/api/profile/:userId', (req, res) => {
+  const data = readProfileData();
+  const {fullName, location, phone, email, visibility} = req.body;
+  if (!fullName || !fullName.trim()){
+    return res.status(400).json({error: "Name is required."});
+  }
+  const profile = {
+    fullName : fullName,
+    location : location,
+    phone : phone,
+    email : email,
+    visibility : visibility
+  };
+
+  data[req.params.userId] = profile;
+  writeProfileData(data);
+  res.json(profile);
+  
+})
 app.listen(PORT, () => {
   console.log(`CareerConnect server running at http://localhost:${PORT}`);
 });
+
+
+
+
+
