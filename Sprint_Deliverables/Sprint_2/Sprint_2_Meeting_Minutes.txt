@@ -10,13 +10,12 @@ Goals
 
 Decisions Made
 - Distributed the work for this sprint among everyone: Tara will be doing the meeting minutes,
-Elsa will be doing the sprint planning and will be mapping it to github, everyone picked a feature they would like to work on 
-
+- Elsa will be doing the sprint planning and will be mapping it to github, everyone picked a feature they would like to work on 
 
 Next Meeting
 - Will go through all the github issues and tasks and will be formally assigning each issue amongst ourselves 
 - Go into more detail of what feature will look like
-
+-----------------------------------------------------------------------------------------
 Thursday October 1 2026
 Meeting Run Time: 17h00 to 17h30
 Attendance: Adila, Amreen, Donya, Elsa, Tara. (5/5)
@@ -31,7 +30,7 @@ Decisions Made
 
 Next Meeting
 - Discuss the work that has been done the past week 
-
+-----------------------------------------------------------------------------------------
 Monday October 5 2026
 Meeting Run Time: 14h00 to 15h00
 Attendance: Amreen, Donya, Elsa, Tara. (4/5)
@@ -40,8 +39,28 @@ Goals
 - Discuss what we have done the past week
 
 Decisions Made
-- Start the different pages this week
+- Start the different pages/features this week
 - Meet at lab time and discuss features for each page
 
 Next Meeting
-- Discuss features for each page 
+- Discuss features for each page
+- What we are missing for this sprint 
+-----------------------------------------------------------------------------------------
+Tuesday October 13 2026
+Meeting Run Time: 14h00 to 14h30
+Attendance: Amreen, Donya, Elsa, Tara, Adila (5/5)
+
+Goals
+- Discuss what we have done the past week
+- Discuss CI/CD pipeline and who will be doing it 
+- Discuss what we are missing for this sprint and delegate the tasks
+- Discuss github issues
+
+Decisions Made
+- Adila and Tara will be working on the CI/CD pipeline
+- Start brainstorming the AI feature we want for the website 
+- Discussed github issues and how we will be using them when working on features
+
+Next Meeting
+- Give update on the work that has been done 
+- Everyone gives their ideas for the AI feature
