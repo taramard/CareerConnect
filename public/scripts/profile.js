@@ -2,17 +2,23 @@ const nameEl = document.getElementById('profile-name');
 const locationEl = document.getElementById('profile-location');
 const contactEl = document.getElementById('profile-contact');
 
-// whose profile to load (hardcoded for now)
-const userId = 'test@email.com';
+// login info saved in the local storage
+const currentUser = JSON.parse(localStorage.getItem('currentUser'));
 
+// nobody logged in, so send them to the login page
+if (!currentUser) {
+  window.location.href = 'login.html';
+}
+
+const userId = currentUser.email;
 // ask the server for the profile, then put it on the page
 fetch('http://localhost:3001/api/profile/' + userId)
   .then(res => res.json())
   .then(profile => {
-    nameEl.textContent = profile.fullName;
+    nameEl.textContent = profile.fullName || currentUser.username;
     locationEl.textContent = profile.location;
-    contactEl.textContent = profile.phone + ' • ' + profile.email;
-  });
+  const email = profile.email || currentUser.email;
+  contactEl.textContent = email;  });
 // pencil button: ask for a new name, save it to the server
 document.querySelector('.edit-btn').addEventListener('click', () => {
   const newName = prompt('Enter your name:', nameEl.textContent);

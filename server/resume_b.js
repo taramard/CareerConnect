@@ -229,7 +229,7 @@ app.use((err, req, res, next) => {
 // Send the profile info
 app.get('/api/profile/:userId', (req, res) => {
   const data = readProfileData();
-  const profile = data[req.params.userId] || {fullName: "Full Name", location: "City, Province", phone: "", email: "", visibility: "employers"};
+  const profile = data[req.params.userId] || {fullName: "", location: "City, Province", phone: "", email: "", visibility: "employers"};
   res.json(profile);
 
 });
