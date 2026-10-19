@@ -101,3 +101,13 @@ button {
   font-size: 18px;
   font-weight: 600;
 }
+
+/* Resume */
+#resume-form button[type="submit"] {
+  border: 1px solid #767676;
+  background-color: #efefef;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 13px;
+  font-family: inherit;
+}

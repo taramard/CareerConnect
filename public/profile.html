@@ -34,6 +34,25 @@
       </button>
     </section>
 
+    <!-- Resumes -->
+    <section id="upload-section">
+      <form id="resume-form">
+        <label for="resume-file">Choose a file (PDF or DOCX, max 5MB)</label><br>
+        <input type="file" id="resume-file" name="resume" accept=".pdf,.docx">
+        <button type="submit">Upload</button>
+      </form>
+ 
+      <p id="resume-file-name"></p>
+      <p id="resume-status-message"></p>
+    </section>
+ 
+    <section id="resume-list-section">
+      <h3>Your resumes</h3>
+      <div id="resume-list">
+        <p class="resume-empty" id="resume-list-status">Loading...</p>
+      </div>
+    </section>
+
   </main>
 
   <!-- Header -->
