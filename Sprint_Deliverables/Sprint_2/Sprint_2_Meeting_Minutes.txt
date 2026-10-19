@@ -64,3 +64,17 @@ Decisions Made
 Next Meeting
 - Give update on the work that has been done 
 - Everyone gives their ideas for the AI feature
+-----------------------------------------------------------------------------------------
+Monday October 19 2026
+Meeting Run Time: 14h00 to 14h15
+Attendance: Amreen, Donya, Elsa, Tara, Adila (5/5)
+
+Goals
+- Discuss the progress from the past week 
+
+Decisions Made
+- Decided to have everything almost done by Thursday this week for lab
+
+Next Meeting
+- Go everything that has been done 
+- Discuss anything else that is left to do for the sprint
