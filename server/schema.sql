@@ -1,0 +1,51 @@
+-- schema.sql (Elsa)
+-- Database for Users, Jobs, Resumes, and Keywords
+
+PRAGMA foreign_keys = ON;
+
+-- Users
+-- Each user has their information tied to their account
+CREATE TABLE IF NOT EXISTS users (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  username      TEXT    NOT NULL,
+  email         TEXT    NOT NULL UNIQUE COLLATE NOCASE,
+  password_hash TEXT    NOT NULL, -- Stores hash password ONLY
+  account_type  TEXT    NOT NULL CHECK (account_type IN ('jobseeker', 'recruiter')),
+  created_at    TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Resumes
+-- Each user is tied to their resumes
+-- The following information is stored for each
+CREATE TABLE IF NOT EXISTS resumes (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  original_name TEXT    NOT NULL, -- Original name of file
+  stored_name   TEXT    NOT NULL UNIQUE, -- New Name of file           
+  size          INTEGER NOT NULL,                 
+  is_default    INTEGER NOT NULL DEFAULT 0 CHECK (is_default IN (0, 1)),
+  uploaded_at   TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+CREATE INDEX IF NOT EXISTS idx_resumes_user ON resumes(user_id);
+
+-- Jobs
+-- for each job card, the following information is stored
+CREATE TABLE IF NOT EXISTS jobs (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  title        TEXT    NOT NULL,
+  company      TEXT    NOT NULL,
+  location     TEXT    NOT NULL,
+  type         TEXT, -- Chosen type
+  salary       TEXT, -- Number
+  description  TEXT,
+  posted_at    TEXT    NOT NULL DEFAULT (date('now')), -- Year-Month-Day
+  recruiter_id INTEGER REFERENCES users(id) ON DELETE SET NULL -- SAVES RECRUITER ID!!!
+);
+
+-- Job Skills
+-- The skill tags for each job card
+CREATE TABLE IF NOT EXISTS job_skills (
+  job_id INTEGER NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+  skill  TEXT    NOT NULL,
+  PRIMARY KEY (job_id, skill)
+);
