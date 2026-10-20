@@ -1,12 +1,13 @@
 // server.js (ELSA)
+// Database modifications
 const express = require('express');
-const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+// SQLite database Addtion
+const { createUser, getUserByEmail, toPublicUser } = require('./db'); 
 
 const app = express();
 const PORT = 3000;
-const USERS_FILE = path.join(__dirname,'users.json');
 const PUBLIC_FOLDER = path.join(__dirname, '..', 'public');
 
 // parsing Json !!
@@ -17,15 +18,6 @@ app.use(express.static(PUBLIC_FOLDER));
 app.get('/', (req, res) => {
     res.sendFile(path.join(PUBLIC_FOLDER, 'index.html'));
 });
-
-// Read and Write Users to the JSON file
-function readUsers() {
-  const raw = fs.readFileSync(USERS_FILE, 'utf8');
-  return JSON.parse(raw || '[]'); 
-}
-function writeUsers(users) {
-  fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2));
-}
 
 // Password hashing (built-in crypto, no extra dependency needed)
 function hashPassword(password) { // Hashing password 
@@ -50,33 +42,22 @@ app.post('/api/signup', (req, res) => {
   if (accountType !== 'recruiter' && accountType !== 'jobseeker') {
     return res.status(400).json({ error: 'Invalid account type.' });
   }
-
-  // Start reading file
-  const users = readUsers();
-
-    // ! Update: Changed username -> email
-   // Make sure there's no duplicates
-  const alreadyExists = users.some(u => u.email === email);
-  if (alreadyExists) {
+  // ----------- NEW ADDITION FOR DB -----------------
+  // Make sure there's no duplicates (email is UNIQUE in the database)
+  if (getUserByEmail(email)) {
     return res.status(409).json({ error: 'That email is already registered.' });
   }
 
-  // CREATE NEW USER !!!!!!!!!!!
-  const newUser = {
+  // CREATE NEW USER !!!!!!!!!!! -> saved as a row in the users table
+  const id = createUser({
     username,
     email,
-    password: hashPassword(password),
+    passwordHash: hashPassword(password),
     accountType
-  };
-
-  // Add the user to the list and write
-  users.push(newUser);
-  writeUsers(users); 
+  });
 
   // Sends success
-  res.status(201).json({ 
-    username: newUser.username, 
-    accountType: newUser.accountType });
+  res.status(201).json({ id, username, email, accountType });
 });
 
 // Login ----------------------------------------------------------
@@ -89,21 +70,31 @@ app.post('/api/login', (req, res) => {
     return res.status(400).json({ error: 'Email and password are required.' });
   }
 
-  // Read
-  const users = readUsers();
-  const user = users.find(u => u.email === email);
+  // ----------- NEW ADDITION FOR DB -----------------
+  // Pull the user from the database
+  const user = getUserByEmail(email);
 
   // Make sure it's valid
-  if (!user || !verifyPassword(password, user.password)) {
+  if (!user || !verifyPassword(password, user.password_hash)) {
     return res.status(401).json({ error: 'Invalid email or password.' });
   }
 
-  // Success
-  res.status(200).json({ 
-    username: user.username, 
-    email: user.email, 
-    accountType: user.accountType });
+  // Success (never send the password hash back to the browser)
+  res.status(200).json(toPublicUser(user));
 });
+
+// ----------- NEW ADDITIONs FOR DB, API calls -----------------
+// Get one user's info ----------------------------------------------
+app.get('/api/users/:email', (req, res) => {
+  const user = getUserByEmail(req.params.email);
+  if (!user) {
+    return res.status(404).json({ error: 'User not found.' });
+  }
+  res.json(toPublicUser(user));
+});
+
+// Job search ------------------------------------------------------
+app.use('/api/jobs', require('./jobSearch'));
 
 // Start of the server, listens on port 
 app.listen(PORT, () => {
