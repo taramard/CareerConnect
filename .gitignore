@@ -9,3 +9,8 @@ server/uploads/*
 !server/uploads/.gitkeep
 server/users.json
 server/profile.json
+
+# SQLite database (local to device)
+server/*.db
+server/*.db-wal
+server/*.db-shm
