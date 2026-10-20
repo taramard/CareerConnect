@@ -1,7 +1,8 @@
 // Adila
-// Handles resume uploads. Stores files in /uploads and metadata in resumes.json.
+// Handles resume uploads. Stores files in /uploads and metadata in resumes table in DB
 // Each user can keep multiple resumes, rename/delete them, and mark one as
 // their default.
+// SQL DB modifications by ELSA
 
 // Set up
 const express = require('express');
@@ -10,6 +11,12 @@ const cors = require('cors');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+
+// Functions to comunicate with DB - ELSA
+const {
+  getUserByEmail, listResumes, getResume, addResume,
+  renameResume, setDefaultResume, deleteResume
+} = require('./db'); // SQLite database
 
 const app = express();
 const PORT = 3001;
@@ -34,30 +41,21 @@ function writeProfileData(data){
 
 // Define where uploaded files get saved and where the database lives
 const UPLOADS_DIR = path.join(__dirname, 'uploads');
-const DATA_FILE = path.join(__dirname, 'resumes.json');
+// ELSA - const DATA_FILE = path.join(__dirname, 'resumes.json');
 
 // Allow the front end (served from a different port/file) to call this server.
 app.use(cors());
 app.use(express.json());
 
-// --- Helpers for reading/writing the "database" file ---
-
-function readResumeData() {
-  if (!fs.existsSync(DATA_FILE)) {
-    return {};
+// ELSA - database pull/get
+// Identify User by their email, if DNE then 404 error
+function findUserOr404(req, res) {
+  const user = getUserByEmail(req.params.userId || req.body.userId);
+  if (!user) {
+    res.status(404).json({ error: 'User not found.' });
+    return null;
   }
-  const raw = fs.readFileSync(DATA_FILE, 'utf-8');
-  return raw ? JSON.parse(raw) : {};
-}
-
-function writeResumeData(data) {
-  fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
-}
-
-// Finds a specific resume entry for a user (or undefined if it isn't there).
-function findResume(data, userId, resumeId) {
-  const list = data[userId] || [];
-  return list.find((r) => r.id === resumeId);
+  return user;
 }
 
 // --- Configure file storage ---
@@ -94,129 +92,106 @@ const upload = multer({
 });
 
 // --- Routes ---
+// Modified by ELSA to include DB
 
 // Upload a new resume. Expects multipart/form-data with fields:
 //   resume: the file
-//   userId: a string identifying the user
+//   userId: the user's email
 app.post('/upload', upload.single('resume'), (req, res) => {
-  const userId = req.body.userId;
-
-  if (!userId) {
+  if (!req.body.userId) {
     return res.status(400).json({ error: 'Missing userId.' });
   }
   if (!req.file) {
     return res.status(400).json({ error: 'No file was uploaded.' });
   }
 
-  const data = readResumeData();
-  if (!data[userId]) {
-    data[userId] = [];
+  const user = findUserOr404(req, res);
+  if (!user) {
+    fs.unlinkSync(req.file.path); // don't keep files for accounts that don't exist
+    return;
   }
 
-  const newResume = {
-    id: crypto.randomBytes(8).toString('hex'),
+  // Save a row in the resumes table (first one becomes the default)
+  const newResume = addResume(user.id, {
     originalName: req.file.originalname,
     storedName: req.file.filename,
-    uploadedAt: new Date().toISOString(),
-    size: req.file.size,
-    // The very first resume a user uploads becomes their default automatically.
-    isDefault: data[userId].length === 0
-  };
-
-  data[userId].push(newResume);
-  writeResumeData(data);
-
-  // Sends response back to front-end
-  res.json({
-    message: 'Resume uploaded successfully.',
-    resume: newResume
+    size: req.file.size
   });
+
+  res.json({ message: 'Resume uploaded successfully.', resume: newResume });
 });
 
 // List every resume a user has.
 app.get('/resumes/:userId', (req, res) => {
-  const data = readResumeData();
-  const list = data[req.params.userId] || [];
-  res.json({ resumes: list });
+  const user = getUserByEmail(req.params.userId);
+  res.json({ resumes: user ? listResumes(user.id) : [] });
 });
 
 // Download one specific resume file.
 app.get('/resume/:userId/:resumeId/file', (req, res) => {
-  const data = readResumeData();
-  const resume = findResume(data, req.params.userId, req.params.resumeId);
+  const user = findUserOr404(req, res);
+  if (!user) return;
 
+  const resume = getResume(user.id, req.params.resumeId);
   if (!resume) {
     return res.status(404).json({ message: 'Resume not found.' });
   }
 
-  const filePath = path.join(UPLOADS_DIR, resume.storedName);
-  res.download(filePath, resume.originalName);
+  res.download(path.join(UPLOADS_DIR, resume.storedName), resume.originalName);
 });
 
 // Rename a resume (changes the display name only, not the stored file).
 app.patch('/resume/:userId/:resumeId/rename', (req, res) => {
-  const { userId, resumeId } = req.params;
   const { newName } = req.body;
-
   if (!newName || !newName.trim()) {
     return res.status(400).json({ error: 'A new name is required.' });
   }
 
-  const data = readResumeData();
-  const resume = findResume(data, userId, resumeId);
+  const user = findUserOr404(req, res);
+  if (!user) return;
 
-  if (!resume) {
+  if (!getResume(user.id, req.params.resumeId)) {
     return res.status(404).json({ message: 'Resume not found.' });
   }
 
-  resume.originalName = newName.trim();
-  writeResumeData(data);
-
+  const resume = renameResume(user.id, req.params.resumeId, newName.trim());
   res.json({ message: 'Resume renamed successfully.', resume });
 });
 
 // Mark a resume as the user's default (clears the default flag on the rest).
 app.post('/resume/:userId/:resumeId/default', (req, res) => {
-  const { userId, resumeId } = req.params;
-  const data = readResumeData();
-  const list = data[userId] || [];
-  const resume = list.find((r) => r.id === resumeId);
+  const user = findUserOr404(req, res);
+  if (!user) return;
 
-  if (!resume) {
+  if (!getResume(user.id, req.params.resumeId)) {
     return res.status(404).json({ message: 'Resume not found.' });
   }
 
-  list.forEach((r) => { r.isDefault = (r.id === resumeId); });
-  writeResumeData(data);
-
+  const resume = setDefaultResume(user.id, req.params.resumeId);
   res.json({ message: 'Default resume updated.', resume });
 });
 
-// Delete a resume. Tells the front end whether it was the default, so it
-// can prompt the user to pick a new one (or just clear the default state).
+// Delete a resume. Tells the front end whether it was the default.
 app.delete('/resume/:userId/:resumeId', (req, res) => {
-  const { userId, resumeId } = req.params;
-  const data = readResumeData();
-  const list = data[userId] || [];
-  const index = list.findIndex((r) => r.id === resumeId);
+  const user = findUserOr404(req, res);
+  if (!user) return;
 
-  if (index === -1) {
+  const removed = getResume(user.id, req.params.resumeId);
+  if (!removed) {
     return res.status(404).json({ message: 'Resume not found.' });
   }
 
-  const [removed] = list.splice(index, 1);
+  deleteResume(user.id, removed.id);
 
   const filePath = path.join(UPLOADS_DIR, removed.storedName);
   if (fs.existsSync(filePath)) {
     fs.unlinkSync(filePath);
   }
 
-  writeResumeData(data);
-
   res.json({
     message: 'Resume deleted successfully.',
     wasDefault: removed.isDefault,
-    remaining: list
+    remaining: listResumes(user.id)
   });
 });
 
