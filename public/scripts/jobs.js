@@ -11,11 +11,13 @@ const resultsBox = document.getElementById('job-results');
 // Read ?keywords=...&location=... from the address bar.
 const params = new URLSearchParams(window.location.search);
 const keywords = params.get('keywords') || '';
-const location = params.get('location') || '';
+
+// ELSA modification, location was already being used
+const searchLocation = params.get('location') || '';
 
 // Keep the search bar filled in with what the user searched.
 keywordsInput.value = keywords;
-locationInput.value = location;
+locationInput.value = searchLocation;
 
 // Builds one job card. textContent is used (not innerHTML) so job text can't inject HTML.
 function buildJobCard(job) {
@@ -53,7 +55,7 @@ async function loadJobs() {
   resultsBox.innerHTML = '';
 
   try {
-    const query = new URLSearchParams({ keywords, location });
+    const query = new URLSearchParams({ keywords, location: searchLocation });
     const response = await fetch(`/api/jobs?${query}`);
     const data = await response.json();
 
