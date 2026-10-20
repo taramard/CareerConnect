@@ -1,0 +1,209 @@
+// db.js (ELSA)
+// Creates SQLlite database (DOWNLOAD IT)
+// Open the database by selecting schema.sql in SQLlite
+// Should be automatically created (If error LET ME KNOW!!)
+
+const Database = require('better-sqlite3');
+const path = require('path');
+const fs = require('fs');
+
+const DB_FILE = path.join(__dirname, 'careerconnect.db');
+const SCHEMA_FILE = path.join(__dirname, 'schema.sql');
+
+// Opens/Creates the file
+const db = new Database(DB_FILE);
+db.pragma('journal_mode = WAL'); 
+db.pragma('busy_timeout = 5000'); 
+db.pragma('foreign_keys = ON');
+
+// Creates tables if they don't exist yet
+db.exec(fs.readFileSync(SCHEMA_FILE, 'utf8'));
+
+/*
+ *  USERS ------------------------------------------------------
+ */
+
+// Information is tied to each account (including password)
+const userQueries = {
+  insert: db.prepare(`
+    INSERT INTO users (username, email, password_hash, account_type)
+    VALUES (@username, @email, @passwordHash, @accountType)`),
+  byEmail: db.prepare('SELECT * FROM users WHERE email = ?'),
+  byId: db.prepare('SELECT * FROM users WHERE id = ?')
+};
+
+// Public version of user data with no password
+// Used for front end information (profile page)
+function toPublicUser(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    username: row.username,
+    email: row.email,
+    accountType: row.account_type,
+    createdAt: row.created_at
+  };
+}
+
+// Creates new user during sign up
+function createUser({ username, email, passwordHash, accountType }) {
+  return userQueries.insert.run({ username, email, passwordHash, accountType }).lastInsertRowid;
+}
+
+// Get user information for login
+const getUserByEmail = (email) => userQueries.byEmail.get(email);
+const getUserById = (id) => userQueries.byId.get(id);
+
+/*
+*  RESUMES --------------------------------------------------------
+*/
+
+// Each user has their resumes attached to their account
+// Each resume is stored in a table 
+// Each resume information is stored in a row
+const resumeQueries = {
+  listForUser: db.prepare('SELECT * FROM resumes WHERE user_id = ? ORDER BY uploaded_at, id'),
+  countForUser: db.prepare('SELECT COUNT(*) AS n FROM resumes WHERE user_id = ?'),
+  getOne: db.prepare('SELECT * FROM resumes WHERE id = ? AND user_id = ?'),
+  insert: db.prepare(`
+    INSERT INTO resumes (user_id, original_name, stored_name, size, is_default)
+    VALUES (@userId, @originalName, @storedName, @size, @isDefault)`),
+  rename: db.prepare('UPDATE resumes SET original_name = ? WHERE id = ? AND user_id = ?'),
+  clearDefault: db.prepare('UPDATE resumes SET is_default = 0 WHERE user_id = ?'),
+  setDefault: db.prepare('UPDATE resumes SET is_default = 1 WHERE id = ? AND user_id = ?'),
+  remove: db.prepare('DELETE FROM resumes WHERE id = ? AND user_id = ?')
+};
+
+// Converts the resume row from the DB to an OBJ for front
+function toResume(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    originalName: row.original_name,
+    storedName: row.stored_name,
+    size: row.size,
+    isDefault: row.is_default === 1,
+    uploadedAt: row.uploaded_at
+  };
+}
+
+// Returns array of resumes for the user
+function listResumes(userId) {
+  return resumeQueries.listForUser.all(userId).map(toResume);
+} // Default is empty
+
+// Returns a single resume for the user
+function getResume(userId, resumeId) {
+  return toResume(resumeQueries.getOne.get(resumeId, userId));
+} // Default is null
+
+// First resume uploaded becomes the default
+const addResume = db.transaction((userId, { originalName, storedName, size }) => {
+  const isFirst = resumeQueries.countForUser.get(userId).n === 0;
+  const id = resumeQueries.insert.run({ 
+    userId, originalName, storedName, size, isDefault: isFirst ? 1 : 0
+  }).lastInsertRowid;
+  return getResume(userId, id);
+});
+
+// Renames resume for display (not original file name)
+function renameResume(userId, resumeId, newName) {
+  resumeQueries.rename.run(newName, resumeId, userId);
+  return getResume(userId, resumeId);
+}
+
+// Setting default resume from others
+const setDefaultResume = db.transaction((userId, resumeId) => {
+  resumeQueries.clearDefault.run(userId);
+  resumeQueries.setDefault.run(resumeId, userId);
+  return getResume(userId, resumeId);
+});
+
+// Deletes resume from database (file is not deleted)
+function deleteResume(userId, resumeId) {
+  resumeQueries.remove.run(resumeId, userId);
+}
+
+/*
+*  JOBS --------------------------------------------------------
+*/
+
+// Job listings are stored in a table
+// Each job has a seperate table for its skill tags
+const jobQueries = {
+  all: db.prepare('SELECT * FROM jobs'),
+  byId: db.prepare('SELECT * FROM jobs WHERE id = ?'),
+  allSkills: db.prepare('SELECT job_id, skill FROM job_skills ORDER BY rowid'),
+  skillsFor: db.prepare('SELECT skill FROM job_skills WHERE job_id = ? ORDER BY rowid'),
+  insert: db.prepare(`
+    INSERT INTO jobs (title, company, location, type, salary, description, posted_at, recruiter_id)
+    VALUES (@title, @company, @location, @type, @salary, @description,
+            COALESCE(@postedAt, date('now')), @recruiterId)`),
+  insertSkill: db.prepare('INSERT OR IGNORE INTO job_skills (job_id, skill) VALUES (?, ?)')
+};
+
+// Converts jobs in DB to an OBJ for the front end
+// Skills are included in the OBJ
+function toJob(row, skills) {
+  return {
+    id: row.id,
+    title: row.title,
+    company: row.company,
+    location: row.location,
+    type: row.type,
+    salary: row.salary,
+    description: row.description,
+    postedAt: row.posted_at,
+    recruiterId: row.recruiter_id,
+    skills
+  };
+}
+
+// Returns all the jobs in the DB
+// Skills are included
+function getAllJobs() {
+  const skillsByJob = new Map();
+  for (const { job_id, skill } of jobQueries.allSkills.all()) {
+    if (!skillsByJob.has(job_id)) skillsByJob.set(job_id, []);
+    skillsByJob.get(job_id).push(skill);
+  }
+  return jobQueries.all.all().map(row => toJob(row, skillsByJob.get(row.id) || []));
+}
+
+// Returns a job by its ID, for searching
+function getJobById(id) {
+  const row = jobQueries.byId.get(id);
+  if (!row) return null;
+  return toJob(row, jobQueries.skillsFor.all(id).map(r => r.skill));
+}
+
+// Creates a new job listing in the DB
+// NOTE: can be modified if the job.js changes <---- FOR AMREEN
+const createJob = db.transaction((job) => {
+  const id = jobQueries.insert.run({
+    title: job.title,
+    company: job.company,
+    location: job.location,
+    type: job.type ?? null,
+    salary: job.salary ?? null,
+    description: job.description ?? null,
+    postedAt: job.postedAt ?? null,
+    recruiterId: job.recruiterId ?? null
+  }).lastInsertRowid;
+  for (const skill of job.skills || []) {
+    jobQueries.insertSkill.run(id, String(skill).trim());
+  }
+  return getJobById(id);
+});
+
+// IMPORTANT!!!!!
+// Exports the database and functions so other files can use them
+module.exports = {
+  db,
+  // users
+  createUser, getUserByEmail, getUserById, toPublicUser,
+  // resumes
+  listResumes, getResume, addResume, renameResume, setDefaultResume, deleteResume,
+  // jobs
+  getAllJobs, getJobById, createJob
+};
