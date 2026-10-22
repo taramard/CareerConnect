@@ -1,42 +1,98 @@
 // jobs.js (AMREEN)
-// Uploaded by ELSA - might be and old version
 // This file runs on "jobs.html".
-// It reads the search from the URL, asks the server for matching jobs, and shows them.
+// It reads the search + filters from the URL, asks the server for matching jobs,
+// and shows them as job cards. Each card links to the job details page (job.html).
 
 const keywordsInput = document.getElementById('keywords');
 const locationInput = document.getElementById('location');
+const categorySelect = document.getElementById('category');
+const typeSelect = document.getElementById('type');
 const resultCount = document.getElementById('result-count');
 const resultsBox = document.getElementById('job-results');
 
-// Read ?keywords=...&location=... from the address bar.
+// Read ?keywords=...&location=...&category=...&type=... from the address bar.
+// (Named search... because "location" is a reserved browser name.)
 const params = new URLSearchParams(window.location.search);
-const keywords = params.get('keywords') || '';
-
-// ELSA modification, location was already being used
+const searchKeywords = params.get('keywords') || '';
 const searchLocation = params.get('location') || '';
+const searchCategory = params.get('category') || '';
+const searchType = params.get('type') || '';
 
 // Keep the search bar filled in with what the user searched.
-keywordsInput.value = keywords;
+keywordsInput.value = searchKeywords;
 locationInput.value = searchLocation;
+
+// Adds one <option> per value to a dropdown.
+function addOptions(select, values) {
+  values.forEach(value => {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = value;
+    select.appendChild(option);
+  });
+}
+
+// Selects a dropdown value, but only if that option really exists.
+function selectIfExists(select, value) {
+  if ([...select.options].some(option => option.value === value)) {
+    select.value = value;
+  }
+}
+
+// Fills the category and job type dropdowns from the database, then re-selects
+// whatever the user had chosen.
+async function loadFilters() {
+  try {
+    const response = await fetch('/api/jobs/filters');
+    const data = await response.json();
+    addOptions(categorySelect, data.categories || []);
+    addOptions(typeSelect, data.types || []);
+  } catch (error) {
+    // If this fails the dropdowns just keep their "All ..." option.
+  }
+  selectIfExists(categorySelect, searchCategory);
+  selectIfExists(typeSelect, searchType);
+}
+
+// Small helper: a <span> badge such as "Full-time".
+function buildBadge(text, extraClass) {
+  const badge = document.createElement('span');
+  badge.className = 'job-badge ' + extraClass;
+  badge.textContent = text;
+  return badge;
+}
 
 // Builds one job card. textContent is used (not innerHTML) so job text can't inject HTML.
 function buildJobCard(job) {
   const card = document.createElement('article');
   card.className = 'job-card';
 
+  const detailsUrl = 'job.html?id=' + encodeURIComponent(job.id);
+
+  // Title links to the details page
   const title = document.createElement('h3');
-  title.textContent = job.title;
+  const titleLink = document.createElement('a');
+  titleLink.href = detailsUrl;
+  titleLink.textContent = job.title;
+  title.appendChild(titleLink);
 
   const company = document.createElement('p');
   company.className = 'job-company';
   company.textContent = `${job.company} - ${job.location}`;
 
+  // Badges: job type and category
+  const badges = document.createElement('div');
+  badges.className = 'job-badges';
+  if (job.type) badges.appendChild(buildBadge(job.type, 'type'));
+  if (job.category) badges.appendChild(buildBadge(job.category, 'category'));
+
   const details = document.createElement('p');
   details.className = 'job-details';
-  details.textContent = `${job.type} | ${job.salary} | Posted ${job.postedAt}`;
+  details.textContent = `${job.salary || 'Salary not listed'} | Posted ${job.postedAt}`;
 
-  const description = document.createElement('p');
-  description.textContent = job.description;
+  // Short summary = the first paragraph of the description
+  const summary = document.createElement('p');
+  summary.textContent = (job.description || '').split('\n')[0];
 
   const skills = document.createElement('div');
   skills.className = 'job-skills';
@@ -46,7 +102,12 @@ function buildJobCard(job) {
     skills.appendChild(tag);
   });
 
-  card.append(title, company, details, description, skills);
+  const viewLink = document.createElement('a');
+  viewLink.className = 'view-link';
+  viewLink.href = detailsUrl;
+  viewLink.textContent = 'View details';
+
+  card.append(title, company, badges, details, summary, skills, viewLink);
   return card;
 }
 
@@ -55,7 +116,12 @@ async function loadJobs() {
   resultsBox.innerHTML = '';
 
   try {
-    const query = new URLSearchParams({ keywords, location: searchLocation });
+    const query = new URLSearchParams({
+      keywords: searchKeywords,
+      location: searchLocation,
+      category: categorySelect.value,
+      type: typeSelect.value
+    });
     const response = await fetch(`/api/jobs?${query}`);
     const data = await response.json();
 
@@ -65,7 +131,7 @@ async function loadJobs() {
     }
 
     if (data.count === 0) {
-      resultCount.textContent = 'No jobs found. Try different keywords or clear the location.';
+      resultCount.textContent = 'No jobs found. Try different keywords, or clear the location and filters.';
       return;
     }
 
@@ -76,4 +142,5 @@ async function loadJobs() {
   }
 }
 
-loadJobs();
+// Fill the dropdowns first (so the chosen filters are applied), then search.
+loadFilters().then(loadJobs);

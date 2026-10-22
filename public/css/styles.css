@@ -185,3 +185,104 @@ footer{
 .resume-empty {
   color: #666;
 }
+
+/* ===== Job search: filters, job cards, job details ===== */
+
+/* Dropdown filters sit in the search bar next to the text boxes */
+.search select {
+  flex: 1;
+  min-width: 160px;
+  padding: 10px;
+  font-size: 16px;
+  background-color: #fff;
+}
+
+.job-card {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 16px;
+  margin: 12px 0;
+  background-color: #fff;
+}
+
+.job-card h3 {
+  margin: 0 0 4px 0;
+}
+
+.job-card h3 a {
+  color: #2557a7;
+  text-decoration: none;
+}
+
+.job-card h3 a:hover {
+  text-decoration: underline;
+}
+
+.job-card p {
+  margin: 6px 0;
+}
+
+.job-company {
+  font-weight: bold;
+}
+
+.job-details {
+  color: #595959;
+  font-size: 14px;
+}
+
+/* Small pills for job type and category */
+.job-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.job-badge {
+  border-radius: 12px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.job-badge.type {
+  background-color: #e8effe;
+  color: #2557a7;
+}
+
+.job-badge.category {
+  background-color: #e6f4ea;
+  color: #1a7f37;
+}
+
+.job-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.job-skills span {
+  background-color: #e4e2e0;
+  border-radius: 12px;
+  padding: 3px 10px;
+  font-size: 12px;
+}
+
+.view-link {
+  display: inline-block;
+  margin-top: 10px;
+  color: #2557a7;
+  font-weight: bold;
+}
+
+/* Job details page */
+#job-detail h1 {
+  margin-bottom: 4px;
+}
+
+.job-description {
+  white-space: pre-line; /* keeps the line breaks from the description */
+  line-height: 1.6;
+}
