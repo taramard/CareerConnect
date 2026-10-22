@@ -19,6 +19,13 @@ db.pragma('foreign_keys = ON');
 // Creates tables if they don't exist yet
 db.exec(fs.readFileSync(SCHEMA_FILE, 'utf8'));
 
+// CATEGORY: databases created before the category filter don't have this column yet.
+// This adds it without touching any existing users, resumes or jobs.
+const jobColumns = db.prepare('PRAGMA table_info(jobs)').all().map(col => col.name);
+if (!jobColumns.includes('category')) {
+  db.exec('ALTER TABLE jobs ADD COLUMN category TEXT');
+}
+
 /*
  *  USERS ------------------------------------------------------
  */
@@ -136,8 +143,8 @@ const jobQueries = {
   allSkills: db.prepare('SELECT job_id, skill FROM job_skills ORDER BY rowid'),
   skillsFor: db.prepare('SELECT skill FROM job_skills WHERE job_id = ? ORDER BY rowid'),
   insert: db.prepare(`
-    INSERT INTO jobs (title, company, location, type, salary, description, posted_at, recruiter_id)
-    VALUES (@title, @company, @location, @type, @salary, @description,
+    INSERT INTO jobs (title, company, location, type, category, description, posted_at, recruiter_id)
+    VALUES (@title, @company, @location, @type, @category, @description,
             COALESCE(@postedAt, date('now')), @recruiterId)`),
   insertSkill: db.prepare('INSERT OR IGNORE INTO job_skills (job_id, skill) VALUES (?, ?)')
 };
@@ -151,7 +158,7 @@ function toJob(row, skills) {
     company: row.company,
     location: row.location,
     type: row.type,
-    salary: row.salary,
+    category: row.category,
     description: row.description,
     postedAt: row.posted_at,
     recruiterId: row.recruiter_id,
@@ -185,7 +192,7 @@ const createJob = db.transaction((job) => {
     company: job.company,
     location: job.location,
     type: job.type ?? null,
-    salary: job.salary ?? null,
+    category: job.category ?? null,
     description: job.description ?? null,
     postedAt: job.postedAt ?? null,
     recruiterId: job.recruiterId ?? null
