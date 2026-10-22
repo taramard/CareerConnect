@@ -1,6 +1,4 @@
-# CareerConnect – AI-Generated User Stories (Sprint 1)
-
----
+Sprint 1
 
 **Task:** Site-wide styling (styles.css)
 **Purpose of AI Use:** To create the CSS styling for the home page layout based on the Sprint 1 requirements.
@@ -45,3 +43,52 @@
 **Reflection:** The AI was useful for formatting and wording, but the idea itself was mine. I still had to review its phrasing carefully to make sure it captured what I actually meant.
 **Responsible Person:** Adila Bugra
 
+_______________________________________________________
+
+Sprint 2
+
+**Task:** Resume Upload
+**Purpose of AI Use:** To add multiple resumes with a default one, and to review the resume section after moving it to the profile page.
+**Chat Link:** https://claude.ai/share/a369519b-6944-4635-9917-3b029f0b14b4 
+**Prompt/Response:** "now i want you to generate me a code so that i can upload several resumes and choose a default one" + "i transferred the code to the profile page" (shared profile.html, profile.js, resume_b.js, db.js and schema.sql).
+**AI-Suggested Content:** The AI generated a multiple-resume version (a list of resumes, a default choice, delete) and removed the resume limit when I asked. After I shared my profile page version, it checked that my frontend and backend routes matched and suggested two fixes: keeping the file type when renaming a resume, and automatically setting a new default when the default resume is deleted.
+**Validation:** Compared the AI's code to my own and found that its routes didn't match my profile page, so I kept my version. Checked the two fixes against Elsa's database code (deleteResume did not pick a new default) and tested the profile page: upload, rename, set default, delete.
+**Reflection:** The AI's generated code was not useful as-is because it didn't know our database or routes; it only became useful once I shared our real files. Reviewing my existing code worked better than asking it to write new code.
+**Responsible Person:** Adila Bugra
+
+---
+
+**Task:** CI (Continuous Integration)
+**Purpose of AI Use:** To understand what CI is and to get feedback on our GitHub Actions workflow.
+**Chat Link:** https://claude.ai/share/a369519b-6944-4635-9917-3b029f0b14b4 
+**Prompt/Response:** "can you explain to me what is ci?" + "is this good?" (shared our ci.yml).
+**AI-Suggested Content:** The AI explained CI as automatic checks that run on every push or pull request, and showed a simple GitHub Actions example. It reviewed our workflow and suggested starting both servers (server.js and resume_b.js) instead of only server.js, using curl to check that a route actually responds, creating the uploads folder in code since Git doesn't save empty folders, and making sure node_modules is ignored and package-lock.json is committed.
+**Validation:** Checked the suggestions against our repo and workflow. [Applied: ... / Kept our original workflow.]
+**Reflection:** Our first workflow only checked that the code was valid and that one server stayed running, which doesn't prove the app works. CI only catches what we tell it to check, so real tests would be the next step.
+**Responsible Person:** Adila Bugra
+
+_______________________________________________________
+
+Sprint 3
+
+**Task:** 
+**Purpose of AI Use:** 
+**Chat Link:** 
+**AI-Suggested Content:** 
+**Validation:** 
+**Decision:** 
+**Reflection:** 
+**Responsible Person:** Adila Bugra
+
+---
+
+**Task:** 
+**Purpose of AI Use:** 
+**Chat Link:** 
+**AI-Suggested Content:** 
+**Validation:** 
+**Decision:** 
+**Reflection:** 
+**Responsible Person:** Adila Bugra
+
+---
