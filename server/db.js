@@ -146,7 +146,9 @@ const jobQueries = {
     INSERT INTO jobs (title, company, location, type, category, description, posted_at, recruiter_id)
     VALUES (@title, @company, @location, @type, @category, @description,
             COALESCE(@postedAt, date('now')), @recruiterId)`),
-  insertSkill: db.prepare('INSERT OR IGNORE INTO job_skills (job_id, skill) VALUES (?, ?)')
+  insertSkill: db.prepare('INSERT OR IGNORE INTO job_skills (job_id, skill) VALUES (?, ?)'),
+  // Adila - jobs created by one specific recruiter, newest first (used by the recruiter dashboard)
+  byRecruiter: db.prepare('SELECT * FROM jobs WHERE recruiter_id = ? ORDER BY posted_at DESC, id DESC'),
 };
 
 // Converts jobs in DB to an OBJ for the front end
@@ -184,6 +186,11 @@ function getJobById(id) {
   return toJob(row, jobQueries.skillsFor.all(id).map(r => r.skill));
 }
 
+// Adila - returns only the jobs posted by one recruiter (used by the recruiter dashboard, US-16)
+function getJobsByRecruiter(recruiterId) {
+  return jobQueries.byRecruiter.all(recruiterId).map(row => toJob(row, jobQueries.skillsFor.all(row.id).map(r => r.skill)));
+}
+
 // Creates a new job listing in the DB
 // NOTE: can be modified if the job.js changes <---- FOR AMREEN
 const createJob = db.transaction((job) => {
@@ -212,5 +219,5 @@ module.exports = {
   // resumes
   listResumes, getResume, addResume, renameResume, setDefaultResume, deleteResume,
   // jobs
-  getAllJobs, getJobById, createJob
+  getAllJobs, getJobById, createJob, getJobsByRecruiter
 };
