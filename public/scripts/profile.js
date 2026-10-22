@@ -1,6 +1,16 @@
+// ======================================================================
+// Donya - Profile section
+// Shows the logged-in user's profile (name, initials, location, contact
+// info and visibility setting) and keeps it in sync
+// ======================================================================
+
+
+const avatarEl = document.getElementById('avatar');
 const nameEl = document.getElementById('profile-name');
 const locationEl = document.getElementById('profile-location');
 const contactEl = document.getElementById('profile-contact');
+
+
 
 // login info saved in the local storage
 const currentUser = JSON.parse(localStorage.getItem('currentUser'));
@@ -8,37 +18,117 @@ const currentUser = JSON.parse(localStorage.getItem('currentUser'));
 // nobody logged in, so send them to the login page
 if (!currentUser) {
   window.location.href = 'login.html';
+  throw new Error('Not logged in'); // stop the rest of the script from running
 }
 
 const userId = currentUser.email;
-// ask the server for the profile, then put it on the page
-fetch('http://localhost:3001/api/profile/' + userId)
-  .then(res => res.json())
-  .then(profile => {
-    nameEl.textContent = profile.fullName || currentUser.username;
-    locationEl.textContent = profile.location;
-  const email = profile.email || currentUser.email;
-  contactEl.textContent = email;  });
-// pencil button: ask for a new name, save it to the server
-document.querySelector('.edit-btn').addEventListener('click', () => {
-  const newName = prompt('Enter your name:', nameEl.textContent);
-  if (!newName) return;
+const PROFILE_URL = 'http://localhost:3001/api/profile/' + encodeURIComponent(userId);
 
-  fetch('http://localhost:3001/api/profile/' + userId, {
+// the last profile we got from the server (used for every save)
+let currentProfile = { fullName: '', location: '', phone: '', email: userId, visibility: 'employers' };
+
+// Saves the profile. The PUT route replaces the whole profile, so we send
+// every field and only override the ones passed in `changes`.
+function saveProfile(changes) {
+  const body = {
+    fullName: currentProfile.fullName || currentUser.username,
+    location: currentProfile.location || '',
+    phone: currentProfile.phone || '',
+    email: currentProfile.email || userId,
+    visibility: currentProfile.visibility || 'employers',
+    ...changes
+  };
+
+  return fetch(PROFILE_URL, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      fullName: newName,
-      location: locationEl.textContent,
-      phone: '',
-      email: userId,
-      visibility: 'employers'
-    })
+    body: JSON.stringify(body)
   })
-    .then(res => res.json())
+    .then(res => {
+      if (!res.ok) throw new Error('Save failed');
+      return res.json();
+    })
     .then(profile => {
-      nameEl.textContent = profile.fullName;
+      currentProfile = profile;
+      return profile;
     });
+}
+
+// ask the server for the profile, then put it on the page
+fetch(PROFILE_URL)
+  .then(res => res.json())
+  .then(profile => {
+    currentProfile = profile;
+    nameEl.textContent = profile.fullName || currentUser.username;
+
+    const displayName = profile.fullName || currentUser.username || '';
+    const parts = displayName.trim().split(/\s+/).filter(Boolean);
+    const initials = parts.length > 1
+      ? parts[0][0] + parts[parts.length - 1][0]
+      : (parts[0] || 'DY').slice(0, 2);
+    if (avatarEl) avatarEl.textContent = initials.toUpperCase();
+    
+    locationEl.textContent = profile.location;
+    contactEl.textContent = profile.email || currentUser.email;
+    showVisibility(profile.visibility || 'employers');
+  });
+
+
+// pencil button: go to the edit page
+  document.querySelector('.edit-btn').addEventListener('click', () => {
+    window.location.href = 'edit-profile.html';
+  });
+
+// ---------------- Visibility dropdown ----------------
+const visLabels = {
+  employers: 'Employers can find you',
+  applied: 'Only employers you apply to',
+  hidden: 'Hidden from employers'
+};
+
+const visWrapper = document.getElementById('visibility-dropdown');
+const visPill = visWrapper.querySelector('.visibility-pill');
+const visMenu = visWrapper.querySelector('.visibility-menu');
+const visLabel = document.getElementById('visibility-label');
+
+function setVisOpen(open) {
+  visMenu.hidden = !open;
+  visPill.setAttribute('aria-expanded', open);
+}
+
+function showVisibility(value) {
+  visLabel.textContent = visLabels[value] || visLabels.employers;
+  visMenu.querySelectorAll('li').forEach(li =>
+    li.setAttribute('aria-checked', li.dataset.value === value)
+  );
+}
+
+visPill.addEventListener('click', (e) => {
+  e.stopPropagation();
+  setVisOpen(visMenu.hidden);
+});
+
+visMenu.addEventListener('click', (e) => {
+  const item = e.target.closest('li');
+  if (!item) return;
+
+  const newValue = item.dataset.value;
+  const oldValue = currentProfile.visibility || 'employers';
+
+  showVisibility(newValue); // update the UI right away
+  setVisOpen(false);
+
+  saveProfile({ visibility: newValue }).catch(() => {
+    showVisibility(oldValue); // roll back if the save failed
+    alert('Could not update visibility.');
+  });
+});
+
+document.addEventListener('click', (e) => {
+  if (!visWrapper.contains(e.target)) setVisOpen(false);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') setVisOpen(false);
 });
 
 // ======================================================================

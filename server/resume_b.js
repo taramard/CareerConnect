@@ -200,6 +200,10 @@ app.use((err, req, res, next) => {
   res.status(400).json({ error: err.message });
 });
 
+//=============================================================================
+// Donya
+// Functions used to support the creation and modification of user profiles
+//=============================================================================
 //-----------------------------------------PROFILE-----------------------------------------
 // Send the profile info
 app.get('/api/profile/:userId', (req, res) => {
