@@ -5,7 +5,10 @@
 // Jobs live in the "jobs" and "job_skills" tables of the SQLite database (see db.js).
 
 const express = require('express');
-const { getAllJobs, getJobById } = require('./db'); // SQLite database
+const { getAllJobs, getJobById, getJobsByRecruiter } = require('./db'); // SQLite database
+// Adila - verifies the request actually comes from a logged-in user before
+// handing back a recruiter's own job postings (see server/auth.js).
+const { requireAuth } = require('./auth');
 
 const router = express.Router();
 
@@ -167,6 +170,15 @@ router.get('/', (req, res) => {
   }
 
   res.json({ count: results.length, jobs: results });
+});
+
+// Adila - GET /api/jobs/mine -> only the jobs posted by the logged-in recruiter (US-16, recruiter dashboard)
+router.get('/mine', requireAuth, (req, res) => {
+  if (req.user.accountType !== 'recruiter') {
+    return res.status(403).json({ error: 'Only recruiters have job postings.' });
+  }
+  const jobs = getJobsByRecruiter(req.user.id);
+  res.json({ count: jobs.length, jobs });
 });
 
 // GET /api/jobs/filters  -> { categories: [...], types: [...] }
