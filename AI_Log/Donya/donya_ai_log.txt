@@ -1,3 +1,6 @@
+Sprint 1
+
+
 **Task ID/Title:** Creating User Story Question
 **Purpose of AI Use:** Understanding what a user story is and how to create one.
 **Chat Link or Prompt/Response:** https://chatgpt.com/share/6ab747bc-a278-83e9-b730-42f37d67b661
@@ -13,3 +16,16 @@
 **Validation:** Reviewed on September 27.
 **Decision:** Used it for styling the final version of the readme file
 **Reflection:** Understood the how to format headings and tables in a readme file
+
+
+-----------------------------------------------------------------------------------------
+Sprint 2
+
+**Task ID/Title:** Extracting initials from a name in JavaScript
+**Purpose of AI Use:** Using AI to help with creating initials of a name
+**Chat Link or Prompt/Response:** https://claude.ai/share/d7a8a2ce-a494-483a-a9cc-1981b8ac02b9
+**AI-Suggested Content:** Suggested different solutions to the solution
+**Validation:** Reviewed on October 22
+**Decision:** Reviewed different soltuion and chose the best one based on the project and my abilities
+**Reflection:** Understood how to seperate the name into two parts and select the initial letters
+

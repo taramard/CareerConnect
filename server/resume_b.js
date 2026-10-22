@@ -215,6 +215,10 @@ app.use((err, req, res, next) => {
   res.status(400).json({ error: err.message });
 });
 
+//=============================================================================
+// Donya
+// Functions used to support the creation and modification of user profiles
+//=============================================================================
 //-----------------------------------------PROFILE-----------------------------------------
 // Send the profile info
 // Adila - added requireAuth + ownership check; this was the same bug as
