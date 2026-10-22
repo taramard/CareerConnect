@@ -11,8 +11,14 @@ if (!currentUser) {
 }
 
 const userId = currentUser.email;
+
+// Adila - the profile/resume server now requires a login token on every
+// request (see server/auth.js) instead of just trusting the email in
+// the URL. Build the header once here and reuse it everywhere below.
+const authHeaders = { Authorization: `Bearer ${currentUser.token}` };
+
 // ask the server for the profile, then put it on the page
-fetch('http://localhost:3001/api/profile/' + userId)
+fetch('http://localhost:3001/api/profile/' + userId, { headers: authHeaders })
   .then(res => res.json())
   .then(profile => {
     nameEl.textContent = profile.fullName || currentUser.username;
@@ -26,7 +32,7 @@ document.querySelector('.edit-btn').addEventListener('click', () => {
 
   fetch('http://localhost:3001/api/profile/' + userId, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...authHeaders }, // Adila - added auth header
     body: JSON.stringify({
       fullName: newName,
       location: locationEl.textContent,
@@ -44,7 +50,6 @@ document.querySelector('.edit-btn').addEventListener('click', () => {
 // ======================================================================
 // Adila - Resumes section (US-04 feature, added to the profile page)
 // Reuses the resume endpoints already built for the standalone resume page.
-// Everything above this line is unchanged from the original profile.js.
 // ======================================================================
  
 runResumeSection();
@@ -60,8 +65,12 @@ function runResumeSection() {
   const resumeList = document.getElementById('resume-list');
  
   // Builds the URL to view/download one specific resume file.
+  // The token is passed as a query param here (not a header) because
+  // this URL is used in a plain <a href> / window.open, which can't
+  // attach an Authorization header - requireAuth on the server accepts either.
   function fileUrl(resumeId) {
-    return `${RESUME_SERVER_URL}/resume/${encodeURIComponent(CURRENT_USER_ID)}/${resumeId}/file`;
+    const token = encodeURIComponent(currentUser.token);
+    return `${RESUME_SERVER_URL}/resume/${encodeURIComponent(CURRENT_USER_ID)}/${resumeId}/file?token=${token}`;
   }
  
   function formatSize(bytes) {
@@ -189,7 +198,7 @@ function runResumeSection() {
     resumeList.innerHTML = '<p class="resume-empty">Loading...</p>';
  
     try {
-      const response = await fetch(`${RESUME_SERVER_URL}/resumes/${encodeURIComponent(CURRENT_USER_ID)}`);
+      const response = await fetch(`${RESUME_SERVER_URL}/resumes/${encodeURIComponent(CURRENT_USER_ID)}`, { headers: authHeaders });
  
       if (!response.ok) {
         resumeList.innerHTML = '<p class="resume-empty">Could not load your resumes.</p>';
@@ -226,7 +235,7 @@ function runResumeSection() {
         `${RESUME_SERVER_URL}/resume/${encodeURIComponent(CURRENT_USER_ID)}/${resume.id}/rename`,
         {
           method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...authHeaders },
           body: JSON.stringify({ newName: newName.trim() })
         }
       );
@@ -248,7 +257,7 @@ function runResumeSection() {
     try {
       const response = await fetch(
         `${RESUME_SERVER_URL}/resume/${encodeURIComponent(CURRENT_USER_ID)}/${resume.id}/default`,
-        { method: 'POST' }
+        { method: 'POST', headers: authHeaders }
       );
  
       if (!response.ok) {
@@ -271,7 +280,7 @@ function runResumeSection() {
     try {
       const response = await fetch(
         `${RESUME_SERVER_URL}/resume/${encodeURIComponent(CURRENT_USER_ID)}/${resume.id}`,
-        { method: 'DELETE' }
+        { method: 'DELETE', headers: authHeaders }
       );
  
       const data = await response.json();
@@ -329,6 +338,7 @@ function runResumeSection() {
     try {
       const response = await fetch(`${RESUME_SERVER_URL}/upload`, {
         method: 'POST',
+        headers: authHeaders, // don't set Content-Type here - the browser sets the multipart boundary for FormData
         body: formData
       });
  
