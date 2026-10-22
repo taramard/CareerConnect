@@ -17,6 +17,7 @@ const {
   getUserByEmail, listResumes, getResume, addResume,
   renameResume, setDefaultResume, deleteResume
 } = require('./db'); // SQLite database
+const { requireAuth } = require('./auth'); // verifies who's actually logged in
 
 const app = express();
 const PORT = 3001;
@@ -49,10 +50,19 @@ app.use(express.json());
 
 // ELSA - database pull/get
 // Identify User by their email, if DNE then 404 error
+// Adila - this used to just trust whatever userId was in the URL/body.
+// Now it also checks that req.user (set by requireAuth, from the
+// verified login token) actually matches that account, so one logged-in
+// user can't reach another user's resumes just by knowing their email.
 function findUserOr404(req, res) {
-  const user = getUserByEmail(req.params.userId || req.body.userId);
+  const requestedId = req.params.userId || req.body.userId;
+  const user = getUserByEmail(requestedId);
   if (!user) {
     res.status(404).json({ error: 'User not found.' });
+    return null;
+  }
+  if (!req.user || req.user.email !== user.email) {
+    res.status(403).json({ error: "You don't have access to this account." });
     return null;
   }
   return user;
@@ -97,7 +107,9 @@ const upload = multer({
 // Upload a new resume. Expects multipart/form-data with fields:
 //   resume: the file
 //   userId: the user's email
-app.post('/upload', upload.single('resume'), (req, res) => {
+// Adila - requireAuth runs first so req.user exists before multer even
+// touches the uploaded file.
+app.post('/upload', requireAuth, upload.single('resume'), (req, res) => {
   if (!req.body.userId) {
     return res.status(400).json({ error: 'Missing userId.' });
   }
@@ -122,13 +134,16 @@ app.post('/upload', upload.single('resume'), (req, res) => {
 });
 
 // List every resume a user has.
-app.get('/resumes/:userId', (req, res) => {
-  const user = getUserByEmail(req.params.userId);
-  res.json({ resumes: user ? listResumes(user.id) : [] });
+// Adila - added requireAuth + ownership check; this used to return
+// anyone's resume list to anyone who knew their email.
+app.get('/resumes/:userId', requireAuth, (req, res) => {
+  const user = findUserOr404(req, res);
+  if (!user) return;
+  res.json({ resumes: listResumes(user.id) });
 });
 
 // Download one specific resume file.
-app.get('/resume/:userId/:resumeId/file', (req, res) => {
+app.get('/resume/:userId/:resumeId/file', requireAuth, (req, res) => {
   const user = findUserOr404(req, res);
   if (!user) return;
 
@@ -141,7 +156,7 @@ app.get('/resume/:userId/:resumeId/file', (req, res) => {
 });
 
 // Rename a resume (changes the display name only, not the stored file).
-app.patch('/resume/:userId/:resumeId/rename', (req, res) => {
+app.patch('/resume/:userId/:resumeId/rename', requireAuth, (req, res) => {
   const { newName } = req.body;
   if (!newName || !newName.trim()) {
     return res.status(400).json({ error: 'A new name is required.' });
@@ -159,7 +174,7 @@ app.patch('/resume/:userId/:resumeId/rename', (req, res) => {
 });
 
 // Mark a resume as the user's default (clears the default flag on the rest).
-app.post('/resume/:userId/:resumeId/default', (req, res) => {
+app.post('/resume/:userId/:resumeId/default', requireAuth, (req, res) => {
   const user = findUserOr404(req, res);
   if (!user) return;
 
@@ -172,7 +187,7 @@ app.post('/resume/:userId/:resumeId/default', (req, res) => {
 });
 
 // Delete a resume. Tells the front end whether it was the default.
-app.delete('/resume/:userId/:resumeId', (req, res) => {
+app.delete('/resume/:userId/:resumeId', requireAuth, (req, res) => {
   const user = findUserOr404(req, res);
   if (!user) return;
 
@@ -202,7 +217,12 @@ app.use((err, req, res, next) => {
 
 //-----------------------------------------PROFILE-----------------------------------------
 // Send the profile info
-app.get('/api/profile/:userId', (req, res) => {
+// Adila - added requireAuth + ownership check; this was the same bug as
+// the resume routes (anyone could read anyone's profile by email).
+app.get('/api/profile/:userId', requireAuth, (req, res) => {
+  if (req.user.email !== req.params.userId) {
+    return res.status(403).json({ error: "You don't have access to this profile." });
+  }
   const data = readProfileData();
   const profile = data[req.params.userId] || {fullName: "", location: "City, Province", phone: "", email: "", visibility: "employers"};
   res.json(profile);
@@ -210,7 +230,11 @@ app.get('/api/profile/:userId', (req, res) => {
 });
 
 // Update the profile info
-app.put('/api/profile/:userId', (req, res) => {
+// Adila - same fix: only the logged-in owner can update their own profile.
+app.put('/api/profile/:userId', requireAuth, (req, res) => {
+  if (req.user.email !== req.params.userId) {
+    return res.status(403).json({ error: "You don't have access to this profile." });
+  }
   const data = readProfileData();
   const {fullName, location, phone, email, visibility} = req.body;
   if (!fullName || !fullName.trim()){
@@ -232,8 +256,3 @@ app.put('/api/profile/:userId', (req, res) => {
 app.listen(PORT, () => {
   console.log(`CareerConnect server running at http://localhost:${PORT}`);
 });
-
-
-
-
-
