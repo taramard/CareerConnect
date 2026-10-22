@@ -13,6 +13,12 @@ if (!currentUser) {
 const userId = currentUser.email;
 const PROFILE_URL = 'http://localhost:3001/api/profile/' + encodeURIComponent(userId);
 
+// Login token issued by server.js (auth.js signToken); resume_b.js checks it
+const authHeaders = {
+  'Content-Type': 'application/json',
+  'Authorization': 'Bearer ' + currentUser.token
+};
+
 const form = document.getElementById('edit-form');
 const messageEl = document.getElementById('message');
 const fullNameEl = document.getElementById('fullName');
@@ -24,7 +30,7 @@ const emailEl = document.getElementById('email');
 let currentProfile = {};
 
 // fill the form with the saved profile
-fetch(PROFILE_URL)
+fetch(PROFILE_URL, { headers: authHeaders })
   .then(res => res.json())
   .then(profile => {
     currentProfile = profile;
@@ -54,7 +60,7 @@ form.addEventListener('submit', (e) => {
 
   fetch(PROFILE_URL, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: authHeaders,
     body: JSON.stringify(body)
   })
     .then(res => {
