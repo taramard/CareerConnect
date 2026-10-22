@@ -21,6 +21,8 @@
       <select id="type" name="type" aria-label="Job type">
         <option value="">All job types</option>
       </select>
+      <input type="number" id="salaryMin" name="salaryMin" min="0" step="1000" placeholder="Min salary" aria-label="Minimum salary">
+      <input type="number" id="salaryMax" name="salaryMax" min="0" step="1000" placeholder="Max salary" aria-label="Maximum salary">
       <button type="submit">Find jobs</button>
     </form>
 
@@ -28,6 +30,7 @@
 
     <p id="result-count"></p>
     <div id="job-results"></div>
+    <nav id="pager" aria-label="Pagination" hidden></nav>
   </main>
 
   <footer>
