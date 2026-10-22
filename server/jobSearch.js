@@ -5,7 +5,7 @@
 // Jobs live in the "jobs" and "job_skills" tables of the SQLite database (see db.js).
 
 const express = require('express');
-const { getAllJobs } = require('./db'); // SQLite database
+const { getAllJobs, getJobById } = require('./db'); // SQLite database
 
 const router = express.Router();
 
@@ -18,8 +18,8 @@ function readJobs() {
 
 // Words that carry no meaning in a search ("a job in montreal" -> "montreal").
 const STOP_WORDS = new Set([
-  'a', 'an', 'at', 'the', 'in', 'at', 'of', 'for', 'and', 'or', 'to', 'job', 'jobs',
-  'work', 'position', 'role', 'with', 'near', 'I', 'am', 'looking'
+  'a', 'an', 'at', 'the', 'in', 'of', 'for', 'and', 'or', 'to', 'job', 'jobs',
+  'work', 'position', 'role', 'with', 'near', 'i', 'am', 'looking'
 ]);
 
 // Related words. Searching any key also searches its list.
@@ -130,27 +130,69 @@ function matchesLocation(job, locationQuery) {
   return normalize(job.location).includes(city);
 }
 
-// --- ROUTE -----------------------------------------------------------------
+// For the dropdown filters (category, job type): the job must match exactly.
+// An empty choice ("All categories") lets every job through.
+function matchesExact(jobValue, wanted) {
+  const wantedClean = normalize(wanted).trim();
+  if (!wantedClean) return true;
+  return normalize(jobValue).trim() === wantedClean;
+}
 
-// GET /api/jobs?keywords=web dev&location=Montreal
+// --- ROUTES ----------------------------------------------------------------
+
+// GET /api/jobs?keywords=web dev&location=Montreal&category=Technology&type=Full-time
 router.get('/', (req, res) => {
   const keywords = req.query.keywords || '';
   const location = req.query.location || '';
+  const category = req.query.category || '';
+  const type = req.query.type || '';
 
   const terms = expandQuery(tokenize(keywords));
-  let results = readJobs().filter(job => matchesLocation(job, location));
+
+  // Filters first: location, category and job type
+  let results = readJobs()
+    .filter(job => matchesLocation(job, location))
+    .filter(job => matchesExact(job.category, category))
+    .filter(job => matchesExact(job.type, type));
 
   if (terms.size > 0) {
+    // Keywords: score, drop non-matches, best match first (ties: newest first)
     results = results
       .map(job => ({ ...job, score: scoreJob(job, terms) }))
       .filter(job => job.score > 0)
-      .sort((a, b) => b.score - a.score);
+      .sort((a, b) => b.score - a.score || b.postedAt.localeCompare(a.postedAt));
   } else {
-    // No keywords: show everything in that location, newest first.
+    // No keywords: show everything that passed the filters, newest first.
     results.sort((a, b) => b.postedAt.localeCompare(a.postedAt));
   }
 
   res.json({ count: results.length, jobs: results });
+});
+
+// GET /api/jobs/filters  -> { categories: [...], types: [...] }
+// Built from the jobs in the database, so new categories appear automatically.
+// (Must stay ABOVE the "/:id" route, or "filters" would be treated as an id.)
+router.get('/filters', (req, res) => {
+  const jobs = readJobs();
+  const unique = (field) =>
+    [...new Set(jobs.map(job => job[field]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+
+  res.json({ categories: unique('category'), types: unique('type') });
+});
+
+// GET /api/jobs/3  -> { job: {...} }   (used by the job details page)
+router.get('/:id', (req, res) => {
+  const id = Number.parseInt(req.params.id, 10);
+  if (!Number.isInteger(id) || String(id) !== req.params.id) {
+    return res.status(400).json({ error: 'Invalid job id.' });
+  }
+
+  const job = getJobById(id);
+  if (!job) {
+    return res.status(404).json({ error: 'Job not found.' });
+  }
+
+  res.json({ job });
 });
 
 module.exports = router;
