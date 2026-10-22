@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS jobs (
   salary       TEXT, -- Number
   description  TEXT,
   posted_at    TEXT    NOT NULL DEFAULT (date('now')), -- Year-Month-Day
+  status       TEXT    NOT NULL DEFAULT 'open', -- open or closed
   recruiter_id INTEGER REFERENCES users(id) ON DELETE SET NULL -- SAVES RECRUITER ID!!!
 );
 

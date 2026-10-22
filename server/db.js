@@ -19,6 +19,17 @@ db.pragma('foreign_keys = ON');
 // Creates tables if they don't exist yet
 db.exec(fs.readFileSync(SCHEMA_FILE, 'utf8'));
 
+const jobColumns = db.prepare('PRAGMA table_info(jobs)').all().map(c => c.name); //lists all columns in jobs table
+if (!jobColumns.includes('status')) {//Checks if status column exists in jobs table, if not adds it
+  db.exec("ALTER TABLE jobs ADD COLUMN status TEXT NOT NULL DEFAULT 'open'");
+}
+db.exec(`
+  CREATE INDEX IF NOT EXISTS idx_jobs_status   ON jobs(status);
+  CREATE INDEX IF NOT EXISTS idx_jobs_location ON jobs(location);
+  CREATE INDEX IF NOT EXISTS idx_jobs_type     ON jobs(type);
+  CREATE INDEX IF NOT EXISTS idx_jobs_posted   ON jobs(posted_at);
+`);//added indexes for jobs table to improve search performance
+
 /*
  *  USERS ------------------------------------------------------
  */
@@ -154,6 +165,7 @@ function toJob(row, skills) {
     salary: row.salary,
     description: row.description,
     postedAt: row.posted_at,
+    status: row.status,
     recruiterId: row.recruiter_id,
     skills
   };
@@ -196,6 +208,15 @@ const createJob = db.transaction((job) => {
   return getJobById(id);
 });
 
+// Updates the status of a job listing (open or closed)
+const setJobStatus = db.prepare('UPDATE jobs SET status = ? WHERE id = ?');
+function closeJob(id){ 
+  setJobStatus.run('closed', id);
+}
+function reopenJob(id){ 
+  setJobStatus.run('open', id);
+}
+
 // IMPORTANT!!!!!
 // Exports the database and functions so other files can use them
 module.exports = {
@@ -205,5 +226,5 @@ module.exports = {
   // resumes
   listResumes, getResume, addResume, renameResume, setDefaultResume, deleteResume,
   // jobs
-  getAllJobs, getJobById, createJob
+  getAllJobs, getJobById, createJob, closeJob, reopenJob
 };
