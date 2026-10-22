@@ -143,8 +143,8 @@ const jobQueries = {
   allSkills: db.prepare('SELECT job_id, skill FROM job_skills ORDER BY rowid'),
   skillsFor: db.prepare('SELECT skill FROM job_skills WHERE job_id = ? ORDER BY rowid'),
   insert: db.prepare(`
-    INSERT INTO jobs (title, company, location, type, category, salary, description, posted_at, recruiter_id)
-    VALUES (@title, @company, @location, @type, @category, @salary, @description,
+    INSERT INTO jobs (title, company, location, type, salary, description, posted_at, recruiter_id)
+    VALUES (@title, @company, @location, @type, @salary, @description,
             COALESCE(@postedAt, date('now')), @recruiterId)`),
   insertSkill: db.prepare('INSERT OR IGNORE INTO job_skills (job_id, skill) VALUES (?, ?)')
 };
@@ -159,7 +159,6 @@ function toJob(row, skills) {
     location: row.location,
     type: row.type,
     category: row.category,
-    salary: row.salary,
     description: row.description,
     postedAt: row.posted_at,
     recruiterId: row.recruiter_id,
@@ -194,7 +193,6 @@ const createJob = db.transaction((job) => {
     location: job.location,
     type: job.type ?? null,
     category: job.category ?? null,
-    salary: job.salary ?? null,
     description: job.description ?? null,
     postedAt: job.postedAt ?? null,
     recruiterId: job.recruiterId ?? null
