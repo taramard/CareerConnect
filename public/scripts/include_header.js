@@ -3,8 +3,8 @@
 
 fetch('header.html')
   .then(response => response.text()) // Read as plain text
-  .then(html => { 
-    document.getElementById('site-header').innerHTML = html; 
+  .then(html => {
+    document.getElementById('site-header').innerHTML = html;
 
     // Now the header exists on the page
 
@@ -20,6 +20,15 @@ fetch('header.html')
       const currentUser = JSON.parse(currentUserRaw);
       document.getElementById('nav-username').textContent =
         `Hi, ${currentUser.username}`;
+
+      // Adila - recruiters get sent to their dashboard when they click the
+      // logo, since index.html is the jobseeker homepage and isn't relevant
+      // to them (US-16). "My Profile" points them to their own profile page
+      // instead of the jobseeker one with the resume upload section (US-17).
+      if (currentUser.accountType === 'recruiter') {
+        document.getElementById('site-logo').href = 'recruiter-dashboard.html';
+        document.getElementById('nav-profile-link').href = 'recruiter-profile.html';
+      }
 
       loggedOutNav.style.display = 'none';
       loggedInNav.style.display = '';
