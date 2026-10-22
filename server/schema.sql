@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS jobs (
   company      TEXT    NOT NULL,
   location     TEXT    NOT NULL,
   type         TEXT, -- Chosen type
-  salary       TEXT, -- Number
+  category     TEXT, -- Field of work (Technology, Design, ...)
   description  TEXT,
   posted_at    TEXT    NOT NULL DEFAULT (date('now')), -- Year-Month-Day
   recruiter_id INTEGER REFERENCES users(id) ON DELETE SET NULL -- SAVES RECRUITER ID!!!

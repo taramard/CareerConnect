@@ -12,11 +12,19 @@
 
   <main>
     <!-- Same search bar as the home page. It reloads this page with ?keywords=...&location=... -->
-    <form class="search" action="jobs.html" method="get">
+    <form class="search" id="search-form" action="jobs.html" method="get">
       <input type="text" id="keywords" name="keywords" placeholder="Job title, keywords, or company">
       <input type="text" id="location" name="location" placeholder="City or province">
+      <select id="category" name="category" aria-label="Category">
+        <option value="">All categories</option>
+      </select>
+      <select id="type" name="type" aria-label="Job type">
+        <option value="">All job types</option>
+      </select>
       <button type="submit">Find jobs</button>
     </form>
+
+    <p><a href="jobs.html">Clear search and filters</a></p>
 
     <p id="result-count"></p>
     <div id="job-results"></div>
