@@ -153,6 +153,10 @@ const jobQueries = {
     VALUES (@title, @company, @location, @type, @category, @description,
             COALESCE(@postedAt, date('now')), @recruiterId)`),
   insertSkill: db.prepare('INSERT OR IGNORE INTO job_skills (job_id, skill) VALUES (?, ?)'),
+  update: db.prepare(`
+    UPDATE jobs SET title=@title, company=@company, location=@location,
+    type=@type, category=@category, description=@description WHERE id=@id`),
+  deleteSkills: db.prepare('DELETE FROM job_skills WHERE job_id = ?'),
   // Adila - jobs created by one specific recruiter, newest first (used by the recruiter dashboard)
   byRecruiter: db.prepare('SELECT * FROM jobs WHERE recruiter_id = ? ORDER BY posted_at DESC, id DESC'),
 };
@@ -216,6 +220,27 @@ const createJob = db.transaction((job) => {
   return getJobById(id);
 });
 
+// Adila - updates an existing job posting. Ownership is checked in the
+// route (jobSearch.js) before this is ever called (US-05, 5.2b).
+const updateJob = db.transaction((id, job) => {
+  jobQueries.update.run({
+    id,
+    title: job.title,
+    company: job.company,
+    location: job.location,
+    type: job.type ?? null,
+    category: job.category ?? null,
+    description: job.description ?? null
+  });
+  if (job.skills) {
+    jobQueries.deleteSkills.run(id);
+    for (const skill of job.skills) {
+      jobQueries.insertSkill.run(id, String(skill).trim());
+    }
+  }
+  return getJobById(id);
+});
+
 // IMPORTANT!!!!!
 // Exports the database and functions so other files can use them
 module.exports = {
@@ -225,5 +250,5 @@ module.exports = {
   // resumes
   listResumes, getResume, addResume, renameResume, setDefaultResume, deleteResume,
   // jobs
-  getAllJobs, getJobById, createJob, getJobsByRecruiter
+  getAllJobs, getJobById, createJob, updateJob, getJobsByRecruiter
 };
