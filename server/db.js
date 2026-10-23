@@ -159,6 +159,7 @@ const jobQueries = {
   deleteSkills: db.prepare('DELETE FROM job_skills WHERE job_id = ?'),
   // Adila - jobs created by one specific recruiter, newest first (used by the recruiter dashboard)
   byRecruiter: db.prepare('SELECT * FROM jobs WHERE recruiter_id = ? ORDER BY posted_at DESC, id DESC'),
+  closeJob: db.prepare("UPDATE jobs SET status = 'closed' WHERE id = ?"),
 };
 
 // Converts jobs in DB to an OBJ for the front end
@@ -241,6 +242,12 @@ const updateJob = db.transaction((id, job) => {
   return getJobById(id);
 });
 
+// Adila - closes a job posting (sets status to 'closed'). Ownership is checked in the route before this is called (US-05, 5.2c).
+function closeJob(id) {
+  jobQueries.closeJob.run(id);
+  return getJobById(id);
+}
+
 // IMPORTANT!!!!!
 // Exports the database and functions so other files can use them
 module.exports = {
@@ -250,5 +257,5 @@ module.exports = {
   // resumes
   listResumes, getResume, addResume, renameResume, setDefaultResume, deleteResume,
   // jobs
-  getAllJobs, getJobById, createJob, updateJob, getJobsByRecruiter
+  getAllJobs, getJobById, createJob, updateJob, closeJob, getJobsByRecruiter
 };
