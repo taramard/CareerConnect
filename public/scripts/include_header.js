@@ -28,6 +28,7 @@ fetch('header.html')
       if (currentUser.accountType === 'recruiter') {
         document.getElementById('site-logo').href = 'recruiter-dashboard.html';
         document.getElementById('nav-profile-link').href = 'recruiter-profile.html';
+        document.getElementById('nav-dashboard-link').style.display = '';
       }
 
       loggedOutNav.style.display = 'none';
