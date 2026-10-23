@@ -5,7 +5,7 @@
 // Jobs live in the "jobs" and "job_skills" tables of the SQLite database (see db.js).
 
 const express = require('express');
-const { getAllJobs, getJobById, getJobsByRecruiter } = require('./db'); // SQLite database
+const { getAllJobs, getJobById, getJobsByRecruiter, createJob } = require('./db'); // SQLite database
 // Adila - verifies the request actually comes from a logged-in user before
 // handing back a recruiter's own job postings (see server/auth.js).
 const { requireAuth } = require('./auth');
@@ -179,6 +179,33 @@ router.get('/mine', requireAuth, (req, res) => {
   }
   const jobs = getJobsByRecruiter(req.user.id);
   res.json({ count: jobs.length, jobs });
+});
+
+// Adila - POST /api/jobs -> creates a new job posting owned by the logged-in recruiter (US-05, 5.2a)
+router.post('/', requireAuth, (req, res) => {
+  if (req.user.accountType !== 'recruiter') {
+    return res.status(403).json({ error: 'Only recruiters can post jobs.' });
+  }
+
+  const { title, company, location, type, category, description, skills } = req.body;
+
+  // 5.4 - required fields, validated before the posting is created
+  if (!title || !company || !location) {
+    return res.status(400).json({ error: 'Title, company and location are required.' });
+  }
+
+  const job = createJob({
+    title,
+    company,
+    location,
+    type: type || null,
+    category: category || null,
+    description: description || null,
+    recruiterId: req.user.id,
+    skills: Array.isArray(skills) ? skills : []
+  });
+
+  res.status(201).json({ job });
 });
 
 // GET /api/jobs/filters  -> { categories: [...], types: [...] }
