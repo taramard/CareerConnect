@@ -50,7 +50,8 @@ const userQueries = {
     VALUES (@username, @email, @passwordHash, @accountType)`),
   byEmail: db.prepare('SELECT * FROM users WHERE email = ?'),
   byId: db.prepare('SELECT * FROM users WHERE id = ?'),
-  setCompany: db.prepare('UPDATE users SET company_name = ? WHERE id = ?')
+  setCompany: db.prepare('UPDATE users SET company_name = ? WHERE id = ?'),
+  setUsername: db.prepare('UPDATE users SET username = ? WHERE id = ?')
 };
 
 // Public version of user data with no password
@@ -79,6 +80,12 @@ const getUserById = (id) => userQueries.byId.get(id);
 // Adila - saves a recruiter's company name (US-17, 17.3)
 function setCompanyName(userId, companyName) {
   userQueries.setCompany.run(companyName || null, userId);
+  return getUserById(userId);
+}
+
+// saves a recruiter's username (US-17)
+function setUsername(userId, username) {
+  userQueries.setUsername.run(username, userId);
   return getUserById(userId);
 }
 
@@ -269,7 +276,7 @@ function closeJob(id) {
 module.exports = {
   db,
   // users
-  createUser, getUserByEmail, getUserById, toPublicUser, setCompanyName,
+  createUser, getUserByEmail, getUserById, toPublicUser, setCompanyName, setUsername,
   // resumes
   listResumes, getResume, addResume, renameResume, setDefaultResume, deleteResume,
   // jobs
