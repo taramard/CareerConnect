@@ -32,6 +32,13 @@ if (!jobColumns.includes('status')) {
   db.exec("ALTER TABLE jobs ADD COLUMN status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed'))");
 }
 
+// Adila - COMPANY_NAME: databases created before the recruiter profile
+// page existed don't have this column yet (US-17).
+const userColumns = db.prepare('PRAGMA table_info(users)').all().map(col => col.name);
+if (!userColumns.includes('company_name')) {
+  db.exec('ALTER TABLE users ADD COLUMN company_name TEXT');
+}
+
 /*
  *  USERS ------------------------------------------------------
  */
@@ -42,7 +49,8 @@ const userQueries = {
     INSERT INTO users (username, email, password_hash, account_type)
     VALUES (@username, @email, @passwordHash, @accountType)`),
   byEmail: db.prepare('SELECT * FROM users WHERE email = ?'),
-  byId: db.prepare('SELECT * FROM users WHERE id = ?')
+  byId: db.prepare('SELECT * FROM users WHERE id = ?'),
+  setCompany: db.prepare('UPDATE users SET company_name = ? WHERE id = ?')
 };
 
 // Public version of user data with no password
@@ -54,7 +62,8 @@ function toPublicUser(row) {
     username: row.username,
     email: row.email,
     accountType: row.account_type,
-    createdAt: row.created_at
+    createdAt: row.created_at,
+    companyName: row.company_name // Adila (US-17)
   };
 }
 
@@ -66,6 +75,12 @@ function createUser({ username, email, passwordHash, accountType }) {
 // Get user information for login
 const getUserByEmail = (email) => userQueries.byEmail.get(email);
 const getUserById = (id) => userQueries.byId.get(id);
+
+// Adila - saves a recruiter's company name (US-17, 17.3)
+function setCompanyName(userId, companyName) {
+  userQueries.setCompany.run(companyName || null, userId);
+  return getUserById(userId);
+}
 
 /*
 *  RESUMES --------------------------------------------------------
@@ -254,7 +269,7 @@ function closeJob(id) {
 module.exports = {
   db,
   // users
-  createUser, getUserByEmail, getUserById, toPublicUser,
+  createUser, getUserByEmail, getUserById, toPublicUser, setCompanyName,
   // resumes
   listResumes, getResume, addResume, renameResume, setDefaultResume, deleteResume,
   // jobs
