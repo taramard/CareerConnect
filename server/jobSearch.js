@@ -154,6 +154,7 @@ router.get('/', (req, res) => {
 
   // Filters first: location, category and job type
   let results = readJobs()
+    .filter(job => job.status !== 'closed') // Adila - closed postings don't appear in search (US-05, 5.5)
     .filter(job => matchesLocation(job, location))
     .filter(job => matchesExact(job.category, category))
     .filter(job => matchesExact(job.type, type));
