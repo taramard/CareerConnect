@@ -26,6 +26,12 @@ if (!jobColumns.includes('category')) {
   db.exec('ALTER TABLE jobs ADD COLUMN category TEXT');
 }
 
+// Adila - STATUS: databases created before closing postings was added
+// don't have this column yet. Defaults every existing job to 'open'.
+if (!jobColumns.includes('status')) {
+  db.exec("ALTER TABLE jobs ADD COLUMN status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed'))");
+}
+
 /*
  *  USERS ------------------------------------------------------
  */
