@@ -7,6 +7,27 @@
 
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/profile.css">
+  <link rel="stylesheet" href="css/login.css">
+
+  <style>
+    #company-field, #username-field {
+      max-width: 320px;
+      margin: 24px auto 0;
+      text-align: left;
+    }
+    #company-field label, #username-field label {
+      display: block;
+      margin-bottom: 6px;
+    }
+    #company-field input, #username-field input {
+      width: 100%;
+      box-sizing: border-box;
+      margin-bottom: 12px;
+    }
+    #company-message, #username-message {
+      margin-top: 12px;
+    }
+  </style>
 </head>
 <body>
   <!-- Header -->
@@ -25,13 +46,25 @@
 
       <p class="profile-contact" id="profile-contact">name@email.com</p>
 
-      <!--
-        Adila - company name isn't stored anywhere yet (task 17.1 still
-        needs to decide where that lives and task 17.3 needs an endpoint to
-        save it). Showing a placeholder for now so the page is useful
-        without pretending this is editable yet.
-      -->
-      <p class="profile-location" id="profile-company">Company name coming soon</p>
+      <hr style="width: 320px; margin: 32px auto 0; border: none; border-top: 2px solid #999;">
+      <h2 style="max-width: 320px; margin: 24px auto 8px; font-size: 1.1em;">Edit profile</h2>
+
+      <div class="field" id="username-field">
+        <label for="display-username">Username</label>
+        <input type="text" id="display-username">
+        <button type="button" id="save-username-btn">Save</button>
+      </div>
+
+      <div id="username-message" class="message"></div>
+
+      <div class="field" id="company-field">
+        <label for="company-name">Company name</label>
+        <input type="text" id="company-name" placeholder="e.g. Google">
+        <button type="button" id="save-company-btn">Save</button>
+      </div>
+
+      <div id="company-message" class="message"></div>
+
     </section>
 
   </main>
