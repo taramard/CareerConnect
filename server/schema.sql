@@ -39,7 +39,8 @@ CREATE TABLE IF NOT EXISTS jobs (
   category     TEXT, -- Field of work (Technology, Design, ...)
   description  TEXT,
   posted_at    TEXT    NOT NULL DEFAULT (date('now')), -- Year-Month-Day
-  recruiter_id INTEGER REFERENCES users(id) ON DELETE SET NULL -- SAVES RECRUITER ID!!!
+  recruiter_id INTEGER REFERENCES users(id) ON DELETE SET NULL, -- SAVES RECRUITER ID!!!
+  status       TEXT    NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed')) -- Adila, job status
 );
 
 -- Job Skills
