@@ -175,6 +175,7 @@ function toJob(row, skills) {
     description: row.description,
     postedAt: row.posted_at,
     recruiterId: row.recruiter_id,
+    status: row.status, // Adila - so the frontend can tell open from closed (US-05, 5.5)
     skills
   };
 }
