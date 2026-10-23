@@ -5,7 +5,7 @@
 // Jobs live in the "jobs" and "job_skills" tables of the SQLite database (see db.js).
 
 const express = require('express');
-const { getAllJobs, getJobById, getJobsByRecruiter, createJob } = require('./db'); // SQLite database
+const { getAllJobs, getJobById, getJobsByRecruiter, createJob, updateJob } = require('./db'); // SQLite database
 // Adila - verifies the request actually comes from a logged-in user before
 // handing back a recruiter's own job postings (see server/auth.js).
 const { requireAuth } = require('./auth');
@@ -206,6 +206,34 @@ router.post('/', requireAuth, (req, res) => {
   });
 
   res.status(201).json({ job });
+});
+
+// Adila - PUT /api/jobs/:id -> edits a job posting, owner-only (US-05, 5.2b)
+router.put('/:id', requireAuth, (req, res) => {
+  if (req.user.accountType !== 'recruiter') {
+    return res.status(403).json({ error: 'Only recruiters can edit job postings.' });
+  }
+
+  const id = Number.parseInt(req.params.id, 10);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ error: 'Invalid job id.' });
+  }
+
+  const existing = getJobById(id);
+  if (!existing) {
+    return res.status(404).json({ error: 'Job not found.' });
+  }
+  if (existing.recruiterId !== req.user.id) {
+    return res.status(403).json({ error: "You don't have access to this job posting." });
+  }
+
+  const { title, company, location, type, category, description, skills } = req.body;
+  if (!title || !company || !location) {
+    return res.status(400).json({ error: 'Title, company and location are required.' });
+  }
+
+  const job = updateJob(id, { title, company, location, type, category, description, skills });
+  res.json({ job });
 });
 
 // GET /api/jobs/filters  -> { categories: [...], types: [...] }
