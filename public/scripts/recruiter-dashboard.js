@@ -46,9 +46,10 @@ function buildJobCard(job) {
   badges.className = 'job-badges';
   if (job.type) badges.appendChild(buildBadge(job.type, 'type'));
   if (job.category) badges.appendChild(buildBadge(job.category, 'category'));
-  // TODO (depends on US-05 5.1 - status column doesn't exist in the jobs
-  // table yet): every posting shows as "Open" until closing is wired up.
-  badges.appendChild(buildBadge('Open', 'status'));
+  // Adila - real status now that US-05 5.1/5.5 exist, instead of the old
+  // hardcoded "Open" stub.
+  const isClosed = job.status === 'closed';
+  badges.appendChild(buildBadge(isClosed ? 'Closed' : 'Open', 'status'));
 
   const details = document.createElement('p');
   details.className = 'job-details';
@@ -60,19 +61,37 @@ function buildJobCard(job) {
   const editBtn = document.createElement('button');
   editBtn.type = 'button';
   editBtn.textContent = 'Edit';
-  // TODO (depends on US-05 5.2b - PUT /api/jobs/:id doesn't exist yet):
-  // wire this up to an edit form once that endpoint is built.
+  // TODO - the PUT /api/jobs/:id endpoint exists now (US-05, 5.2b), but
+  // there's no edit form/page yet to actually use it from. Build that next.
   editBtn.addEventListener('click', () => {
     alert('Editing postings is coming soon.');
   });
 
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
-  closeBtn.textContent = 'Close';
-  // TODO (depends on US-05 5.2c - PATCH /api/jobs/:id/close doesn't exist
-  // yet): wire this up once that endpoint is built.
-  closeBtn.addEventListener('click', () => {
-    alert('Closing postings is coming soon.');
+  closeBtn.textContent = isClosed ? 'Closed' : 'Close';
+  closeBtn.disabled = isClosed;
+  // Adila - now calls the real PATCH /api/jobs/:id/close endpoint (US-05, 5.2c)
+  closeBtn.addEventListener('click', async () => {
+    const confirmed = confirm(`Close "${job.title}"? It will no longer appear in job search results.`);
+    if (!confirmed) return;
+
+    try {
+      const response = await fetch(`/api/jobs/${job.id}/close`, {
+        method: 'PATCH',
+        headers: authHeaders
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.error || 'Could not close this posting.');
+        return;
+      }
+
+      loadMyJobs(); // refresh the list so the badge/button update
+    } catch (error) {
+      alert('Could not reach the server. Is it running?');
+    }
   });
 
   actions.append(editBtn, closeBtn);
