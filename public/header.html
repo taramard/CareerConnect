@@ -1,6 +1,6 @@
 <header>
   <nav>
-    <a class="logo" href="index.html">CareerConnect</a>
+    <a class="logo" id="site-logo" href="index.html">CareerConnect</a>
     <!--
     <a href="#">Find jobs</a>
     <a href="#">Saved jobs</a>
@@ -16,8 +16,9 @@
 
   <!-- Shown when someone is logged in. Starts hidden; include_header.js reveals whichever one applies and fills in the username. -->
   <nav id="nav-logged-in" style="display: none;">
-    <span id="nav-username"></span>
-    <a href="profile.html">My Profile</a>
-    <a href="#" id="nav-logout">Log out</a>
-  </nav>
+  <span id="nav-username"></span>
+  <a href="recruiter-dashboard.html" id="nav-dashboard-link" style="display: none;">Dashboard</a>
+  <a href="profile.html" id="nav-profile-link">My Profile</a>
+  <a href="#" id="nav-logout">Log out</a>
+</nav>
 </header>

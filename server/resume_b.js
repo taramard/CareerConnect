@@ -14,8 +14,8 @@ const crypto = require('crypto');
 
 // Functions to comunicate with DB - ELSA
 const {
-  getUserByEmail, listResumes, getResume, addResume,
-  renameResume, setDefaultResume, deleteResume
+  getUserByEmail, getUserById, listResumes, getResume, addResume,
+  renameResume, setDefaultResume, deleteResume, setCompanyName, setUsername, toPublicUser
 } = require('./db'); // SQLite database
 const { requireAuth } = require('./auth'); // verifies who's actually logged in
 
@@ -215,6 +215,10 @@ app.use((err, req, res, next) => {
   res.status(400).json({ error: err.message });
 });
 
+//=============================================================================
+// Donya
+// Functions used to support the creation and modification of user profiles
+//=============================================================================
 //-----------------------------------------PROFILE-----------------------------------------
 // Send the profile info
 // Adila - added requireAuth + ownership check; this was the same bug as
@@ -253,6 +257,46 @@ app.put('/api/profile/:userId', requireAuth, (req, res) => {
   res.json(profile);
   
 })
+
+//=============================================================================
+// Adila - Recruiter profile: company name (US-17, 17.3)
+//=============================================================================
+app.get('/api/recruiter-profile/:userId', requireAuth, (req, res) => {
+  if (req.user.email !== req.params.userId) {
+    return res.status(403).json({ error: "You don't have access to this profile." });
+  }
+  const user = getUserByEmail(req.params.userId);
+  if (!user) {
+    return res.status(404).json({ error: 'User not found.' });
+  }
+  res.json(toPublicUser(user));
+});
+
+app.put('/api/recruiter-profile/:userId', requireAuth, (req, res) => {
+  if (req.user.email !== req.params.userId) {
+    return res.status(403).json({ error: "You don't have access to this profile." });
+  }
+  let user = getUserByEmail(req.params.userId);
+  if (!user) {
+    return res.status(404).json({ error: 'User not found.' });
+  }
+
+  const { companyName, username } = req.body;
+
+  if (username !== undefined) {
+    if (!username.trim()) {
+      return res.status(400).json({ error: 'Username cannot be empty.' });
+    }
+    user = setUsername(user.id, username.trim());
+  }
+
+  if (companyName !== undefined) {
+    user = setCompanyName(user.id, companyName.trim());
+  }
+
+  res.json(toPublicUser(user));
+});
+
 app.listen(PORT, () => {
   console.log(`CareerConnect server running at http://localhost:${PORT}`);
 });
