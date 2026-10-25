@@ -6,6 +6,9 @@ const crypto = require('crypto');
 // SQLite database Addtion
 const { createUser, getUserByEmail, toPublicUser } = require('./db'); 
 
+// Adila - issues a login token so the server can actually verify who's making a request later, instead of trusting a userId the client sends.
+const { signToken } = require('./auth');
+
 const app = express();
 const PORT = 3000;
 const PUBLIC_FOLDER = path.join(__dirname, '..', 'public');
@@ -80,7 +83,14 @@ app.post('/api/login', (req, res) => {
   }
 
   // Success (never send the password hash back to the browser)
-  res.status(200).json(toPublicUser(user));
+  //res.status(200).json(toPublicUser(user)); -> Replaced this by line 88-93
+
+  // Adila - sign a token for this login so later requests (resumes,
+  // profile) can prove who they are instead of just claiming a userId.
+  const token = signToken(user);
+
+  // Success (never send the password hash back to the browser)
+  res.status(200).json({ ...toPublicUser(user), token });
 });
 
 // ----------- NEW ADDITIONs FOR DB, API calls -----------------

@@ -31,7 +31,14 @@ form.addEventListener('submit', async (event) => {
 
     // GOOD - Login successful, store user data in local
     localStorage.setItem('currentUser', JSON.stringify(data));
-    window.location.href = 'index.html'; // Redirect to INDEX!!!!
+
+    // Adila - recruiters land on their dashboard instead of the jobseeker
+    // home page, since that's where they manage their postings (US-16).
+    if (data.accountType === 'recruiter') {
+      window.location.href = 'recruiter-dashboard.html';
+    } else {
+      window.location.href = 'index.html'; // Redirect to INDEX!!!!
+    }
 
     // Error if cannot reach the server
   } catch (err) {

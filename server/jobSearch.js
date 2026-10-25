@@ -5,7 +5,10 @@
 // Jobs live in the "jobs" and "job_skills" tables of the SQLite database (see db.js).
 
 const express = require('express');
-const { getAllJobs } = require('./db'); // SQLite database
+const { getAllJobs, getJobById, getJobsByRecruiter, createJob, updateJob, closeJob } = require('./db'); // SQLite database
+// Adila - verifies the request actually comes from a logged-in user before
+// handing back a recruiter's own job postings (see server/auth.js).
+const { requireAuth } = require('./auth');
 
 const router = express.Router();
 
@@ -18,8 +21,8 @@ function readJobs() {
 
 // Words that carry no meaning in a search ("a job in montreal" -> "montreal").
 const STOP_WORDS = new Set([
-  'a', 'an', 'at', 'the', 'in', 'at', 'of', 'for', 'and', 'or', 'to', 'job', 'jobs',
-  'work', 'position', 'role', 'with', 'near', 'I', 'am', 'looking'
+  'a', 'an', 'at', 'the', 'in', 'of', 'for', 'and', 'or', 'to', 'job', 'jobs',
+  'work', 'position', 'role', 'with', 'near', 'i', 'am', 'looking'
 ]);
 
 // Related words. Searching any key also searches its list.
@@ -130,27 +133,157 @@ function matchesLocation(job, locationQuery) {
   return normalize(job.location).includes(city);
 }
 
-// --- ROUTE -----------------------------------------------------------------
+// For the dropdown filters (category, job type): the job must match exactly.
+// An empty choice ("All categories") lets every job through.
+function matchesExact(jobValue, wanted) {
+  const wantedClean = normalize(wanted).trim();
+  if (!wantedClean) return true;
+  return normalize(jobValue).trim() === wantedClean;
+}
 
-// GET /api/jobs?keywords=web dev&location=Montreal
+// --- ROUTES ----------------------------------------------------------------
+
+// GET /api/jobs?keywords=web dev&location=Montreal&category=Technology&type=Full-time
 router.get('/', (req, res) => {
   const keywords = req.query.keywords || '';
   const location = req.query.location || '';
+  const category = req.query.category || '';
+  const type = req.query.type || '';
 
   const terms = expandQuery(tokenize(keywords));
-  let results = readJobs().filter(job => matchesLocation(job, location));
+
+  // Filters first: location, category and job type
+  let results = readJobs()
+    .filter(job => job.status !== 'closed') // Adila - closed postings don't appear in search (US-05, 5.5)
+    .filter(job => matchesLocation(job, location))
+    .filter(job => matchesExact(job.category, category))
+    .filter(job => matchesExact(job.type, type));
 
   if (terms.size > 0) {
+    // Keywords: score, drop non-matches, best match first (ties: newest first)
     results = results
       .map(job => ({ ...job, score: scoreJob(job, terms) }))
       .filter(job => job.score > 0)
-      .sort((a, b) => b.score - a.score);
+      .sort((a, b) => b.score - a.score || b.postedAt.localeCompare(a.postedAt));
   } else {
-    // No keywords: show everything in that location, newest first.
+    // No keywords: show everything that passed the filters, newest first.
     results.sort((a, b) => b.postedAt.localeCompare(a.postedAt));
   }
 
   res.json({ count: results.length, jobs: results });
+});
+
+// Adila - GET /api/jobs/mine -> only the jobs posted by the logged-in recruiter (US-16, recruiter dashboard)
+router.get('/mine', requireAuth, (req, res) => {
+  if (req.user.accountType !== 'recruiter') {
+    return res.status(403).json({ error: 'Only recruiters have job postings.' });
+  }
+  const jobs = getJobsByRecruiter(req.user.id);
+  res.json({ count: jobs.length, jobs });
+});
+
+// Adila - POST /api/jobs -> creates a new job posting owned by the logged-in recruiter (US-05, 5.2a)
+router.post('/', requireAuth, (req, res) => {
+  if (req.user.accountType !== 'recruiter') {
+    return res.status(403).json({ error: 'Only recruiters can post jobs.' });
+  }
+
+  const { title, company, location, type, category, description, skills } = req.body;
+
+  // 5.4 - required fields, validated before the posting is created
+  if (!title || !company || !location) {
+    return res.status(400).json({ error: 'Title, company and location are required.' });
+  }
+
+  const job = createJob({
+    title,
+    company,
+    location,
+    type: type || null,
+    category: category || null,
+    description: description || null,
+    recruiterId: req.user.id,
+    skills: Array.isArray(skills) ? skills : []
+  });
+
+  res.status(201).json({ job });
+});
+
+// Adila - PUT /api/jobs/:id -> edits a job posting, owner-only (US-05, 5.2b)
+router.put('/:id', requireAuth, (req, res) => {
+  if (req.user.accountType !== 'recruiter') {
+    return res.status(403).json({ error: 'Only recruiters can edit job postings.' });
+  }
+
+  const id = Number.parseInt(req.params.id, 10);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ error: 'Invalid job id.' });
+  }
+
+  const existing = getJobById(id);
+  if (!existing) {
+    return res.status(404).json({ error: 'Job not found.' });
+  }
+  if (existing.recruiterId !== req.user.id) {
+    return res.status(403).json({ error: "You don't have access to this job posting." });
+  }
+
+  const { title, company, location, type, category, description, skills } = req.body;
+  if (!title || !company || !location) {
+    return res.status(400).json({ error: 'Title, company and location are required.' });
+  }
+
+  const job = updateJob(id, { title, company, location, type, category, description, skills });
+  res.json({ job });
+});
+
+// Adila - PATCH /api/jobs/:id/close -> closes a job posting, owner-only (US-05, 5.2c)
+router.patch('/:id/close', requireAuth, (req, res) => {
+  if (req.user.accountType !== 'recruiter') {
+    return res.status(403).json({ error: 'Only recruiters can close job postings.' });
+  }
+
+  const id = Number.parseInt(req.params.id, 10);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ error: 'Invalid job id.' });
+  }
+
+  const existing = getJobById(id);
+  if (!existing) {
+    return res.status(404).json({ error: 'Job not found.' });
+  }
+  if (existing.recruiterId !== req.user.id) {
+    return res.status(403).json({ error: "You don't have access to this job posting." });
+  }
+
+  const job = closeJob(id);
+  res.json({ job });
+});
+
+// GET /api/jobs/filters  -> { categories: [...], types: [...] }
+// Built from the jobs in the database, so new categories appear automatically.
+// (Must stay ABOVE the "/:id" route, or "filters" would be treated as an id.)
+router.get('/filters', (req, res) => {
+  const jobs = readJobs();
+  const unique = (field) =>
+    [...new Set(jobs.map(job => job[field]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+
+  res.json({ categories: unique('category'), types: unique('type') });
+});
+
+// GET /api/jobs/3  -> { job: {...} }   (used by the job details page)
+router.get('/:id', (req, res) => {
+  const id = Number.parseInt(req.params.id, 10);
+  if (!Number.isInteger(id) || String(id) !== req.params.id) {
+    return res.status(400).json({ error: 'Invalid job id.' });
+  }
+
+  const job = getJobById(id);
+  if (!job) {
+    return res.status(404).json({ error: 'Job not found.' });
+  }
+
+  res.json({ job });
 });
 
 module.exports = router;

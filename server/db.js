@@ -19,10 +19,26 @@ db.pragma('foreign_keys = ON');
 // Creates tables if they don't exist yet
 db.exec(fs.readFileSync(SCHEMA_FILE, 'utf8'));
 
-const jobColumns = db.prepare('PRAGMA table_info(jobs)').all().map(c => c.name); //lists all columns in jobs table
-if (!jobColumns.includes('status')) {//Checks if status column exists in jobs table, if not adds it
-  db.exec("ALTER TABLE jobs ADD COLUMN status TEXT NOT NULL DEFAULT 'open'");
+// CATEGORY: databases created before the category filter don't have this column yet.
+// This adds it without touching any existing users, resumes or jobs.
+const jobColumns = db.prepare('PRAGMA table_info(jobs)').all().map(col => col.name);
+if (!jobColumns.includes('category')) {
+  db.exec('ALTER TABLE jobs ADD COLUMN category TEXT');
 }
+
+// Adila - STATUS: databases created before closing postings was added
+// don't have this column yet. Defaults every existing job to 'open'.
+if (!jobColumns.includes('status')) {
+  db.exec("ALTER TABLE jobs ADD COLUMN status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed'))");
+}
+
+// Adila - COMPANY_NAME: databases created before the recruiter profile
+// page existed don't have this column yet (US-17).
+const userColumns = db.prepare('PRAGMA table_info(users)').all().map(col => col.name);
+if (!userColumns.includes('company_name')) {
+  db.exec('ALTER TABLE users ADD COLUMN company_name TEXT');
+}
+
 db.exec(`
   CREATE INDEX IF NOT EXISTS idx_jobs_status   ON jobs(status);
   CREATE INDEX IF NOT EXISTS idx_jobs_location ON jobs(location);
@@ -40,7 +56,9 @@ const userQueries = {
     INSERT INTO users (username, email, password_hash, account_type)
     VALUES (@username, @email, @passwordHash, @accountType)`),
   byEmail: db.prepare('SELECT * FROM users WHERE email = ?'),
-  byId: db.prepare('SELECT * FROM users WHERE id = ?')
+  byId: db.prepare('SELECT * FROM users WHERE id = ?'),
+  setCompany: db.prepare('UPDATE users SET company_name = ? WHERE id = ?'),
+  setUsername: db.prepare('UPDATE users SET username = ? WHERE id = ?')
 };
 
 // Public version of user data with no password
@@ -52,7 +70,8 @@ function toPublicUser(row) {
     username: row.username,
     email: row.email,
     accountType: row.account_type,
-    createdAt: row.created_at
+    createdAt: row.created_at,
+    companyName: row.company_name // Adila (US-17)
   };
 }
 
@@ -64,6 +83,18 @@ function createUser({ username, email, passwordHash, accountType }) {
 // Get user information for login
 const getUserByEmail = (email) => userQueries.byEmail.get(email);
 const getUserById = (id) => userQueries.byId.get(id);
+
+// Adila - saves a recruiter's company name (US-17, 17.3)
+function setCompanyName(userId, companyName) {
+  userQueries.setCompany.run(companyName || null, userId);
+  return getUserById(userId);
+}
+
+// saves a recruiter's username (US-17)
+function setUsername(userId, username) {
+  userQueries.setUsername.run(username, userId);
+  return getUserById(userId);
+}
 
 /*
 *  RESUMES --------------------------------------------------------
@@ -147,10 +178,17 @@ const jobQueries = {
   allSkills: db.prepare('SELECT job_id, skill FROM job_skills ORDER BY rowid'),
   skillsFor: db.prepare('SELECT skill FROM job_skills WHERE job_id = ? ORDER BY rowid'),
   insert: db.prepare(`
-    INSERT INTO jobs (title, company, location, type, salary, description, posted_at, recruiter_id)
-    VALUES (@title, @company, @location, @type, @salary, @description,
+    INSERT INTO jobs (title, company, location, type, category, description, posted_at, recruiter_id)
+    VALUES (@title, @company, @location, @type, @category, @description,
             COALESCE(@postedAt, date('now')), @recruiterId)`),
-  insertSkill: db.prepare('INSERT OR IGNORE INTO job_skills (job_id, skill) VALUES (?, ?)')
+  insertSkill: db.prepare('INSERT OR IGNORE INTO job_skills (job_id, skill) VALUES (?, ?)'),
+  update: db.prepare(`
+    UPDATE jobs SET title=@title, company=@company, location=@location,
+    type=@type, category=@category, description=@description WHERE id=@id`),
+  deleteSkills: db.prepare('DELETE FROM job_skills WHERE job_id = ?'),
+  // Adila - jobs created by one specific recruiter, newest first (used by the recruiter dashboard)
+  byRecruiter: db.prepare('SELECT * FROM jobs WHERE recruiter_id = ? ORDER BY posted_at DESC, id DESC'),
+  closeJob: db.prepare("UPDATE jobs SET status = 'closed' WHERE id = ?"),
 };
 
 // Converts jobs in DB to an OBJ for the front end
@@ -162,11 +200,11 @@ function toJob(row, skills) {
     company: row.company,
     location: row.location,
     type: row.type,
-    salary: row.salary,
+    category: row.category,
     description: row.description,
     postedAt: row.posted_at,
-    status: row.status,
     recruiterId: row.recruiter_id,
+    status: row.status, // Adila - so the frontend can tell open from closed (US-05, 5.5)
     skills
   };
 }
@@ -189,6 +227,11 @@ function getJobById(id) {
   return toJob(row, jobQueries.skillsFor.all(id).map(r => r.skill));
 }
 
+// Adila - returns only the jobs posted by one recruiter (used by the recruiter dashboard, US-16)
+function getJobsByRecruiter(recruiterId) {
+  return jobQueries.byRecruiter.all(recruiterId).map(row => toJob(row, jobQueries.skillsFor.all(row.id).map(r => r.skill)));
+}
+
 // Creates a new job listing in the DB
 // NOTE: can be modified if the job.js changes <---- FOR AMREEN
 const createJob = db.transaction((job) => {
@@ -197,7 +240,7 @@ const createJob = db.transaction((job) => {
     company: job.company,
     location: job.location,
     type: job.type ?? null,
-    salary: job.salary ?? null,
+    category: job.category ?? null,
     description: job.description ?? null,
     postedAt: job.postedAt ?? null,
     recruiterId: job.recruiterId ?? null
@@ -208,13 +251,38 @@ const createJob = db.transaction((job) => {
   return getJobById(id);
 });
 
-// Updates the status of a job listing (open or closed)
-const setJobStatus = db.prepare('UPDATE jobs SET status = ? WHERE id = ?');
-function closeJob(id){ 
-  setJobStatus.run('closed', id);
+// Adila - updates an existing job posting. Ownership is checked in the
+// route (jobSearch.js) before this is ever called (US-05, 5.2b).
+const updateJob = db.transaction((id, job) => {
+  jobQueries.update.run({
+    id,
+    title: job.title,
+    company: job.company,
+    location: job.location,
+    type: job.type ?? null,
+    category: job.category ?? null,
+    description: job.description ?? null
+  });
+  if (job.skills) {
+    jobQueries.deleteSkills.run(id);
+    for (const skill of job.skills) {
+      jobQueries.insertSkill.run(id, String(skill).trim());
+    }
+  }
+  return getJobById(id);
+});
+
+// Adila - closes a job posting (sets status to 'closed'). Ownership is checked in the route before this is called (US-05, 5.2c).
+function closeJob(id) {
+  jobQueries.closeJob.run(id);
+  return getJobById(id);
 }
-function reopenJob(id){ 
-  setJobStatus.run('open', id);
+
+// Reopens a closed job listing (sets status back to 'open')
+const reopenJobQuery = db.prepare("UPDATE jobs SET status = 'open' WHERE id = ?");
+function reopenJob(id) {
+  reopenJobQuery.run(id);
+  return getJobById(id);
 }
 
 // IMPORTANT!!!!!
@@ -222,9 +290,9 @@ function reopenJob(id){
 module.exports = {
   db,
   // users
-  createUser, getUserByEmail, getUserById, toPublicUser,
+  createUser, getUserByEmail, getUserById, toPublicUser, setCompanyName, setUsername,
   // resumes
   listResumes, getResume, addResume, renameResume, setDefaultResume, deleteResume,
   // jobs
-  getAllJobs, getJobById, createJob, closeJob, reopenJob
+  getAllJobs, getJobById, createJob, updateJob, closeJob, reopenJob, getJobsByRecruiter
 };

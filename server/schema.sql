@@ -11,7 +11,8 @@ CREATE TABLE IF NOT EXISTS users (
   email         TEXT    NOT NULL UNIQUE COLLATE NOCASE,
   password_hash TEXT    NOT NULL, -- Stores hash password ONLY
   account_type  TEXT    NOT NULL CHECK (account_type IN ('jobseeker', 'recruiter')),
-  created_at    TEXT    NOT NULL DEFAULT (datetime('now'))
+  created_at    TEXT    NOT NULL DEFAULT (datetime('now')),
+  company_name  TEXT -- Adila (US-17): recruiter's company, unused for jobseekers
 );
 
 -- Resumes
@@ -36,11 +37,11 @@ CREATE TABLE IF NOT EXISTS jobs (
   company      TEXT    NOT NULL,
   location     TEXT    NOT NULL,
   type         TEXT, -- Chosen type
-  salary       TEXT, -- Number
+  category     TEXT, -- Field of work (Technology, Design, ...)
   description  TEXT,
   posted_at    TEXT    NOT NULL DEFAULT (date('now')), -- Year-Month-Day
-  status       TEXT    NOT NULL DEFAULT 'open', -- open or closed
-  recruiter_id INTEGER REFERENCES users(id) ON DELETE SET NULL -- SAVES RECRUITER ID!!!
+  recruiter_id INTEGER REFERENCES users(id) ON DELETE SET NULL, -- SAVES RECRUITER ID!!!
+  status       TEXT    NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed')) -- Adila, job status
 );
 
 -- Job Skills

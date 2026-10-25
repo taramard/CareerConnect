@@ -17,7 +17,7 @@
 
     <!-- Profile header -->
     <section class="profile-header">
-      <div class="avatar">AB</div>
+      <div class="avatar"  id = "avatar">NL</div>
 
       <h1 class="profile-name">
         <span id="profile-name">Full Name</span>
@@ -26,12 +26,19 @@
 
       <p class="profile-location" id = "profile-location">City, Province</p>
       <p class="profile-contact" id = "profile-contact">+1 555 123 4567 &bull; name@email.com</p>
+      <div class="visibility-dropdown" id="visibility-dropdown">
+        <button type="button" class="visibility-pill" aria-haspopup="true" aria-expanded="false">
+          <span class="eye">&#128065;</span>
+          <span class="label" id="visibility-label">Employers can find you</span>
+          <span class="chevron">&#8964;</span>
+        </button>
 
-      <button class="visibility-pill">
-        <span class="eye">&#128065;</span>
-        Employers can find you
-        <span class="chevron">&#8964;</span>
-      </button>
+        <ul class="visibility-menu" role="menu" hidden>
+          <li role="menuitem" data-value="employers">Employers can find you</li>
+          <li role="menuitem" data-value="applied">Only employers you apply to</li>
+          <li role="menuitem" data-value="hidden">Hidden from employers</li>
+        </ul>
+      </div>
     </section>
 
     <!-- Resumes -->

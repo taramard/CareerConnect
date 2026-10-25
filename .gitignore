@@ -7,7 +7,6 @@ node_modules/
 server/resumes.json
 server/uploads/*
 !server/uploads/.gitkeep
-server/users.json
 server/profile.json
 
 # SQLite database (local to device)
