@@ -32,6 +32,18 @@ if (!jobColumns.includes('status')) {
   db.exec("ALTER TABLE jobs ADD COLUMN status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed'))");
 }
 
+// Tara - SALARY: databases created before the salary filter don't have these columns yet.
+// salary is the text shown on the job card, salary_min/salary_max are yearly numbers for filtering.
+if (!jobColumns.includes('salary')) {
+  db.exec('ALTER TABLE jobs ADD COLUMN salary TEXT');
+}
+if (!jobColumns.includes('salary_min')) {
+  db.exec('ALTER TABLE jobs ADD COLUMN salary_min INTEGER');
+}
+if (!jobColumns.includes('salary_max')) {
+  db.exec('ALTER TABLE jobs ADD COLUMN salary_max INTEGER');
+}
+
 // Adila - COMPANY_NAME: databases created before the recruiter profile
 // page existed don't have this column yet (US-17).
 const userColumns = db.prepare('PRAGMA table_info(users)').all().map(col => col.name);
@@ -45,6 +57,26 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_jobs_type     ON jobs(type);
   CREATE INDEX IF NOT EXISTS idx_jobs_posted   ON jobs(posted_at);
 `);//added indexes for jobs table to improve search performance
+
+// Turns salary text into yearly numbers for the salary filter.
+// Anything without a number: min: null, max: null 
+const HOURS_PER_YEAR = 2080;
+function parseSalary(text) {
+  const numbers = (String(text || '').match(/\d[\d,]*(\.\d+)?/g) || [])
+    .map(n => Number(n.replace(/,/g, '')));
+  if (numbers.length === 0) return { min: null, max: null };
+
+  const perYear = /hour|hr/i.test(text) ? HOURS_PER_YEAR : 1;
+  const yearly = numbers.map(n => Math.round(n * perYear));
+  return { min: Math.min(...yearly), max: Math.max(...yearly) };
+}
+
+// Fills in salary_min/salary_max for jobs that have salary text but no numbers yet. (jobs saved before the salary filter existed)
+const setSalaryRange = db.prepare('UPDATE jobs SET salary_min = ?, salary_max = ? WHERE id = ?');
+for (const row of db.prepare('SELECT id, salary FROM jobs WHERE salary IS NOT NULL AND salary_min IS NULL').all()) {
+  const { min, max } = parseSalary(row.salary);
+  setSalaryRange.run(min, max, row.id);
+}
 
 /*
  *  USERS ------------------------------------------------------
@@ -178,13 +210,14 @@ const jobQueries = {
   allSkills: db.prepare('SELECT job_id, skill FROM job_skills ORDER BY rowid'),
   skillsFor: db.prepare('SELECT skill FROM job_skills WHERE job_id = ? ORDER BY rowid'),
   insert: db.prepare(`
-    INSERT INTO jobs (title, company, location, type, category, description, posted_at, recruiter_id)
-    VALUES (@title, @company, @location, @type, @category, @description,
+    INSERT INTO jobs (title, company, location, type, category, salary, salary_min, salary_max, description, posted_at, recruiter_id)
+    VALUES (@title, @company, @location, @type, @category, @salary, @salaryMin, @salaryMax, @description,
             COALESCE(@postedAt, date('now')), @recruiterId)`),
   insertSkill: db.prepare('INSERT OR IGNORE INTO job_skills (job_id, skill) VALUES (?, ?)'),
   update: db.prepare(`
     UPDATE jobs SET title=@title, company=@company, location=@location,
-    type=@type, category=@category, description=@description WHERE id=@id`),
+    type=@type, category=@category, salary=@salary, salary_min=@salaryMin, salary_max=@salaryMax,
+    description=@description WHERE id=@id`),
   deleteSkills: db.prepare('DELETE FROM job_skills WHERE job_id = ?'),
   // Adila - jobs created by one specific recruiter, newest first (used by the recruiter dashboard)
   byRecruiter: db.prepare('SELECT * FROM jobs WHERE recruiter_id = ? ORDER BY posted_at DESC, id DESC'),
@@ -201,6 +234,9 @@ function toJob(row, skills) {
     location: row.location,
     type: row.type,
     category: row.category,
+    salary: row.salary,
+    salaryMin: row.salary_min,
+    salaryMax: row.salary_max,
     description: row.description,
     postedAt: row.posted_at,
     recruiterId: row.recruiter_id,
@@ -235,12 +271,16 @@ function getJobsByRecruiter(recruiterId) {
 // Creates a new job listing in the DB
 // NOTE: can be modified if the job.js changes <---- FOR AMREEN
 const createJob = db.transaction((job) => {
+  const salaryRange = parseSalary(job.salary);
   const id = jobQueries.insert.run({
     title: job.title,
     company: job.company,
     location: job.location,
     type: job.type ?? null,
     category: job.category ?? null,
+    salary: job.salary ?? null,
+    salaryMin: salaryRange.min,
+    salaryMax: salaryRange.max,
     description: job.description ?? null,
     postedAt: job.postedAt ?? null,
     recruiterId: job.recruiterId ?? null
@@ -254,6 +294,7 @@ const createJob = db.transaction((job) => {
 // Adila - updates an existing job posting. Ownership is checked in the
 // route (jobSearch.js) before this is ever called (US-05, 5.2b).
 const updateJob = db.transaction((id, job) => {
+  const salaryRange = parseSalary(job.salary);
   jobQueries.update.run({
     id,
     title: job.title,
@@ -261,6 +302,9 @@ const updateJob = db.transaction((id, job) => {
     location: job.location,
     type: job.type ?? null,
     category: job.category ?? null,
+    salary: job.salary ?? null,
+    salaryMin: salaryRange.min,
+    salaryMax: salaryRange.max,
     description: job.description ?? null
   });
   if (job.skills) {
@@ -294,5 +338,6 @@ module.exports = {
   // resumes
   listResumes, getResume, addResume, renameResume, setDefaultResume, deleteResume,
   // jobs
-  getAllJobs, getJobById, createJob, updateJob, closeJob, reopenJob, getJobsByRecruiter
+  getAllJobs, getJobById, createJob, updateJob, closeJob, reopenJob, getJobsByRecruiter,
+  parseSalary
 };
