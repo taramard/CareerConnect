@@ -141,23 +141,49 @@ function matchesExact(jobValue, wanted) {
   return normalize(jobValue).trim() === wantedClean;
 }
 
+// Tara - Salary range filter
+// When a salary filter is set, jobs with no salary listed are left out.
+function matchesSalary(job, min, max) {
+  if (min === null && max === null) return true;
+  if (job.salaryMin === null || job.salaryMax === null) return false;
+  if (min !== null && job.salaryMax < min) return false;
+  if (max !== null && job.salaryMin > max) return false;
+  return true;
+}
+
+function readSalaryParam(value) {
+  const clean = String(value || '').replace(/[$,\s]/g, '');
+  if (!clean) return null;
+  return /^\d+$/.test(clean) ? Number(clean) : NaN;
+}
+
 // --- ROUTES ----------------------------------------------------------------
 
-// GET /api/jobs?keywords=web dev&location=Montreal&category=Technology&type=Full-time
+// GET /api/jobs?keywords=web dev&location=Montreal&category=Technology&type=Full-time&salaryMin=50000&salaryMax=80000
 router.get('/', (req, res) => {
   const keywords = req.query.keywords || '';
   const location = req.query.location || '';
   const category = req.query.category || '';
   const type = req.query.type || '';
+  const salaryMin = readSalaryParam(req.query.salaryMin);
+  const salaryMax = readSalaryParam(req.query.salaryMax);
+
+  if (Number.isNaN(salaryMin) || Number.isNaN(salaryMax)) {
+    return res.status(400).json({ error: 'Salary must be a whole number, like 50000.' });
+  }
+  if (salaryMin !== null && salaryMax !== null && salaryMin > salaryMax) {
+    return res.status(400).json({ error: 'Minimum salary cannot be higher than maximum salary.' });
+  }
 
   const terms = expandQuery(tokenize(keywords));
 
-  // Filters first: location, category and job type
+  // Filters first: location, category, job type and salary (a job must pass ALL of them)
   let results = readJobs()
     .filter(job => job.status !== 'closed') // Adila - closed postings don't appear in search (US-05, 5.5)
     .filter(job => matchesLocation(job, location))
     .filter(job => matchesExact(job.category, category))
-    .filter(job => matchesExact(job.type, type));
+    .filter(job => matchesExact(job.type, type))
+    .filter(job => matchesSalary(job, salaryMin, salaryMax));
 
   if (terms.size > 0) {
     // Keywords: score, drop non-matches, best match first (ties: newest first)
@@ -188,7 +214,7 @@ router.post('/', requireAuth, (req, res) => {
     return res.status(403).json({ error: 'Only recruiters can post jobs.' });
   }
 
-  const { title, company, location, type, category, description, skills } = req.body;
+  const { title, company, location, type, category, salary, description, skills } = req.body;
 
   // 5.4 - required fields, validated before the posting is created
   if (!title || !company || !location) {
@@ -201,6 +227,7 @@ router.post('/', requireAuth, (req, res) => {
     location,
     type: type || null,
     category: category || null,
+    salary: salary || null,
     description: description || null,
     recruiterId: req.user.id,
     skills: Array.isArray(skills) ? skills : []
@@ -228,12 +255,12 @@ router.put('/:id', requireAuth, (req, res) => {
     return res.status(403).json({ error: "You don't have access to this job posting." });
   }
 
-  const { title, company, location, type, category, description, skills } = req.body;
+  const { title, company, location, type, category, salary, description, skills } = req.body;
   if (!title || !company || !location) {
     return res.status(400).json({ error: 'Title, company and location are required.' });
   }
 
-  const job = updateJob(id, { title, company, location, type, category, description, skills });
+  const job = updateJob(id, { title, company, location, type, category, salary, description, skills });
   res.json({ job });
 });
 
