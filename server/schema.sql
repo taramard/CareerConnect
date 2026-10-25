@@ -38,6 +38,9 @@ CREATE TABLE IF NOT EXISTS jobs (
   location     TEXT    NOT NULL,
   type         TEXT, -- Chosen type
   category     TEXT, -- Field of work (Technology, Design, ...)
+  salary       TEXT, -- Shown as typed ("$55,000 - $65,000", "$25/hour")
+  salary_min   INTEGER, -- Yearly, worked out from salary (used by the salary filter)
+  salary_max   INTEGER, -- Yearly, worked out from salary (used by the salary filter)
   description  TEXT,
   posted_at    TEXT    NOT NULL DEFAULT (date('now')), -- Year-Month-Day
   recruiter_id INTEGER REFERENCES users(id) ON DELETE SET NULL, -- SAVES RECRUITER ID!!!

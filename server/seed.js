@@ -2,9 +2,9 @@
 // Fills the jobs database with sample listings so the job search has something to find.
 // Run from the server folder:   node seed.js
 // Safe to run again: jobs that already exist (same title + company) are UPDATED with
-// the latest category and description instead of being added twice.
+// the latest category, salary and description instead of being added twice.
 
-const { db, createJob } = require('./db');
+const { db, createJob, parseSalary } = require('./db');
 
 const sampleJobs = [
   { title: 'Junior Web Developer', 
@@ -127,14 +127,17 @@ const sampleJobs = [
 ];
 
 const findJob = db.prepare('SELECT id FROM jobs WHERE title = ? AND company = ?');
-const updateJob = db.prepare('UPDATE jobs SET category = ?, description = ? WHERE id = ?');
+const updateJob = db.prepare(
+  'UPDATE jobs SET category = ?, salary = ?, salary_min = ?, salary_max = ?, description = ? WHERE id = ?'
+);
 
 let added = 0;
 let updated = 0;
 sampleJobs.forEach(job => {
   const existing = findJob.get(job.title, job.company);
   if (existing) {
-    updateJob.run(job.category, job.description, existing.id);
+    const { min, max } = parseSalary(job.salary);
+    updateJob.run(job.category, job.salary, min, max, job.description, existing.id);
     updated++;
   } else {
     createJob(job);
