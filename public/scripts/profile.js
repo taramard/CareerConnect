@@ -9,7 +9,8 @@ const avatarEl = document.getElementById('avatar');
 const nameEl = document.getElementById('profile-name');
 const locationEl = document.getElementById('profile-location');
 const contactEl = document.getElementById('profile-contact');
-
+const phoneEl = document.getElementById('profile-phone');
+const linkedinEl = document.getElementById('profile-linkedin');
 
 
 // login info saved in the local storage
@@ -30,8 +31,7 @@ const PROFILE_URL = 'http://localhost:3001/api/profile/' + encodeURIComponent(us
 const authHeaders = { Authorization: `Bearer ${currentUser.token}` };
 
 // the last profile we got from the server (used for every save)
-let currentProfile = { fullName: '', location: '', phone: '', email: userId, visibility: 'employers' };
-
+let currentProfile = { fullName: '', location: '', phone: '', linkedin: '', email: userId, visibility: 'employers' };
 // Saves the profile. The PUT route replaces the whole profile, so we send
 // every field and only override the ones passed in `changes`.
 function saveProfile(changes) {
@@ -39,6 +39,7 @@ function saveProfile(changes) {
     fullName: currentProfile.fullName || currentUser.username,
     location: currentProfile.location || '',
     phone: currentProfile.phone || '',
+    linkedin: currentProfile.linkedin || '',    
     email: currentProfile.email || userId,
     visibility: currentProfile.visibility || 'employers',
     ...changes
@@ -74,7 +75,16 @@ fetch(PROFILE_URL, { headers: authHeaders }) // Adila - added auth header
     if (avatarEl) avatarEl.textContent = initials.toUpperCase();
 
     locationEl.textContent = profile.location;
-    contactEl.textContent = profile.email || currentUser.email;
+    contactEl.textContent = [profile.phone, profile.email || currentUser.email]
+      .filter(Boolean)
+      .join(' \u2022 ');
+
+    if (profile.linkedin) {
+      linkedinEl.href = profile.linkedin;
+      linkedinEl.hidden = false;
+    } else {
+      linkedinEl.hidden = true;
+    }
     showVisibility(profile.visibility || 'employers');
   });
 
