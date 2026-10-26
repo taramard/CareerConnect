@@ -54,3 +54,17 @@ CREATE TABLE IF NOT EXISTS job_skills (
   skill  TEXT    NOT NULL,
   PRIMARY KEY (job_id, skill)
 );
+
+-- Applications
+-- Each application is tied to a job and a user
+CREATE TABLE IF NOT EXISTS applications ( 
+  id          INTEGER PRIMARY KEY AUTOINCREMENT, 
+  job_id      INTEGER NOT NULL REFERENCES jobs(id) ON DELETE CASCADE, -- job posting
+  user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, -- the job seeker
+  resume_name TEXT    NOT NULL, -- Orginial name of resume file
+  resume_file TEXT    NOT NULL, -- Resume for Recruiter
+  status      TEXT    NOT NULL DEFAULT 'Applied'
+              CHECK (status IN ('Applied', 'Under Review', 'Interview', 'Offered', 'Rejected')),
+  applied_at  TEXT    NOT NULL DEFAULT (date('now')), -- year month day
+  UNIQUE (job_id, user_id) -- Only apply once toa job
+);
