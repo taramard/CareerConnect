@@ -16,9 +16,11 @@ Donya:
 
 
 Elsa:
-
-
-
+- Created the Sprint Plan for Sprint 2
+- Database connection to users, resumes, job listings, and job skills. (Replacing JSON)
+- Application submission for job postings
+  + Jobseeker: selecting resume, submission, my applications page for tracking, status updates
+  + Recruiter: viewing applicants, changing statuses
 
 
 Tara:
