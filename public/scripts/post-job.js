@@ -25,6 +25,7 @@ form.addEventListener('submit', async (event) => {
   const title = document.getElementById('title').value.trim();
   const company = document.getElementById('company').value.trim();
   const location = document.getElementById('location').value.trim();
+  const salary = document.getElementById('salary').value.trim();
   const type = document.getElementById('type').value.trim();
   const category = document.getElementById('category').value.trim();
   const description = document.getElementById('description').value.trim();
@@ -39,7 +40,7 @@ form.addEventListener('submit', async (event) => {
     const response = await fetch('/api/jobs', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...authHeaders },
-      body: JSON.stringify({ title, company, location, type, category, description, skills })
+      body: JSON.stringify({ title, company, location, salary, type, category, description, skills })
     });
 
     const data = await response.json();
