@@ -10,12 +10,14 @@ Adila:
 Amreen:
 - Added search filtration for job search
 - Added Job cards/postings for all the jobs to show on the main page
-= Added a job match system based on 10 points (during a search)
+- Added a job match system based on 10 points (during a search)
 - Added a temporary jobs list for testing
 
 Donya:
-
-
+- Created job seeker profile page: displays name, initials, location, phone, email, LinkedIn link, and visibility setting.
+- Created job seeker edit profile page: separate page to update name, city, province, phone, and LinkedIn (email can't be changed).
+- Added a visibility setting so job seekers choose who can find their profile.
+- Created a separate profiles table (linked to users) to store profile info, including LinkedIn. (Replacing Json)
 
 
 Elsa:
