@@ -286,3 +286,42 @@ footer{
   white-space: pre-line; /* keeps the line breaks from the description */
   line-height: 1.6;
 }
+
+/* Job Application Cards and statuses (Elsa)*/
+.apply-box {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin-top: 24px;
+  max-width: 560px;
+  background-color: #fafafa;
+}
+.apply-box.success { border-color: #b7dfc3; background-color: #e6f4ea; }
+.apply-box select, .apply-box button { padding: 8px; font-size: 15px; margin: 6px 6px 6px 0; }
+.message.error { color: #b42318; }
+
+.status {
+  float: right;
+  border-radius: 12px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: bold;
+}
+.status-applied      { background-color: #e8effe; color: #2557a7; }
+.status-under-review { background-color: #fff4d6; color: #8a5a00; }
+.status-interview    { background-color: #f0e8fe; color: #6b3fb5; }
+.status-offered      { background-color: #e6f4ea; color: #1a7f37; }
+.status-rejected     { background-color: #fdecea; color: #b42318; }
+
+.applicants {
+  max-height: 400px;
+  overflow-y: auto;
+  margin-top: 12px;
+  border-top: 1px solid #ccc;
+}
+.applicant {
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+}
+.applicant select { padding: 4px; margin-right: 8px; }
+.job-actions { display: flex; flex-wrap: wrap; gap: 6px; }
