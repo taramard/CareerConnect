@@ -26,6 +26,7 @@ const cityEl = document.getElementById('city');
 const provinceEl = document.getElementById('province');
 const phoneEl = document.getElementById('phone');
 const emailEl = document.getElementById('email');
+const linkedinEl = document.getElementById('linkedin');
 
 let currentProfile = {};
 
@@ -41,6 +42,7 @@ fetch(PROFILE_URL, { headers: authHeaders })
     provinceEl.value = province || '';
 
     phoneEl.value = profile.phone || '';
+    linkedinEl.value = profile.linkedin || '';
     emailEl.value = profile.email || userId;
   })
   .catch(() => { messageEl.textContent = 'Could not load your profile.'; });
@@ -54,6 +56,7 @@ form.addEventListener('submit', (e) => {
     fullName: fullNameEl.value.trim(),
     location: [cityEl.value.trim(), provinceEl.value.trim()].filter(Boolean).join(', '),
     phone: phoneEl.value.trim(),
+    linkedin: linkedinEl.value.trim(),
     email: currentProfile.email || userId, // email never changes
     visibility: currentProfile.visibility || 'employers'
   };

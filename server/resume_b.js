@@ -14,7 +14,7 @@ const crypto = require('crypto');
 
 // Functions to comunicate with DB - ELSA
 const {
-  getUserByEmail, getUserById, listResumes, getResume, addResume,
+  db, getUserByEmail, getUserById, listResumes, getResume, addResume,
   renameResume, setDefaultResume, deleteResume, setCompanyName, setUsername, toPublicUser
 } = require('./db'); // SQLite database
 const { requireAuth } = require('./auth'); // verifies who's actually logged in
@@ -24,21 +24,8 @@ const PORT = 3001;
 
 // Set up for the profile page
 
-// Define where profile info gets saved
-const PROFILE_FILE = path.join(__dirname, 'profile.json');
 
-//
-function readProfileData(){
-  try{
-    return JSON.parse(fs.readFileSync(PROFILE_FILE, 'utf-8'));
-  } catch (e){
-    return {}
-  }
-}
 
-function writeProfileData(data){
-  fs.writeFileSync( PROFILE_FILE, JSON.stringify(data , null, 2));
-}
 
 // Define where uploaded files get saved and where the database lives
 const UPLOADS_DIR = path.join(__dirname, 'uploads');
@@ -220,44 +207,117 @@ app.use((err, req, res, next) => {
 // Functions used to support the creation and modification of user profiles
 //=============================================================================
 //-----------------------------------------PROFILE-----------------------------------------
+// ===========================The following code is old that is why its shown as a comment. Will be deleted.
 // Send the profile info
 // Adila - added requireAuth + ownership check; this was the same bug as
 // the resume routes (anyone could read anyone's profile by email).
+// app.get('/api/profile/:userId', requireAuth, (req, res) => {//
+//   if (req.user.email !== req.params.userId) {
+//     return res.status(403).json({ error: "You don't have access to this profile." });
+//   }
+//   const data = readProfileData();
+//   const profile = data[req.params.userId] || {fullName: "", location: "City, Province", phone: "", email: "", visibility: "employers"};
+//   res.json(profile);
+
+// });
+
+// // Update the profile info
+// // Adila - same fix: only the logged-in owner can update their own profile.
+// app.put('/api/profile/:userId', requireAuth, (req, res) => {
+//   if (req.user.email !== req.params.userId) {
+//     return res.status(403).json({ error: "You don't have access to this profile." });
+//   }
+//   const data = readProfileData();
+//   const {fullName, location, phone, email, visibility} = req.body;
+//   if (!fullName || !fullName.trim()){
+//     return res.status(400).json({error: "Name is required."});
+//   }
+//   const profile = {
+//     fullName : fullName,
+//     location : location,
+//     phone : phone,
+//     email : email,
+//     visibility : visibility
+//   };
+
+//   data[req.params.userId] = profile;
+//   writeProfileData(data);
+//   res.json(profile);
+  
+// })
+//-----------------------------------------PROFILE-----------------------------------------
+// Profile queries (Donya). Profiles live in their own table, tied to the user by id.
+const profileQueries = {
+  get: db.prepare('SELECT * FROM profiles WHERE user_id = ?'),
+  save: db.prepare(`
+    INSERT INTO profiles (user_id, full_name, location, phone, linkedin, visibility)
+    VALUES (@userId, @fullName, @location, @phone, @linkedin, @visibility)
+    ON CONFLICT(user_id) DO UPDATE SET
+      full_name  = excluded.full_name,
+      location   = excluded.location,
+      phone      = excluded.phone,
+      linkedin   = excluded.linkedin,
+      visibility = excluded.visibility`)
+};
+
+// Turns a table row into the same shape the front end already uses.
+// Email always comes from the users table, so it can't be changed here.
+function toProfile(row, user) {
+  return {
+    fullName: row ? row.full_name : '',
+    location: row ? row.location : '',
+    phone: row ? row.phone : '',
+    linkedin: row ? row.linkedin : '',
+    email: user.email,
+    visibility: row ? row.visibility : 'employers'
+  };
+}
+
+// Send the profile info
 app.get('/api/profile/:userId', requireAuth, (req, res) => {
   if (req.user.email !== req.params.userId) {
     return res.status(403).json({ error: "You don't have access to this profile." });
   }
-  const data = readProfileData();
-  const profile = data[req.params.userId] || {fullName: "", location: "City, Province", phone: "", email: "", visibility: "employers"};
-  res.json(profile);
-
+  const user = getUserByEmail(req.params.userId);
+  if (!user) {
+    return res.status(404).json({ error: 'User not found.' });
+  }
+  res.json(toProfile(profileQueries.get.get(user.id), user));
 });
 
-// Update the profile info
-// Adila - same fix: only the logged-in owner can update their own profile.
+// Update the profile info (creates the row the first time)
 app.put('/api/profile/:userId', requireAuth, (req, res) => {
   if (req.user.email !== req.params.userId) {
     return res.status(403).json({ error: "You don't have access to this profile." });
   }
-  const data = readProfileData();
-  const {fullName, location, phone, email, visibility} = req.body;
-  if (!fullName || !fullName.trim()){
-    return res.status(400).json({error: "Name is required."});
+  const user = getUserByEmail(req.params.userId);
+  if (!user) {
+    return res.status(404).json({ error: 'User not found.' });
   }
-  const profile = {
-    fullName : fullName,
-    location : location,
-    phone : phone,
-    email : email,
-    visibility : visibility
-  };
 
-  data[req.params.userId] = profile;
-  writeProfileData(data);
-  res.json(profile);
-  
-})
+  const { fullName, location, phone, linkedin, visibility } = req.body;
+  if (!fullName || !fullName.trim()) {
+    return res.status(400).json({ error: 'Name is required.' });
+  }
 
+  // The LinkedIn value becomes a clickable link, so only allow http(s) URLs
+  const linkedinValue = (linkedin || '').trim();
+  if (linkedinValue && !/^https?:\/\//i.test(linkedinValue)) {
+    return res.status(400).json({ error: 'LinkedIn must be a web link (https://...).' });
+  }
+
+  const allowedVisibility = ['employers', 'applied', 'hidden'];
+  profileQueries.save.run({
+    userId: user.id,
+    fullName: fullName.trim(),
+    location: (location || '').trim(),
+    phone: (phone || '').trim(),
+    linkedin: linkedinValue,
+    visibility: allowedVisibility.includes(visibility) ? visibility : 'employers'
+  });
+
+  res.json(toProfile(profileQueries.get.get(user.id), user));
+});
 //=============================================================================
 // Adila - Recruiter profile: company name (US-17, 17.3)
 //=============================================================================

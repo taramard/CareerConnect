@@ -68,3 +68,16 @@ CREATE TABLE IF NOT EXISTS applications (
   applied_at  TEXT    NOT NULL DEFAULT (date('now')), -- year month day
   UNIQUE (job_id, user_id) -- Only apply once toa job
 );
+
+-- Profiles (Donya)
+-- One profile per user. Email is NOT stored here: it lives in users,
+-- so it can't get out of sync. Location is saved as "City, Province".
+CREATE TABLE IF NOT EXISTS profiles (
+  user_id    INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  full_name  TEXT    NOT NULL DEFAULT '',
+  location   TEXT    NOT NULL DEFAULT '',
+  phone      TEXT    NOT NULL DEFAULT '',
+  linkedin   TEXT    NOT NULL DEFAULT '',
+  visibility TEXT    NOT NULL DEFAULT 'employers'
+             CHECK (visibility IN ('employers', 'applied', 'hidden'))
+);
