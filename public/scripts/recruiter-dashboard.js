@@ -61,10 +61,10 @@ function buildJobCard(job) {
   const editBtn = document.createElement('button');
   editBtn.type = 'button';
   editBtn.textContent = 'Edit';
-  // TODO - the PUT /api/jobs/:id endpoint exists now (US-05, 5.2b), but
-  // there's no edit form/page yet to actually use it from. Build that next.
+  // Adila - goes to the edit form, which loads this job's current info and
+  // saves changes via PUT /api/jobs/:id (US-05, 5.2b + 5.6).
   editBtn.addEventListener('click', () => {
-    alert('Editing postings is coming soon.');
+    window.location.href = `edit-job.html?id=${job.id}`;
   });
 
   const closeBtn = document.createElement('button');
