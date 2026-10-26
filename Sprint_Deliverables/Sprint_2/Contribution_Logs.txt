@@ -1,8 +1,11 @@
 Adila:
-
-
-
-
+- Added auth checks to the resume and jobseeker profile routes.
+- Added upload multiple resumes feature per user. 
+- Built recruiter dashboard for viewing posted jobs. (US-16)
+- Post, edit, and close job listings, with validation. (US-05)
+- Recruiter profile page with company name and username. (US-17)
+- Added a salary field to the post-job form to match the team's salary filter feature.
+- Built job editing page. (US-05)
 
 Amreen:
 

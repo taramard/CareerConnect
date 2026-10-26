@@ -67,6 +67,54 @@ Sprint 2
 **Reflection:** Our first workflow only checked that the code was valid and that one server stayed running, which doesn't prove the app works. CI only catches what we tell it to check, so real tests would be the next step.
 **Responsible Person:** Adila Bugra
 
+---
+
+**Task:** US-16 — Recruiter Dashboard (16.1-16.4: /api/jobs/mine endpoint, dashboard page, “Post a job” link, login redirect) plus header/nav fixes for recruiters
+**Purpose of AI Use:** Consulted AI for guidance on structuring a new feature with no existing code, to stay consistent with the project’s existing auth/SQLite patterns
+**Chat Link:** https://claude.ai/code/session_013PoNQeuQyivj7hYAbnSEr
+**Prompt/Response:** Worked through each sub-task with AI, asking it to explain the approach and point out where it needed to match existing conventions; I wrote/adapted the endpoint, dashboard page, login redirect, and header changes based on that guidance
+**AI-Suggested Content:** Guidance on endpoint structure, auth pattern reuse, and page layout for the dashboard
+**Validation:** Manually tested every endpoint via browser console (fetch with auth headers) and every page in the browser before considering each sub-issue done; closed sub-issues only after verifying
+**Decision:** Implemented the suggested approach, with my own fixes for bugs I found in testing (e.g. header logo routing)
+**Reflection:** AI guidance helped me move faster on an unfamiliar part of the stack, but I still had to test and debug everything myself — it caught some things, missed others
+**Responsible Person:** Adila Bugra
+
+---
+
+**Task:** US-05 — Post and Manage Job Listings (schema change, full CRUD endpoints, validation, excluding closed postings from search, post-job form UI)
+**Purpose of AI Use:** Asked AI for advice on sequencing the build (schema → endpoints → validation → UI) and on following the existing ownership-check pattern
+**Chat Link:** https://claude.ai/code/session_013PoNQeuQyivj7hYAbnSEr
+**Prompt/Response:** Discussed each piece with AI before writing it — the migration, the CRUD routes, validation — using its suggestions as a starting point and adjusting to match the file
+**AI-Suggested Content:** Guidance on the status column migration, ownership-check pattern for updateJob/closeJob, and route structure
+**Validation:** Tested every endpoint individually via console before building the UI (PUT updating a title, POST validation rejecting a missing title with a 400, etc.); caught a bug where toJob() never returned status to the frontend before it shipped
+**Decision:** Implemented the suggested structure; explicitly rejected a suggestion to add “reopen posting” functionality as out of scope for the acceptance criteria
+**Reflection:** Testing each piece before moving to the next confirmed that AI suggestions still need to be verified, not assumed correct
+**Responsible Person:** Adila Bugra
+
+---
+
+**Task:** US-17 — Recruiter Profile Page (company name storage + GET/PUT endpoint, username editing, page UI/styling)
+**Purpose of AI Use:** Asked for advice on where to store a new field (SQL vs. the legacy profile.json pattern used elsewhere) and on structuring the endpoint and page
+**Chat Link:** https://claude.ai/code/session_013PoNQeuQyivj7hYAbnSEr
+**Prompt/Response:** Discussed storing company_name in SQL per team agreement, then used AI’s suggestions as a guide while writing the migration, endpoint, and page myself
+**AI-Suggested Content:** Guidance on the migration pattern, endpoint structure, and page layout
+**Validation:** Tested GET/PUT via console before touching the UI; caught a missing-comma syntax error in schema.sql and a missing function export in db.js by having AI review my pasted files before I ran them
+**Decision:** Implemented after fixing the two bugs found during review/testing
+**Reflection:** This task was a reminder that even AI-reviewed code can have small mistakes — having a second pass on my pasted files caught both before they reached CI
+**Responsible Person:** Adila Bugra
+
+---
+
+**Task:** Add salary field to post-job form (compatibility with teammate Tara’s salary filter feature) and build job-editing UI (US-05, 5.6) for the existing PUT endpoint
+**Purpose of AI Use:** Needed AI to explain what Tara’s salary change actually did before touching anything, then wanted guidance on wiring a UI to an endpoint that already existed
+**Chat Link:** https://claude.ai/code/session_013PoNQeuQyivj7hYAbnSEr
+**Prompt/Response:** Asked AI to explain Tara’s change first, then discussed the approach for adding the salary field and building the edit-job page around the existing PUT /api/jobs/:id route
+**AI-Suggested Content:** Guidance on the salary field and reusing the existing PUT endpoint for an edit page
+**Validation:** Planned test: post a job with a salary and confirm it displays correctly and respects the salary filter; test editing a posting end-to-end from the dashboard
+**Decision:** Pending — implemented but not yet tested/committed at time of writing
+**Reflection:** Understanding a teammate’s change before touching my own code avoided silently breaking their filter
+**Responsible Person:** Adila Bugra
+
 _______________________________________________________
 
 Sprint 3
@@ -74,6 +122,7 @@ Sprint 3
 **Task:** 
 **Purpose of AI Use:** 
 **Chat Link:** 
+**Prompt/Response:**
 **AI-Suggested Content:** 
 **Validation:** 
 **Decision:** 
