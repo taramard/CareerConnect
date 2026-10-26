@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CareerConnect - Edit Job</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <div class="card">
+    <h1>Edit job posting</h1>
+    <p style="font-size: 0.9em; color: #666;">* required</p>
+
+    <div id="message" class="message"></div>
+
+    <form id="edit-job-form">
+      <div class="field">
+        <label for="title">Job title *</label>
+        <input type="text" id="title" name="title" required>
+      </div>
+
+      <div class="field">
+        <label for="company">Company *</label>
+        <input type="text" id="company" name="company" required>
+      </div>
+
+      <div class="field">
+        <label for="location">Location *</label>
+        <input type="text" id="location" name="location" required>
+      </div>
+
+      <div class="field">
+        <label for="salary">Salary</label>
+        <input type="text" id="salary" name="salary" placeholder="e.g. $55,000 - $65,000 or $25/hour">
+      </div>
+
+      <div class="field">
+        <label for="type">Job type</label>
+        <input type="text" id="type" name="type" placeholder="e.g. Full-time, Internship">
+      </div>
+
+      <div class="field">
+        <label for="category">Category</label>
+        <input type="text" id="category" name="category" placeholder="e.g. Technology, Design">
+      </div>
+
+      <div class="field">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="6"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="skills">Skills (comma-separated)</label>
+        <input type="text" id="skills" name="skills" placeholder="e.g. React, SQL, Figma">
+      </div>
+
+      <br>
+      <button type="submit">Save changes</button>
+    </form>
+  </div>
+
+  <script src="scripts/include_header.js"></script>
+  <script src="scripts/edit-job.js"></script>
+</body>
+</html>
