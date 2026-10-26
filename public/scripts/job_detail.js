@@ -71,6 +71,7 @@ async function loadJob() {
 
     statusMessage.textContent = '';
     showJob(data.job);
+    showApplySection(data.job);
   } catch (error) {
     statusMessage.textContent = 'Could not reach the server. Is it running?';
   }
