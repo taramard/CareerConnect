@@ -94,11 +94,98 @@ function buildJobCard(job) {
     }
   });
 
-  actions.append(editBtn, closeBtn);
-  card.append(title, company, badges, details, actions);
+  // View applicatants (ELSA) --------------------------------------
+  const applicantsBtn = document.createElement('button');
+  applicantsBtn.type = 'button';
+  applicantsBtn.textContent = 'View applicants';
+  // Hidden until button 
+  const applicantsBox = document.createElement('div');
+  applicantsBox.className = 'applicants';
+  applicantsBox.hidden = true;
+  // Button click shows applicants
+  applicantsBtn.addEventListener('click', () => {
+    applicantsBox.hidden = !applicantsBox.hidden;
+    applicantsBtn.textContent = applicantsBox.hidden ? 'View applicants' : 'Hide applicants';
+    if (!applicantsBox.hidden) loadApplicants(job, applicantsBox);
+  });
+  
+  actions.append(applicantsBtn, editBtn, closeBtn);
+  card.append(title, company, badges, details, actions, applicantsBox);
   return card;
 }
+// Recruiter Applicant Management of Statuses (ELSA) ---------------------------------------
+// Loads all jobs posted by recruiter
+// Shows them in the dashboard
+async function loadApplicants(job, box) {
+  box.textContent = 'Loading applicants...';
 
+  // Catches Errors
+  try {
+    const response = await fetch(`/api/applications/job/${job.id}`, { headers: authHeaders });
+    const data = await response.json();
+
+    if (!response.ok) {
+      box.textContent = data.error || 'Could not load applicants.';
+      return;
+    }
+    if (data.applications.length === 0) {
+      box.textContent = 'No one has applied to this job yet.';
+      return;
+    }
+
+    box.innerHTML = '';
+    data.applications.forEach(app => box.appendChild(buildApplicantRow(app, data.statuses)));
+  } catch (error) {
+    box.textContent = 'Could not reach the server. Is it running?';
+  }
+}
+
+// Builds a row in DB for each applicant for a job posting
+function buildApplicantRow(app, statuses) {
+  const row = document.createElement('div');
+  row.className = 'applicant';
+  row.innerHTML = `
+    <b class="applicant-name"></b> - <a class="applicant-email"></a><br>
+    Resume: <a class="applicant-resume" target="_blank"></a> | Applied <span class="applicant-date"></span><br>
+    Status: <select></select> <span class="save-note"></span>`;
+
+  // Fill in the applicant info 
+  row.querySelector('.applicant-name').textContent = app.applicantName;
+  const email = row.querySelector('.applicant-email');
+  email.textContent = app.applicantEmail;
+  email.href = `mailto:${app.applicantEmail}`;
+  const resume = row.querySelector('.applicant-resume');
+  resume.textContent = app.resumeName;
+  resume.href = `/api/applications/${app.id}/resume?token=${encodeURIComponent(currentUser.token)}`;
+  row.querySelector('.applicant-date').textContent = app.appliedAt;
+
+  // Status selection!!!!!!!!!
+  const select = row.querySelector('select');
+  const note = row.querySelector('.save-note');
+  statuses.forEach(status => select.add(new Option(status, status))); // All posible statuses
+  select.value = app.status;
+  // Changing Status of application
+  select.addEventListener('change', async () => {
+    note.textContent = 'Saving...';
+    try {
+      const response = await fetch(`/api/applications/${app.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
+        body: JSON.stringify({ status: select.value })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      app.status = data.application.status;
+      note.textContent = 'Saved'; // Succcess
+    } catch (error) {
+      select.value = app.status; // put the dropdown back
+      note.textContent = error.message || 'Could not save.';
+    }
+  });
+
+  return row; 
+}
+// -----------------------------------------------------------------------------------------
 async function loadMyJobs() {
   resultCount.textContent = 'Loading...';
   resultsBox.innerHTML = '';
