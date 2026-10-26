@@ -75,5 +75,109 @@ async function loadJob() {
     statusMessage.textContent = 'Could not reach the server. Is it running?';
   }
 }
+// Job application and Submission (Elsa) -----------------------------------------------------
+// A form to apply to the job
+const applyArea = document.getElementById('apply-area');
 
+// Show a message if not logged in
+function showApplyMessage(html) {
+  applyArea.innerHTML = `<p>${html}</p>`; // message in html
+}
+
+// Show the form to apply to the job
+async function showApplySection(job) {
+  const user = JSON.parse(localStorage.getItem('currentUser'));
+
+  // Only job seekers can apply
+  if (!user) return showApplyMessage('<a href="login.html">Log in</a> as a job seeker to apply.');
+  if (user.accountType !== 'jobseeker') return; // recruiters don't apply!
+  if (job.status === 'closed') return showApplyMessage('This job is closed and no longer accepts applications.');
+
+  const headers = { Authorization: `Bearer ${user.token}` };
+
+  try {
+    
+    // Check if user has already applied to the job
+    const appsData = await (await fetch('/api/applications/mine', { headers })).json();
+    const existing = (appsData.applications || []).find(app => app.jobId === job.id);
+    if (existing) {
+      return showApplyMessage(`You applied to this job on ${existing.appliedAt}. Status: <b>${existing.status}</b>. `);
+    }
+
+    // Gets resumes from the server/db
+    const resumeData = await (await fetch(
+      `http://localhost:3001/resumes/${encodeURIComponent(user.email)}`, { headers })).json();
+    const resumes = resumeData.resumes || [];
+    if (resumes.length === 0) {
+      return showApplyMessage('You need a resume to apply. Upload one on your profile.');
+    }
+
+    // Default resume selected first
+    resumes.sort((a, b) => b.isDefault - a.isDefault);
+    showApplyForm(job, user, resumes);
+  } catch (error) {
+    showApplyMessage('Could not reach the server.');
+  }
+}
+
+// Show the form to apply to the job
+function showApplyForm(job, user, resumes) { // Inner html for apply form
+  applyArea.innerHTML = ` 
+    <form id="apply-form" class="apply-box">
+      <h3>Apply to this job</h3>
+      <p><span id="apply-company"></span> will receive:</p>
+      <p><b>Name:</b> <span id="apply-name"></span><br><b>Email:</b> <span id="apply-email"></span></p>
+      <label for="apply-resume"><b>Resume:</b></label>
+      <select id="apply-resume"></select>
+      <button type="submit">Submit application</button>
+      <p id="apply-message"></p>
+    </form>`;
+
+  // User form information
+  document.getElementById('apply-company').textContent = job.company;
+  document.getElementById('apply-name').textContent = user.username;
+  document.getElementById('apply-email').textContent = user.email;
+
+  // Adds the users resumes in the selection menu
+  const select = document.getElementById('apply-resume');
+  resumes.forEach(resume => {
+    const option = document.createElement('option');
+    option.value = resume.id;
+    option.textContent = resume.originalName + (resume.isDefault ? ' (Default)' : '');
+    select.appendChild(option); // Each resume as option
+  });
+
+  // Submits application to server to store in DB
+  document.getElementById('apply-form').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const message = document.getElementById('apply-message');
+    
+    try {
+      const response = await fetch('/api/applications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${user.token}` },
+        body: JSON.stringify({ jobId: job.id, resumeId: select.value })
+      });
+      const data = await response.json();
+      // IF error
+      if (!response.ok) {
+        message.textContent = data.error || 'Could not submit your application.';
+        message.className = 'message error';
+        return;
+      }
+
+      // Submission successful, confirmation message
+      applyArea.innerHTML = `
+        <div class="apply-box success">
+          <h3>Application submitted</h3>
+          <p></p>
+          <p>Track its status under <a href="applications.html">My Applications</a>.</p>
+        </div>`;
+      applyArea.querySelector('p').textContent = data.message;
+    } catch (error) {
+      message.textContent = 'Could not reach the server.';
+      message.className = 'message error';
+    }
+  });
+}
 loadJob();

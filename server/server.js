@@ -106,6 +106,9 @@ app.get('/api/users/:email', (req, res) => {
 // Job search ------------------------------------------------------
 app.use('/api/jobs', require('./jobSearch'));
 
+// Job applications ------------------------------------------------
+app.use('/api/applications', require('./applications'));
+
 // Start of the server, listens on port 
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
