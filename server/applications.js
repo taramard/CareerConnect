@@ -1,0 +1,115 @@
+// applications.js (ELSA)
+// Job application and submission tracking
+
+const express = require('express');
+const fs = require('fs');
+const path = require('path');
+const { db, getJobById, getResume } = require('./db');
+const { requireAuth } = require('./auth');
+
+const router = express.Router();
+const UPLOADS_DIR = path.join(__dirname, 'uploads');
+
+// Application statuses (5 possible values that recruiter can change)
+const STATUSES = ['Applied', 'Under Review', 'Interview', 'Offered', 'Rejected'];
+
+// SQL call to get application info from DB
+const SELECT_APPLICATION = `
+  SELECT a.id, a.status, a.applied_at AS appliedAt, a.resume_name AS resumeName, a.resume_file AS resumeFile,
+         a.user_id AS userId, u.username AS applicantName, u.email AS applicantEmail,
+         j.id AS jobId, j.title AS jobTitle, j.company, j.location, j.status AS jobStatus,
+         j.recruiter_id AS recruiterId
+  FROM applications a
+  JOIN jobs j  ON j.id = a.job_id
+  JOIN users u ON u.id = a.user_id`;
+
+// SQL queries for applications
+const queries = {
+  insert:       db.prepare('INSERT INTO applications (job_id, user_id, resume_name, resume_file) VALUES (?, ?, ?, ?)'),
+  byId:         db.prepare(`${SELECT_APPLICATION} WHERE a.id = ?`),
+  byJobAndUser: db.prepare(`${SELECT_APPLICATION} WHERE a.job_id = ? AND a.user_id = ?`),
+  forUser:      db.prepare(`${SELECT_APPLICATION} WHERE a.user_id = ? ORDER BY a.id DESC`),
+  forJob:       db.prepare(`${SELECT_APPLICATION} WHERE a.job_id = ? ORDER BY a.id`),
+  setStatus:    db.prepare('UPDATE applications SET status = ? WHERE id = ?')
+};
+
+// Authentication to make sure user is Logged in
+router.use(requireAuth);
+
+// Applying to the job (job seeker) --------------------------------------------------------
+router.post('/', (req, res) => {
+  if (req.user.accountType !== 'jobseeker') {
+    return res.status(403).json({ error: 'Only job seekers can apply to jobs.' });
+  }
+
+  // Make sure the job exists and is available
+  const job = getJobById(Number(req.body.jobId));
+  if (!job) return res.status(404).json({ error: 'Job not found.' });
+  if (job.status === 'closed') return res.status(400).json({ error: 'This job is closed' });
+
+  // Make sure user hasn't applied already
+  if (queries.byJobAndUser.get(job.id, req.user.id)) {
+    return res.status(409).json({ error: 'You have already applied to this job.' });
+  }
+
+  // The resume has to be one of the users uploaded resumes
+  const resume = getResume(req.user.id, Number(req.body.resumeId));
+  if (!resume) return res.status(404).json({ error: 'Resume not found' });
+
+  // Copy the resume file (given new name)
+  const copyName = 'application-' + Date.now() + path.extname(resume.storedName);
+  fs.copyFileSync(path.join(UPLOADS_DIR, resume.storedName), path.join(UPLOADS_DIR, copyName));
+
+  // INSERTS APPLICATION INTO DB
+  const id = queries.insert.run(job.id, req.user.id, resume.originalName, copyName).lastInsertRowid;
+  res.status(201).json({
+    message: `Application submitted! ${job.company} will receive your name, email and resume.`,
+    application: queries.byId.get(id)
+  });
+});
+
+// Lists all applications (job seeker) ---------------------------------------------------------
+router.get('/mine', (req, res) => {
+  res.json({ applications: queries.forUser.all(req.user.id) });
+});
+
+// Applicants for a job posting (recruiter) ----------------------------------------------
+router.get('/job/:jobId', (req, res) => {
+  const job = getJobById(Number(req.params.jobId));
+  if (!job) return res.status(404).json({ error: 'Job not found.' });
+  if (job.recruiterId !== req.user.id) {
+    return res.status(403).json({ error: "You don't have access to this job posting." });
+  }
+  // Returns all applications for job
+  res.json({ applications: queries.forJob.all(job.id), statuses: STATUSES });
+});
+
+// Change the status of an application (recruiter) ---------------------------------------------
+router.patch('/:id', (req, res) => {
+  const application = queries.byId.get(Number(req.params.id));
+  if (!application) return res.status(404).json({ error: 'Application not found.' });
+  if (application.recruiterId !== req.user.id) {
+    return res.status(403).json({ error: "You don't have access to this application." });
+  }
+  if (!STATUSES.includes(req.body.status)) {
+    return res.status(400).json({ error: 'Status must be one of: ' + STATUSES.join(', ') });
+  }
+  // Updates the status in the DB
+  queries.setStatus.run(req.body.status, application.id);
+  res.json({ application: queries.byId.get(application.id) });
+});
+
+// Downloading the resume file (both) ------------------------------------)
+router.get('/:id/resume', (req, res) => {
+  const application = queries.byId.get(Number(req.params.id));
+  if (!application) return res.status(404).json({ error: 'Application not found.' });
+  if (application.userId !== req.user.id && application.recruiterId !== req.user.id) {
+    return res.status(403).json({ error: "You don't have access to this resume." });
+  }
+  // Download with original name
+  const ext = path.extname(application.resumeFile);
+  const downloadName = application.resumeName.endsWith(ext) ? application.resumeName : application.resumeName + ext;
+  res.download(path.join(UPLOADS_DIR, application.resumeFile), downloadName);
+});
+
+module.exports = router;
