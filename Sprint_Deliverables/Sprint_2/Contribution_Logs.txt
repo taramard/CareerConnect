@@ -8,10 +8,10 @@ Adila:
 - Built job editing page. (US-05)
 
 Amreen:
-
-
-
-
+- Added search filtration for job search
+- Added Job cards/postings for all the jobs to show on the main page
+= Added a job match system based on 10 points (during a search)
+- Added a temporary jobs list for testing
 
 Donya:
 
