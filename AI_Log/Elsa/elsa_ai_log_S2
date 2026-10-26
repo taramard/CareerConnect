@@ -1,8 +1,64 @@
-Task:
-Purpose of AI Use:
-Prompt/Response:
-AI-Suggested Content: 
-Validation:
-Decision:
-Reflection:
-Responsible:
+Task: Find the variables needed to fill the database
+Purpose of AI Use: To find which variables in the code need to be connected to the DB when 
+I replace the JSON files.
+Prompt/Response: "Given the following code *Attachment file* summarize the variables that
+I can pull to sort them into tables for the database. For example: job, user, resume information."
+AI-Suggested Content: The ai returned variables from each script that could be used to store in the 
+database. Information such as userID, orginalName, storedName.... company, location...etc. It also 
+returned which file and line each variable was on.
+Validation: I cross checked the variable names to make sure they matched for when I sorted them.
+Double checked to make sure there were no missing variables.
+Decision: Used the variables to design the users, resumes, jobs, and job skill tables in schema.sql.
+Reflection: It made the process of checking for variables easier, especially in the code segments that
+I did not write.
+Responsible: Elsa
+
+Task: Fix the npm CI error when pushing to main
+Purpose of AI Use: To understand a github error where the CI check fails repeatedly, and how to fix it
+Prompt/Response: "Why is there an npm CI error when I try to push my changes?  *pasted error message from CI*"
+AI-Suggested Content: Explained that the better-sqlite3 was added to package.json, but nothing was added to 
+package-lock.json. Since they didn't match, the test failed at start. The Ai suggested to run the npm install 
+and commit the updated file to the Github. 
+Validation: I checked both json files and noted that the error was caused by them being out of sync.
+Decision: I updated with package-lock.json with the new one. When I pushed my changes again the error was gone.
+Reflection: I learned that both packages have to be updated together or else the CI will start it's check
+and fail due to them being out of sync. 
+Responsible: Elsa
+
+Task: Understanding the job listings scripts
+Purpose of AI Use: To understand how the job search and job cards work so that my database changes would 
+connect to them properly and to help with applications. 
+Prompt/Response: "Can you summarize the job listings scripts and simplify it so that I can understand how
+everything is connected. *added scripts* "
+AI-Suggested Content: Explained the job.js, jobSearch.js, and the job_detail.js. It gave me the functions with
+what they do and all the variables necessary to understand. It explained to me how the cards are built for job 
+postings. 
+Validation: Cross checked the summary with the actual code to follow along with the explanation. 
+Decision: Left the code as is without modifying. 
+Reflection: Helped me understand how it all works together and how things are displayed. I pinned this information
+for when I had to work on the application statuses.
+Responsible: Elsa
+
+Task: To find error in application uploads
+Purpose of AI Use: To understand and find the error when starting up my code.
+Prompt/Response: "I've encountered this error *added error page* when running my code, what is causing this issue?
+Where is it and how can I fix it? *attached files* "
+AI-Suggested Content: Explained that there was a mispelling in applications-page.html, I had written applications.page.html.
+There was also an open comment on header.html.
+Validation: I double checked and found both of the errors.
+Decision: I made the changes and the code ran properly
+Reflection: Helped me quickly diagnose the problem and help me understand why the error occured.
+Responsible: Elsa
+
+Task: To fix a startup error
+Purpose of AI Use: To understand why the server crashes and gives me an error when I try to start it up. 
+Prompt/Response: "What is this error *attached error* it's about the node and sqlite. How do I fix this? Why
+did my code run before?"
+AI-Suggested Content: The ai explained that the better-sqlite3 includes a piece that must match the Node version.
+This meant that the version that was written in the package.json was not matching after the npm install update. 
+Validation: I checked my node version and noted that I was on an updated version 24 instead of 22.
+Decision: I edited package.json and package-lock.json to match the version. I ran the npm install and started
+both servers to make sure it was running before pushing any changes.
+Reflection: I learned that some packages depend on the Node version, and that some errors can be computer specific
+like mine was. 
+Responsible: Elsa
