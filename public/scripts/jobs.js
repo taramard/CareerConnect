@@ -3,6 +3,7 @@
 // It reads the search + filters from the URL, asks the server for matching jobs,
 // and shows them as job cards. Each card links to the job details page (job.html).
 
+const searchForm = document.getElementById('search-form');
 const keywordsInput = document.getElementById('keywords');
 const locationInput = document.getElementById('location');
 const categorySelect = document.getElementById('category');
@@ -11,7 +12,6 @@ const resultCount = document.getElementById('result-count');
 const resultsBox = document.getElementById('job-results');
 const salaryMinInput = document.getElementById('salaryMin');
 const salaryMaxInput = document.getElementById('salaryMax');
-const pager = document.getElementById('pager');
 
 // Read ?keywords=...&location=...&category=...&type=... from the address bar.
 // (Named search... because "location" is a reserved browser name.)
@@ -22,13 +22,24 @@ const searchCategory = params.get('category') || '';
 const searchType = params.get('type') || '';
 const searchSalaryMin = params.get('salaryMin') || '';
 const searchSalaryMax = params.get('salaryMax') || '';
-const searchPage = Math.max(1, parseInt(params.get('page'), 10) || 1);
 
 // Keep the search bar filled in with what the user searched.
 keywordsInput.value = searchKeywords;
 locationInput.value = searchLocation;
 salaryMinInput.value = searchSalaryMin;
 salaryMaxInput.value = searchSalaryMax;
+
+// Stops the search if the minimum salary is higher than the maximum.
+searchForm.addEventListener('submit', (event) => {
+  const min = salaryMinInput.value;
+  const max = salaryMaxInput.value;
+  if (min !== '' && max !== '' && Number(min) > Number(max)) {
+    event.preventDefault();
+    resultsBox.innerHTML = '';
+    resultCount.textContent = 'Minimum salary cannot be higher than maximum salary.';
+    salaryMinInput.focus();
+  }
+});
 
 // Adds one <option> per value to a dropdown.
 function addOptions(select, values) {
@@ -119,65 +130,48 @@ function buildJobCard(job) {
   return card;
 }
 
-// Fills the pager with "Previous" and "Next" links, if needed.
-function renderPager(data) {
-  if (!data.totalPages || data.totalPages <= 1) { pager.hidden = true; return; }
-
-  const makeLink = (label, page, disabled) => {
-    const el = document.createElement(disabled ? 'span' : 'a');
-    el.textContent = label;
-    if (!disabled) {
-      const p = new URLSearchParams(window.location.search);
-      p.set('page', page);
-      el.href = 'jobs.html?' + p.toString();
-    }
-    return el;
-  };
-
-  const info = document.createElement('span');
-  info.textContent = ` Page ${data.page} of ${data.totalPages} `;
-  pager.replaceChildren(
-    makeLink('Previous', data.page - 1, data.page <= 1),
-    info,
-    makeLink('Next', data.page + 1, data.page >= data.totalPages)
-  );
-  pager.hidden = false;
-}
-
 async function loadJobs() {
   resultCount.textContent = 'Searching...';
   resultsBox.innerHTML = '';
-  pager.hidden = true;
 
+  let response;
   try {
     const query = new URLSearchParams({
-    keywords: searchKeywords,
-    location: searchLocation,
-    category: categorySelect.value,
-    type: typeSelect.value,
-    salaryMin: searchSalaryMin,
-    salaryMax: searchSalaryMax,
-    page: searchPage
-  });
-    const response = await fetch(`/api/jobs?${query}`);
-    const data = await response.json();
-
-    if (!response.ok) {
-      resultCount.textContent = data.error || 'Something went wrong.';
-      return;
-    }
-
-    if (data.count === 0) {
-      resultCount.textContent = 'No jobs found. Try different keywords, or clear the location and filters.';
-      return;
-    }
-
-    resultCount.textContent = data.count === 1 ? '1 job found' : `${data.count} jobs found`;
-    data.jobs.forEach(job => resultsBox.appendChild(buildJobCard(job)));
-    renderPager(data);
+      keywords: searchKeywords,
+      location: searchLocation,
+      category: categorySelect.value,
+      type: typeSelect.value,
+      salaryMin: searchSalaryMin,
+      salaryMax: searchSalaryMax
+    });
+    response = await fetch(`/api/jobs?${query}`);
   } catch (error) {
+    // fetch only fails like this when the server can't be reached at all
     resultCount.textContent = 'Could not reach the server. Is it running?';
+    return;
   }
+
+  // The server answered, but maybe not with JSON (for example a crash page)
+  let data;
+  try {
+    data = await response.json();
+  } catch (error) {
+    resultCount.textContent = `Something went wrong on the server (error ${response.status}). Please try again.`;
+    return;
+  }
+
+  if (!response.ok) {
+    resultCount.textContent = data.error || 'Something went wrong.';
+    return;
+  }
+
+  if (data.count === 0) {
+    resultCount.textContent = 'No jobs found. Try different keywords, or clear the location and filters.';
+    return;
+  }
+
+  resultCount.textContent = data.count === 1 ? '1 job found' : `${data.count} jobs found`;
+  data.jobs.forEach(job => resultsBox.appendChild(buildJobCard(job)));
 }
 
 // Fill the dropdowns first (so the chosen filters are applied), then search.

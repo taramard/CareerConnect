@@ -13,8 +13,8 @@
   <main>
     <!-- Same search bar as the home page. It reloads this page with ?keywords=...&location=... -->
     <form class="search" id="search-form" action="jobs.html" method="get">
-      <input type="text" id="keywords" name="keywords" placeholder="Job title, keywords, or company">
-      <input type="text" id="location" name="location" placeholder="City or province">
+      <input type="text" id="keywords" name="keywords" placeholder="Job title, keywords, or company" aria-label="Keywords">
+      <input type="text" id="location" name="location" placeholder="City or province" aria-label="Location">
       <select id="category" name="category" aria-label="Category">
         <option value="">All categories</option>
       </select>
@@ -30,7 +30,6 @@
 
     <p id="result-count"></p>
     <div id="job-results"></div>
-    <nav id="pager" aria-label="Pagination" hidden></nav>
   </main>
 
   <footer>
