@@ -8,7 +8,7 @@
     "start:resume": "node resume_b.js"
   },
   "dependencies": {
-    "better-sqlite3": "^11.10.0",
+    "better-sqlite3": "12.8.0",
     "cors": "^2.8.6",
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.2",
