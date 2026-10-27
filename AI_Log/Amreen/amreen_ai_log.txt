@@ -4,3 +4,35 @@ No AI usage for polishing the user stories and coming up with an original story.
 
 ------------------------------------------------------------------------------------------------------------------------------------------
 SPRINT 2:
+
+Task: What function cleans and splits the search text for a job search on a job search website.
+
+Purpose of AI Use: To make the job search forgiving, so capital letters, accents and filler words don’t change the results (for example “Montréal” vs “montreal”, or “a developer job in montreal”).
+
+Prompt/Response: “i need to know what function to use, i know i have to do it with a word bank, it’s a feature we wanna add to the website we are creating.” I later asked: “can you explain how you can make it so that filter words are not considered.”
+
+AI-Suggested Content: A normalize() function that lowercases text and strips accents, and a tokenize() function that removes punctuation (but keeps +, #, - and / for terms like ci/cd), splits the text into words, and drops every word in a STOP_WORDS list (“a”, “the”, “in”, “job”, “jobs”, etc.). The AI also explained how to add more stop words.
+
+Validation: I read through the function and traced it with example searches to check I understood each step. Tokenize lowercases every word first, so it never matched.
+
+Decision: Used the function as suggested.
+
+Reflection: Text has to be cleaned the same way on both sides before it is compared, and small details like capital letters can silently break a filter. The AI’s explanation was useful, but I still had to check where the code must be used myself.
+
+
+
+Task: Find out why the job search showed no results.
+
+Purpose of AI Use: To debug the job search when searches returned nothing
+
+Prompt/Response: “Why does it not show the jobs”, then “Well everything goes well but when searching for a job it doesn’t show any results at all”
+
+AI-Suggested Content: Three causes were possible. First, there is a declared variable which clashes with the browser’s built-in window.location and stops the whole script from running, so it needs to be renamed to something else. 2nd, maybe the jobs table was empty, so the search and the dropdowns had nothing to show. Third, maybe an old copy of the server was still running on port 3000.
+
+Validation: Checked the database with a one-line command, which returned { n: 12 }, confirming the jobs were saved. The server errors were read from the terminal and matched the AI’s explanations.
+
+Decision: Used a file for sample data and renamed a variable in jobs.js. Stopped the old server before restarting.
+
+Reflection: An empty database looks exactly like broken code, so check the data before the code. Also, restart the server after changing backend files, because the old copy keeps running the old code.
+
+Responsible Person: Amreen
