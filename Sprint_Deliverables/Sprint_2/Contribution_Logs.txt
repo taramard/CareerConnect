@@ -27,5 +27,10 @@ Elsa:
   + Jobseeker: selecting resume, submission, my applications page for tracking, status updates
   + Recruiter: viewing applicants, changing statuses
 
-
 Tara:
+- Took meeting minutes for this Sprint
+- Implemented the backend logic for salary range for job search 
+- Implemented the front end for salary range for job search
+- added error messages and empty state UI for job search
+- Wrote one page summary for hand in
+

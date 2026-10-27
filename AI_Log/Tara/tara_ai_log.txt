@@ -1,0 +1,19 @@
+Sprint 2
+
+Task: Salary Filter
+Purpose of AI Use: To generate a regex to parse the salary test into a yearly number. 
+Prompt/Response: “Create a regex for converting salary text in this format into a yearly number: $85,000 - $105,000 or $45/hour“
+AI-Suggested Content: The AI created regex that converts both formats of the salary into a yearly format. 
+Validation: Parts were taken from the regex to fit the salary format that is used in seed.js
+Decision: Used part of the regex and adjusted to fit the salary format we use. 
+Reflection: The regex the AI providied was a good base to help me break down the text, and I added parts to fit it perfectly. 
+Responsible Person: Tara Mardasi
+
+Task: Testing Search and filter functionality 
+Purpose of AI Use: To generate a commad line script to test the job search and filter functionality.
+Prompt/Response: “I want to test a job search feature for my career website. Can you create a script to work with my db that uses SQLite“
+AI-Suggested Content: The AI created Node.js command-line script list jobs, adds jobs,close or reopen a jobs.
+Validation: Parts of the command line script was taken and added to dbtool.js so that I can test the functionality of the search.
+Decision: Followed the same format of the script the AI had generated so that I can test the search functionality without having to populate tables in sql. Deleted the file after testing.
+Reflection: Provided a good base for quick testing functionality. 
+Responsible Person: Tara Mardasi

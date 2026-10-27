@@ -78,3 +78,33 @@ Decisions Made
 Next Meeting
 - Go everything that has been done 
 - Discuss anything else that is left to do for the sprint
+-----------------------------------------------------------------------------------------
+Thursday October 22 2026
+Meeting Run Time: 16h00 to 18h00
+Attendance: Amreen, Donya, Elsa, Tara, Adila (5/5)
+
+Goals
+- Discuss the progress from the past week 
+- Go over what is missing for this sprint
+
+Decisions Made
+- Discussed what is missing for the sprint
+- Decided who will be responsible for the remaining tasks 
+
+Next Meeting
+- Make sure everyhting is complete and ready to hand in for sprint 2
+
+-----------------------------------------------------------------------------------------
+Monday October 26 2026
+Meeting Run Time: 14h00 to 14h30
+Attendance: Amreen, Donya, Elsa, Tara, Adila (5/5)
+
+Goals
+- Make sure everything is complete for sprint 2
+
+Decisions Made
+- Went over all the features
+- Decided who will be creating acceptance tests for the remaining user stories
+
+Next Meeting
+- Discuss Sprint 3
