@@ -1,0 +1,24 @@
+Thursday the 29th of October, 2026
+
+Meeting Run Time: 16h15 - 17h15  
+Attendance: Adila, Amreen, Donya, Elsa, Tara. (5/5)
+
+Goals
+- Reviewing Sprint 2 Deliverables
+  = Going over the features implemented during Sprint 2.
+  = Identifying features that require improvements or further work.
+-Beginning the initial planning for Sprint 3.
+
+Decisions Made
+- Reviewed Implemented Features:
+  = Went through the features completed during Sprint 2.
+  = Discussed which features need improvements and further development.
+- Assigned Responsibilities:
+  = Decided who would be responsible for meeting minutes, sprint planning, and the sprint report.
+- Initial Sprint 3 Planning:
+  = Discussed which features should be prioritized for implementation in Sprint 3.
+
+Next Meeting
+- Review the Sprint 3 descriptions and identify the features that need to be implemented.
+- Divide the Sprint 3 tasks among group members.
+- Establish priorities and finalize the work distribution for Sprint 3.
