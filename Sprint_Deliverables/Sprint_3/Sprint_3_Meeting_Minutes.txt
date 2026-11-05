@@ -22,3 +22,53 @@ Next Meeting
 - Review the Sprint 3 descriptions and identify the features that need to be implemented.
 - Divide the Sprint 3 tasks among group members.
 - Establish priorities and finalize the work distribution for Sprint 3.
+
+-----------------------------------------------------------------------------------------
+
+Monday the 2nd of November, 2026
+
+Meeting Run Time: 14h00 - 14h30  
+Attendance: Donya, Elsa, Amreen. (3/5)  
+Note: Tara and Adila participated in the preliminary discussions through the group chat.
+
+Goals
+- Discussing the upcoming Sprint 3 tasks based on the TA's instructions and the team's current understanding of the project.
+- Identifying features that need to be developed during Sprint 3.
+- Beginning discussions about the original project feature and its possible implementation.
+
+Discussions and Decisions Made
+
+- Initial Sprint 3 Planning:
+  = Discussed the features that should be prioritized for Sprint 3 based on the TA's instructions and what the team currently knows about the project.
+  = Identified notifications and reminders, saved jobs/favorites, and CSS improvements as areas to work on.
+  = Discussed leaving additional features and improvements for Sprint 4, depending on the workload.
+
+- Notifications and Reminders:
+  = Discussed implementing website notifications similar to Moodle's notification system.
+  = Considered displaying information such as when a recruiter responds to a job application.
+  = Identified notifications and reminders as features to work on during Sprint 3.
+
+- Saved Jobs and Favorites:
+  = Discussed implementing a feature that allows job seekers to save jobs and add them to their favorites.
+  = Amreen had already started working on the CSS improvements.
+
+- Original Project Feature (AI or Non-AI):
+  = Discussed whether the original project feature should be AI-based or non-AI-based.
+  = Agreed that the team should begin researching possible ideas and implementation approaches.
+  = Elsa will research potential AI features and ways to implement them.
+  = Discussed the possibility of implementing an AI-powered live chat box and looking into tutorials and videos to understand its implementation.
+
+- Communication and Permissions:
+  = Discussed whether communication between job seekers and recruiters should be handled through an email service or directly on the website.
+  = Clarified that information sharing should be between job seekers and recruiters, rather than between job seekers.
+  = Discussed the need to consider permissions and access restrictions when sharing information.
+
+- Task Updates:
+  = The team will continue researching potential features and working on CSS improvements.
+  = Decided to wait until Tuesday to further discuss and finalize the Sprint 3 feature planning.
+
+Next Meeting
+- Review the research on potential AI and non-AI features.
+- Further discuss and finalize the original project feature.
+- Continue preparation for notifications, reminders, and saved jobs/favorites.
+- Review the Sprint 3 handout once available and finalize task distribution.
