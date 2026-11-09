@@ -1,0 +1,17 @@
+Header setup
+
+Add the following at the top where you would normally write the header: 
+
+<div id="site-header"></div>
+
+and add this script tag, ideally near the top of the other script tags:
+
+<script src="scripts/include_header.js"></script>
+
+
+
+Footer
+
+<footer>
+    <p>CareerConnect &copy; 2026 &ndash; SOEN 341 Team Project</p>
+  </footer>
