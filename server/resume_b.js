@@ -357,6 +357,13 @@ app.put('/api/recruiter-profile/:userId', requireAuth, (req, res) => {
   res.json(toPublicUser(user));
 });
 
-app.listen(PORT, () => {
-  console.log(`CareerConnect server running at http://localhost:${PORT}`);
-});
+
+// Adila - only start listening when run directly (node resume_b.js). Tests
+// import this file, and must not open port 3001.
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`CareerConnect server running at http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
