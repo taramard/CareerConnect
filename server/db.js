@@ -7,7 +7,9 @@ const Database = require('better-sqlite3');
 const path = require('path');
 const fs = require('fs');
 
-const DB_FILE = path.join(__dirname, 'careerconnect.db');
+// Adila - tests set DB_FILE=':memory:' so they never touch the real database.
+const DB_FILE = process.env.DB_FILE || path.join(__dirname, 'careerconnect.db');
+
 const SCHEMA_FILE = path.join(__dirname, 'schema.sql');
 
 // Opens/Creates the file

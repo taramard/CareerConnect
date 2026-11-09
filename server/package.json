@@ -5,7 +5,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "start:resume": "node resume_b.js"
+    "start:resume": "node resume_b.js",
+    "test": "node --test"
   },
   "dependencies": {
     "better-sqlite3": "12.8.0",
