@@ -1,0 +1,43 @@
+===== SETUP (copy this part into your own test file) ===================
+
+// IMPORTANT: this must come BEFORE db.js is loaded. It tells db.js to use
+// a temporary in-memory database instead of the real careerconnect.db.
+process.env.DB_FILE = ':memory:';
+
+const test = require('node:test');        // Node's built-in test tool
+const assert = require('node:assert');    // checks like "this should equal that"
+const express = require('express');
+const { createUser, getUserByEmail, createJob } = require('../db'); // <-- CHANGE THIS: keep only what you use (createJob is only for jobs tests)
+const { signToken } = require('../auth');
+const jobsRouter = require('../jobSearch'); // <-- CHANGE THIS: the file with the routes you are testing
+
+// A tiny test server that only has your routes, on a random free port
+// (so it never clashes with the real server on port 3000).
+const app = express();
+app.use(express.json());
+app.use('/api/jobs', jobsRouter); // <-- CHANGE THIS: your router and the path server.js mounts it at
+const server = app.listen(0);
+const base = `http://localhost:${server.address().port}/api/jobs`; // <-- CHANGE THIS: same path as the line above
+test.after(() => server.close()); // shut the test server down when done
+
+// Creates a user in the test database and gives back their id and a login
+// token, so tests can act as "logged in as this person".
+function makeUser(username, accountType) {
+  const email = `${username}@test.com`;
+  createUser({ username, email, passwordHash: 'x', accountType });
+  const user = getUserByEmail(email);
+  return { id: user.id, token: signToken(user) };
+}
+
+// Sends a request to the test server. Pass a token to be logged in, and a
+// body for POST/PUT requests.
+function api(path, { method = 'GET', token, body } = {}) {
+  return fetch(base + path, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {})
+    },
+    body: body ? JSON.stringify(body) : undefined
+  });
+}
