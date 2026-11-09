@@ -1,3 +1,10 @@
+-NOTE FOR TEAMMATES: this is a general setup, specifically for a file that exports 
+a ROUTER (like jobSearch.js or applications.js).
+-Edit the lines marked "<-- CHANGE THIS" to point at your own routes file and path.
+-(If your file creates and exports a whole app instead, like resume_b.js, see 
+recruiter-profile.test.js for that setup.)
+
+
 ===== SETUP (copy this part into your own test file) ===================
 
 // IMPORTANT: this must come BEFORE db.js is loaded. It tells db.js to use
