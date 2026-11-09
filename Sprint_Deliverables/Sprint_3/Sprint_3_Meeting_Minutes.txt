@@ -72,3 +72,47 @@ Next Meeting
 - Further discuss and finalize the original project feature.
 - Continue preparation for notifications, reminders, and saved jobs/favorites.
 - Review the Sprint 3 handout once available and finalize task distribution.
+
+-----------------------------------------------------------------------------------------
+
+Thursday 5th of November, 2026
+
+Meeting Run Time: 16h15 - 17h15 
+Attendance: Adila, Amreen, Donya, Elsa, Tara. (5/5)
+
+Goals
+- Discussing the implementation of the original project feature (AI).
+- Evaluating the current quality and organization of the GitHub project based on previous sprint feedback.
+- Discussing Sprint 3 responsibilities and assigning tasks to team members.
+- Identifying improvements needed to make the project more professional and advanced.
+
+Discussions and Decisions Made
+
+- AI Implementation:
+  = Discussed different approaches to implementing AI functionality in CareerConnect.
+  = Discussed how using an external API could simplify implementation, reduce development time, and provide access to more capable AI models.
+  = Considered API costs, reliability, and whether the AI functionality would remain accessible and operational.
+
+- GitHub Project Quality and Previous Sprint Feedback:
+  = Discussed feedback regarding the overall quality of the GitHub project.
+  = Identified the need to improve the overall organization, documentation, and presentation of the project.
+  = Identified the need to properly document file sources and clarify the purpose of different files within the project.
+
+- Task Assignments:
+  = Donya and Elsa will work together on the AI implementation.
+  = Elsa will also be responsible for the notification feature, which currently depends on saved job applications.
+  = Adila will work on the recruiter dashboard.
+  = Tara will work on job posting management and the GitHub organization.
+  = Amreen will work on recruiter dashboard history and analytics, with Tara also contributing to this area.
+
+- AI Feature – AI-Powered Resume Feedback:
+  = Identified AI-Powered Resume Feedback as the proposed original project feature.
+  = Discussed developing a feature that analyzes uploaded resumes and provides AI-assisted recommendations to help job seekers improve their resumes.
+  = Decided that separate User Stories should be created for the AI functionality.
+
+Next Meeting
+- Finalize the AI implementation approach and determine which API or model will be used.
+- Create and finalize the User Stories for the AI-powered resume feedback feature.
+- Review and improve GitHub issue titles, descriptions, and acceptance criteria.
+- Ensure the GitHub Project Board accurately reflects the team's progress.
+- Continue working on the assigned Sprint 3 features and responsibilities.
