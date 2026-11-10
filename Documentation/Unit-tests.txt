@@ -1,7 +1,25 @@
--NOTE FOR TEAMMATES: this is a general setup, specifically for a file that exports 
-a ROUTER (like jobSearch.js or applications.js).
--Edit the lines marked "<-- CHANGE THIS" to point at your own routes file and path.
--(If your file creates and exports a whole app instead, like resume_b.js, see 
+HOW TO RUN: open a terminal in the server folder and type: npm test
+(CI also runs this automatically on every push and pull request.)
+
+HOW TO ADD YOUR TESTS:
+1. Make a new file in server/tests/ named <feature>.test.js
+   (the ".test.js" ending is how Node finds it automatically).
+2. Copy the SETUP section below into it and edit the "<-- CHANGE THIS" lines.
+3. Write your tests under the setup, like this:
+
+   test('GET /mine without a token is refused (401)', async () => {
+     const res = await api('/mine');
+     assert.strictEqual(res.status, 401);
+   });
+
+   - test("what should happen", async () => { ... }) is one test.
+   - api(path, { method, token, body }) sends a request to your routes.
+   - makeUser(name, 'recruiter' or 'jobseeker') gives { id, token } for a fake logged-in user.
+   - assert.strictEqual(actual, expected) fails the test if they differ.
+4. Put the acceptance test ID in the test name or in a comment, for example AT-22.3.
+5. Each test file gets its own empty temporary database, so you can't break real data or other people's tests.
+
+(If your file creates and exports a whole app instead, like resume_b.js, see 
 recruiter-profile.test.js for that setup.)
 
 
