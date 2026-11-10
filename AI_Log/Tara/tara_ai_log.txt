@@ -20,13 +20,14 @@ Responsible Person: Tara Mardasi
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------
 Sprint 3
-
+================================================
 Task ID/Title: Creating a project board on github
 Purpose of AI Use: Brainstorming 
-Chat Link: https://claude.ai/share/b94c1d3f-8af3-445f-8241-b161f013a06c
-AI-Suggested Content: Explaining what a projet board is, how to create one, the key features of a project board and how to add project members
+Chat Link or Prompt/Response: https://claude.ai/share/b94c1d3f-8af3-445f-8241-b161f013a06c
+AI-Suggested Content: Explaining what a project board is, how to create one, the key features of a project board and how to add project members
 Validation: Manually reviewed the AI suggested content and followed the instructions to create a project board
 Decision: Accepted but tuned to follow the requirements needed for our team 
-Reflection: The AI taught me what a project board is and how I can set it up and use it to organize the project, by splitting it up into sprints,
+Reflection:Reflection: The AI taught me what a project board is and how I can set it up and use it to organize the project, by splitting it up into sprints,
             adding team members and also explaining key features that I can use based on the porject needs.
 Responsible Person: Tara Mardasi
+================================================
