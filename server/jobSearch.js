@@ -5,7 +5,7 @@
 // Jobs live in the "jobs" and "job_skills" tables of the SQLite database (see db.js).
 
 const express = require('express');
-const { getAllJobs, getJobById, getJobsByRecruiter, createJob, updateJob, closeJob } = require('./db'); // SQLite database
+const { getAllJobs, getJobById, getJobsByRecruiter, createJob, updateJob, closeJob, reopenJob } = require('./db'); // SQLite database
 // Adila - verifies the request actually comes from a logged-in user before
 // handing back a recruiter's own job postings (see server/auth.js).
 const { requireAuth } = require('./auth');
@@ -284,6 +284,30 @@ router.patch('/:id/close', requireAuth, (req, res) => {
   }
 
   const job = closeJob(id);
+  res.json({ job });
+});
+
+// Adila - PATCH /api/jobs/:id/restore -> restores (reopens) an archived/closed job posting, owner-only (US-22, 22.2)
+// Archiving a job is the existing /close endpoint above; this undoes it.
+router.patch('/:id/restore', requireAuth, (req, res) => {
+  if (req.user.accountType !== 'recruiter') {
+    return res.status(403).json({ error: 'Only recruiters can restore job postings.' });
+  }
+
+  const id = Number.parseInt(req.params.id, 10);
+  if (!Number.isInteger(id)) {
+    return res.status(400).json({ error: 'Invalid job id.' });
+  }
+
+  const existing = getJobById(id);
+  if (!existing) {
+    return res.status(404).json({ error: 'Job not found.' });
+  }
+  if (existing.recruiterId !== req.user.id) {
+    return res.status(403).json({ error: "You don't have access to this job posting." });
+  }
+
+  const job = reopenJob(id);
   res.json({ job });
 });
 
