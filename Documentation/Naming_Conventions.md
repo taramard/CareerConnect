@@ -23,7 +23,8 @@ Sprint and feature are **not** part of the ID. They are tracked with GitHub labe
 | User story ID | `US-<number>` | `US-03` |
 | Acceptance test ID | `AT-<story number>.<test number>` | `AT-03.1` |
 | Story issue title | `[US-<number>] <short imperative title>` | `[US-03] Archive and restore a job posting` |
-| Sub-issue title (task) | `[US-<number>.<task number>] <short imperative task>` | `[US-03.1] Build archive and restore endpoints` |
+| Sub-issue title (task) | `[US-<number>.<task number>] <short imperative task>` | `[US-03] Build archive and restore endpoints` |
+| Sub-issue title (acceptance test) | `[US-<number>] AT-<story number>.<test number> <short name>` | `[US-03] AT-03.1 Archive moves posting to the Archived list` |
 | Branch | `feature/US-<number>-<short-description>` | `feature/US-03-archive-posting` |
 | Bug fix branch | `fix/US-<number>-<short-description>` | `fix/US-03-archive-button` |
 | Commit message | `US-<number>: <what changed>` | `US-03: add archive and restore for postings` |
@@ -41,6 +42,7 @@ Sprint and feature are **not** part of the ID. They are tracked with GitHub labe
 - `AT-03.1` is the first test of story `US-03`, `AT-03.2` the second, and so on.
 - Every story has at least one acceptance test (`.1`). Add `.2`, `.3`, ... for error cases and edge cases.
 - Test numbers start at 1 for each story and are never reused.
+- Each acceptance test is also created as its own sub-issue (see 1.4 and section 3).
 
 ### 1.3 GitHub issue title (user story)
 
@@ -57,7 +59,14 @@ Each task of a story is a **sub-issue** of the story's issue. The prefix keeps t
 [US-03.2] Build archive and restore endpoints
 [US-03.3] Build Archived list page
 [US-03.4] Write unit tests for archive logic
-[US-03.5] Write acceptance tests AT-03.1 to AT-03.3
+```
+
+Each acceptance test is also its own sub-issue, titled with the test ID and a short name:
+
+```text
+[US-03] AT-03.1 Archive moves posting to the Archived list
+[US-03] AT-03.2 Restore makes posting searchable again
+[US-03] AT-03.3 Non-owner cannot archive a posting
 ```
 
 ### 1.5 GitHub labels
@@ -67,7 +76,7 @@ Sprint and feature live in labels, not in IDs.
 | Label type | Values |
 | --- | --- |
 | Sprint | `sprint-1`, `sprint-2`, `sprint-3`, ... |
-| Type | `user-story`, `task`, `bug`, `process` |
+| Type | `user-story`, `task`, `acceptance-test`, `bug`, `process` |
 | Priority | `must`, `should`, `could` (MoSCoW) |
 | Status | `blocked` (when waiting on another issue) |
 
@@ -77,6 +86,7 @@ Which labels go where:
 | --- | --- |
 | Story issue | one sprint label, `user-story`, one feature label, one priority label |
 | Sub-issue (task) | one sprint label and `task` (feature and priority are inherited from the story) |
+| Sub-issue (acceptance test) | one sprint label and `acceptance-test` (feature and priority are inherited from the story) |
 
 ### 1.6 Branch names
 
@@ -103,7 +113,7 @@ US-03: add archived status (#42)
 
 ## 2. User story format
 
-Use this template for every story. It is also the body of the GitHub issue. Sprint, feature and priority are set with labels, and tasks are sub-issues, so neither is repeated in the body.
+Use this template for every story. It is also the body of the GitHub issue. Sprint, feature and priority are set with labels, and tasks and acceptance tests are sub-issues, so none of these is repeated in the body.
 
 ```text
 ID:         US-<number>
@@ -119,13 +129,6 @@ so that <benefit>.
 ACCEPTANCE CRITERIA
 - <testable condition 1>
 - <testable condition 2>
-
-ACCEPTANCE TESTS
-AT-<number>.1  Given <context>, when <action>, then <result>.
-AT-<number>.2  Given <context>, when <action>, then <result>.
-
-SUB-ISSUES (tasks)
-Created as GitHub sub-issues of this story (see 2.4).
 ```
 
 ### 2.1 Rules for the story sentence
@@ -155,15 +158,16 @@ Created as GitHub sub-issues of this story (see 2.4).
 
 Every story is split into tasks, and each task is a GitHub sub-issue of the story issue.
 
-Standard sub-issues to create for each story:
+Standard sub-issues to create for each story (remove the ones that do not apply):
 
 - Design / data model change
 - Backend implementation
 - Frontend implementation
 - Unit tests (run automatically in CI)
-- Acceptance tests `AT-<number>.1` to `AT-<number>.<last>`
 - Code review and merge
 - Update contribution log and AI usage log
+
+Acceptance tests are not in this list: each one is its own sub-issue (see section 3).
 
 Rules:
 
@@ -184,6 +188,22 @@ AT-<story number>.<test number>
 Given <the starting state: who is logged in, what data exists>,
 when  <one action the user performs>,
 then  <the observable result>.
+```
+
+Each acceptance test is its own GitHub sub-issue of the story, with the label `acceptance-test`. Use the title `[US-<number>] AT-<number>.<test number> <short name>` and this body:
+
+```markdown
+**Acceptance test:** AT-<story number>.<test number>
+**Story:** #<story issue number>
+
+Given <context>,
+when <action>,
+then <result>.
+
+## Done when
+- [ ] Test is written and automated
+- [ ] Test passes in CI
+- [ ] Result recorded in the pull request
 ```
 
 ### 3.1 Rules
@@ -221,7 +241,7 @@ Record each run in the pull request or test report:
 ### Story issue
 
 **Title:** `[US-03] Archive and restore a job posting`
-**Labels:** `sprint-3`, `user-story`, `must`
+**Labels:** `sprint-3`, `user-story`, `F1-recruiter`, `must`
 
 ```text
 ID:         US-03
@@ -239,29 +259,26 @@ ACCEPTANCE CRITERIA
 - An archived posting appears in the recruiter's Archived list.
 - Restoring an archived posting makes it active again.
 - Only the recruiter who owns a posting can archive it.
-
-ACCEPTANCE TESTS
-AT-03.1  Given a recruiter with 3 active postings, when they archive
-         one, then the dashboard shows 2 active and 1 archived, and
-         the archived posting no longer appears in the public search.
-AT-03.2  Given an archived posting, when the recruiter restores it,
-         then it appears again in the public search with status active.
-AT-03.3  Given a job seeker or another recruiter, when they try to
-         archive this posting, then access is denied and the posting
-         stays unchanged.
 ```
 
 ### Sub-issues of `[US-03]`
 
 Each sub-issue has the labels `task` and `sprint-3`, and one assignee.
 
-1. `[US-03] Add archived status to the postings table`
-2. `[US-03] Build archive and restore endpoints with owner check`
-3. `[US-03] Build archive / restore buttons and Archived list`
-4. `[US-03] Write unit tests for status change and permission check`
-5. `[US-03] Write acceptance tests AT-03.1 to AT-03.3`
-6. `[US-03] Review and merge pull request`
-7. `[US-03] Update contribution log and AI usage log`
+1. `[US-03.1] Add archived status to the postings table`
+2. `[US-03.2] Build archive and restore endpoints with owner check`
+3. `[US-03.3] Build archive / restore buttons and Archived list`
+4. `[US-03.4] Write unit tests for status change and permission check`
+5. `[US-03.5] Review and merge pull request`
+6. `[US-03.6] Update contribution log and AI usage log`
+
+### Acceptance test sub-issues of `[US-03]`
+
+Each has the labels `acceptance-test` and `sprint-3`, and one assignee.
+
+1. `[US-03] AT-03.1 Archive moves posting to the Archived list`: Given a recruiter with 3 active postings, when they archive one, then the dashboard shows 2 active and 1 archived, and the archived posting no longer appears in the public search.
+2. `[US-03] AT-03.2 Restore makes posting searchable again`: Given an archived posting, when the recruiter restores it, then it appears again in the public search with status active.
+3. `[US-03] AT-03.3 Non-owner cannot archive a posting`: Given a job seeker or another recruiter, when they try to archive this posting, then access is denied and the posting stays unchanged.
 
 ### Git
 
@@ -281,14 +298,14 @@ Pull request: Closes #<story issue number>
 - [ ] Story sentence has role, goal and benefit
 - [ ] Story has one goal and fits in one sprint
 - [ ] Points are estimated by the team (maximum 8)
-- [ ] At least one acceptance test (`AT-<number>.1`), with concrete data
+- [ ] At least one acceptance test sub-issue (`AT-<number>.1`), with concrete data
 - [ ] Owner and dependencies are filled in
 - [ ] GitHub issue created with the right title and labels (sprint, `user-story`, feature, priority)
-- [ ] Sub-issues created and assigned
+- [ ] Sub-issues created and assigned (tasks and acceptance tests)
 
 ### Definition of Done (before a story is closed)
 
-- [ ] All sub-issues are closed
+- [ ] All sub-issues (tasks and acceptance tests) are closed
 - [ ] Code merged to `main` through a reviewed pull request
 - [ ] Unit tests pass in CI
 - [ ] Every acceptance test passes and is recorded
