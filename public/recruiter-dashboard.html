@@ -5,6 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CareerConnect - Recruiter Dashboard</title>
   <link rel="stylesheet" href="css/styles.css">
+  <!-- Adila (US-22): Active / Archived tabs -->
+  <style>
+    #view-toggle { display: flex; gap: 24px; margin: 28px 0 24px; border-bottom: 1px solid #ddd; }
+    #view-toggle button {
+      background: none; border: none; border-bottom: 3px solid transparent;
+      padding: 8px 2px; margin-bottom: -1px;
+      font-size: 1.15rem; font-family: inherit; color: #555; cursor: pointer;
+    }
+    #view-toggle button:hover { color: #000; }
+    #view-toggle button.selected { font-weight: bold; color: #551a8b; border-bottom-color: #551a8b; }
+    #result-count { margin-bottom: 20px; }
+  </style>
 </head>
 <body>
   <div id="site-header"></div>
@@ -12,6 +24,11 @@
   <main>
     <h1>My job postings</h1>
     <p><a href="post-job.html">+ Post a new job</a></p>
+    <!-- Adila (US-22): switch between open and archived postings -->
+    <div id="view-toggle">
+      <button type="button" id="show-active" class="selected">Active</button>
+      <button type="button" id="show-archived">Archived</button>
+    </div>
     <p id="result-count"></p>
     <div id="job-results"></div>
   </main>

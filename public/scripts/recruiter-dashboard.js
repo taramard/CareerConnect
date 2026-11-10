@@ -30,7 +30,7 @@ function buildBadge(text, extraClass) {
 }
 
 // Builds one job card for the dashboard: same look as the public job cards
-// (jobs.js) but with Edit/Close actions instead of a "View details" link.
+// (jobs.js) but with Edit/Archive/Restore actions instead of a "View details" link.
 function buildJobCard(job) {
   const card = document.createElement('article');
   card.className = 'job-card';
@@ -49,7 +49,7 @@ function buildJobCard(job) {
   // Adila - real status now that US-05 5.1/5.5 exist, instead of the old
   // hardcoded "Open" stub.
   const isClosed = job.status === 'closed';
-  badges.appendChild(buildBadge(isClosed ? 'Closed' : 'Open', 'status'));
+  badges.appendChild(buildBadge(isClosed ? 'Archived' : 'Open', 'status'));
 
   const details = document.createElement('p');
   details.className = 'job-details';
@@ -67,28 +67,30 @@ function buildJobCard(job) {
     window.location.href = `edit-job.html?id=${job.id}`;
   });
 
-  const closeBtn = document.createElement('button');
-  closeBtn.type = 'button';
-  closeBtn.textContent = isClosed ? 'Closed' : 'Close';
-  closeBtn.disabled = isClosed;
-  // Adila - now calls the real PATCH /api/jobs/:id/close endpoint (US-05, 5.2c)
-  closeBtn.addEventListener('click', async () => {
-    const confirmed = confirm(`Close "${job.title}"? It will no longer appear in job search results.`);
+  // Adila (US-22): "Archive" is the existing close endpoint, "Restore" reopens it.
+  // Active jobs get an Archive button, archived jobs get a Restore button.
+  const statusBtn = document.createElement('button');
+  statusBtn.type = 'button';
+  statusBtn.textContent = isClosed ? 'Restore' : 'Archive';
+  statusBtn.addEventListener('click', async () => {
+    const confirmed = isClosed
+      ? confirm(`Restore "${job.title}"? It will appear in job search results again.`)
+      : confirm(`Archive "${job.title}"? It will no longer appear in job search results, and you can restore it later.`);
     if (!confirmed) return;
 
     try {
-      const response = await fetch(`/api/jobs/${job.id}/close`, {
+      const response = await fetch(`/api/jobs/${job.id}/${isClosed ? 'restore' : 'close'}`, {
         method: 'PATCH',
         headers: authHeaders
       });
       const data = await response.json();
 
       if (!response.ok) {
-        alert(data.error || 'Could not close this posting.');
+        alert(data.error || 'Could not update this posting.');
         return;
       }
 
-      loadMyJobs(); // refresh the list so the badge/button update
+      loadMyJobs(); // refresh the list so the job moves to the other view
     } catch (error) {
       alert('Could not reach the server. Is it running?');
     }
@@ -109,7 +111,7 @@ function buildJobCard(job) {
     if (!applicantsBox.hidden) loadApplicants(job, applicantsBox);
   });
   
-  actions.append(applicantsBtn, editBtn, closeBtn);
+  actions.append(applicantsBtn, editBtn, statusBtn);
   card.append(title, company, badges, details, actions, applicantsBox);
   return card;
 }
@@ -186,6 +188,20 @@ function buildApplicantRow(app, statuses) {
   return row; 
 }
 // -----------------------------------------------------------------------------------------
+// Adila (US-22): which list is showing, 'active' (open jobs) or 'archived' (closed jobs).
+let currentView = 'active';
+const showActiveBtn = document.getElementById('show-active');
+const showArchivedBtn = document.getElementById('show-archived');
+
+function setView(view) {
+  currentView = view;
+  showActiveBtn.classList.toggle('selected', view === 'active');
+  showArchivedBtn.classList.toggle('selected', view === 'archived');
+  loadMyJobs();
+}
+showActiveBtn.addEventListener('click', () => setView('active'));
+showArchivedBtn.addEventListener('click', () => setView('archived'));
+
 async function loadMyJobs() {
   resultCount.textContent = 'Loading...';
   resultsBox.innerHTML = '';
@@ -199,13 +215,21 @@ async function loadMyJobs() {
       return;
     }
 
-    if (data.count === 0) {
-      resultCount.textContent = "You haven't posted any jobs yet.";
+    // Adila (US-22): open jobs on the Active view, closed jobs on the Archived view.
+    const wantClosed = currentView === 'archived';
+    const jobs = data.jobs.filter(job => (job.status === 'closed') === wantClosed);
+
+    if (jobs.length === 0) {
+      resultCount.textContent = wantClosed
+        ? 'No archived postings.'
+        : "You don't have any active job postings.";
       return;
     }
 
-    resultCount.textContent = data.count === 1 ? '1 job posted' : `${data.count} jobs posted`;
-    data.jobs.forEach(job => resultsBox.appendChild(buildJobCard(job)));
+    resultCount.textContent = jobs.length === 1
+      ? (wantClosed ? '1 archived job' : '1 active job')
+      : `${jobs.length} ${wantClosed ? 'archived' : 'active'} jobs`;
+    jobs.forEach(job => resultsBox.appendChild(buildJobCard(job)));
   } catch (error) {
     resultCount.textContent = 'Could not reach the server. Is it running?';
   }
