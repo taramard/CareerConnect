@@ -2,6 +2,7 @@
 // Unit tests for the recruiter job features:
 //   - US-16: the recruiter dashboard list (GET /api/jobs/mine)
 //   - US-05: posting, editing and closing jobs (POST, PUT, PATCH /close)
+//   - US-22: archiving and restoring jobs (PATCH /close, PATCH /restore)
 //
 // HOW TO RUN: open a terminal in the server folder and type: npm test
 // CI also runs this automatically on every push / pull request.
@@ -156,4 +157,43 @@ test('a closed job no longer appears in search results', async () => {
   // ...and it should disappear from the public search.
   const search = await (await api('/')).json();
   assert.ok(!search.jobs.some(job => job.id === aliceJob.id));
+});
+// ===== US-22: archive (close) and restore a job =========================
+// Archiving a job is the existing /close endpoint. These tests run after the
+// "closed job" test above, so aliceJob is already archived here.
+
+test('AT-22.3: PATCH /:id/restore by another recruiter is refused (403)', async () => {
+  const res = await api(`/${aliceJob.id}/restore`, { method: 'PATCH', token: bob.token });
+  assert.strictEqual(res.status, 403);
+});
+
+test('AT-22.3: PATCH /:id/restore by a job seeker is refused (403)', async () => {
+  const res = await api(`/${aliceJob.id}/restore`, { method: 'PATCH', token: sam.token });
+  assert.strictEqual(res.status, 403);
+});
+
+test('PATCH /:id/restore for a job that does not exist is 404', async () => {
+  const res = await api('/99999/restore', { method: 'PATCH', token: alice.token });
+  assert.strictEqual(res.status, 404);
+});
+
+test('AT-22.2: the owner restores a job and it appears in search again', async () => {
+  const res = await api(`/${aliceJob.id}/restore`, { method: 'PATCH', token: alice.token });
+  const data = await res.json();
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual(data.job.status, 'open');
+
+  const search = await (await api('/')).json();
+  assert.ok(search.jobs.some(job => job.id === aliceJob.id));
+});
+
+test('AT-22.1: an archived job stays in /mine as closed, a restored one as open', async () => {
+  // Archive again, then check the dashboard list still returns it with status closed.
+  await api(`/${aliceJob.id}/close`, { method: 'PATCH', token: alice.token });
+  let mine = await (await api('/mine', { token: alice.token })).json();
+  assert.strictEqual(mine.jobs.find(job => job.id === aliceJob.id).status, 'closed');
+
+  await api(`/${aliceJob.id}/restore`, { method: 'PATCH', token: alice.token });
+  mine = await (await api('/mine', { token: alice.token })).json();
+  assert.strictEqual(mine.jobs.find(job => job.id === aliceJob.id).status, 'open');
 });
