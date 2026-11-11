@@ -1,13 +1,18 @@
 :root {
-  --beige-bg: #f7f7f7;
+  --beige-bg: #fbf6f4;
   --beige-card: #ffffff;
-  --gray-dark: #2d2d2d;
-  --gray-mid: #595959;
-  --gray-light: #e4e2e0;
-  --gray-border: #d4d2d0;
-  --accent: #2557a7;
-  --accent-hover: #164081;
+
+  --gray-dark: #3d3236;
+  --gray-mid: #75656a;
+  --gray-light: #f6e7e6;
+  --gray-border: #ecdcdc;
+
+  --accent: #a85c69;
+  --accent-hover: #8f4a58;
   --error: #a13d3d;
+
+  --sage: #e8f0ea;
+  --gold: #c9a27e;
 }
 
 * {
@@ -76,6 +81,7 @@ input[type="text"] {
   padding: 10px 12px;
   border: 1px solid var(--gray-border);
   border-radius: 5px;
+  border-color: #ecdcdc;
   background-color: #fff;
   color: var(--gray-dark);
   font-size: 15px;
@@ -115,34 +121,34 @@ button {
   margin-top: 8px;
   border: none;
   border-radius: 5px;
-  background-color: var(--accent);
+  background-color: #a85c69;
   color: #fff;
   font-size: 15px;
   cursor: pointer;
 }
 
 button:hover {
-  background-color: var(--accent-hover);
+  background-color: #8f4a58;
 }
 
 button.secondary {
-  background-color: transparent;
-  border: 1px solid var(--gray-border);
-  color: var(--gray-dark);
+  background-color: #ffffff;
+  border-color: #ecdcdc;
+  color: #3d3236;
 }
 
 button.secondary:hover {
-  background-color: var(--gray-light);
+  background-color: #f6e7e6;
 }
 
 .switch-link {
   margin-top: 20px;
   font-size: 14px;
-  color: var(--gray-mid);
+  color: #75656a;
 }
 
 .switch-link a {
-  color: var(--accent-hover);
+  color: #8f4a58;
   text-decoration: none;
   font-weight: bold;
 }

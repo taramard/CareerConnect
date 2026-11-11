@@ -1,7 +1,27 @@
+:root {
+  --page-bg: #fbf6f4;
+  --card-bg: #ffffff;
+
+  --accent: #a85c69;
+  --accent-hover: #8f4a58;
+
+  --text-main: #3d3236;
+  --text-muted: #75656a;
+
+  --border-soft: #ecdcdc;
+
+  --blush: #f6e7e6;
+  --sage: #e8f0ea;
+
+  --gold: #c9a27e;
+}
+
 body {
     font-family: Arial, sans-serif;
     margin: 0;
     line-height:1.5;
+    background-color: var(--page-bg);
+    color: var(--text-main);
 }
 
 header, main, footer {
@@ -16,7 +36,7 @@ header {
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;
-    border-bottom: 1px solid #ccc;
+    border-bottom: 1px solid var(--border-soft);
 }
 
 header a {
@@ -63,24 +83,27 @@ header a {
 .features div{
     flex: 1;
     min-width: 200px;
-    border: 1px solid #ccc;
+    border: 1px solid var(--border-soft);
+    background-color: var(--card-bg);
     padding: 16px;
 }
 
 footer{
-    border-top: 1px solid #ccc;
+    border-top: 1px solid var(--border-soft);
+    color: var(--text-muted);
     margin-top: 32px;
     font-size: 14px;
 }
 
 /* Resume upload box */
 #upload-section, #resume-list-section {
-  border: 1px solid #ccc;
+  border: 1px solid var(--border-soft);
   border-radius: 8px;
   padding: 20px;
   max-width: 500px;
-  margin: 16px 0;
-  background-color: #fafafa;
+  width: 100%;
+  margin: 16px auto;
+  background-color: var(--card-bg);
 }
 
 /* Resume list (cards for each uploaded resume) */
@@ -95,11 +118,11 @@ footer{
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  border: 1px solid #ccc;
+  border: 1px solid var(--border-soft);
   border-radius: 8px;
   padding: 14px 16px;
   position: relative;
-  background-color: #fff;
+  background-color: var(--card-bg);
 }
 
 .resume-card-info .resume-name {
@@ -197,12 +220,33 @@ footer{
   background-color: #fff;
 }
 
+.search input,
+.search select {
+    background-color: #ffffff;
+    border: 1px solid var(--border-soft);
+    color: var(--text-main);
+    border-radius: 5px;
+}
+
+.search input:focus,
+.search select:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
 .job-card {
-  border: 1px solid #ccc;
-  border-radius: 8px;
+  border: 1px solid #ecdcdc;
+  background-color: #ffffff;
+  border-radius: 12px;
   padding: 16px;
   margin: 12px 0;
   background-color: #fff;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.job-card:hover {
+  border-color: #d8a9b1;
+  box-shadow: 0 3px 10px rgba(168, 92, 105, 0.10);
 }
 
 .job-card h3 {
@@ -325,3 +369,119 @@ footer{
 }
 .applicant select { padding: 4px; margin-right: 8px; }
 .job-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+
+/* ---------- Rose cursor ---------- */
+/* Pictures are in public/cursors. The two numbers are the "hot spot": the tip of the stem. */
+html {
+  cursor: url('../cursors/rose.svg') 2 2, auto;
+}
+
+/* Rose pointer for clickable elements */
+a:any-link,
+button:not(:disabled),
+select,
+summary,
+[role="button"],
+input[type="file"],
+input[type="file"]::file-selector-button,
+.visibility-menu li,
+.account-type-options label,
+.job-card,
+.job-card * {
+  cursor: url('../cursors/rose-pointer.svg') 2 2, pointer !important;
+}
+
+/* Keep normal text cursor when typing */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+textarea {
+  cursor: text !important;
+}
+
+/* ---------- Button styling ---------- */
+
+button,
+.button,
+.btn,
+a.button,
+a.btn,
+.search button {
+  background-color: #a85c69;
+  color: #ffffff;
+  border: 1px solid #a85c69;
+  border-radius: 8px;
+  transition: background-color 0.2s ease,
+              border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+button:hover,
+.button:hover,
+.btn:hover,
+a.button:hover,
+a.btn:hover,
+.search button:hover {
+  background-color: #8f4a58;
+  border-color: #8f4a58;
+  box-shadow: 0 3px 8px rgba(168, 92, 105, 0.15);
+}
+
+/* ---------- Ornamental Website Frame ---------- */
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Decorative frame using four individual corner images */
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  background-image:
+    url("../images/top-left-corner.png"),
+    url("../images/top-right-corner.png"),
+    url("../images/bottom-left-corner.png"),
+    url("../images/bottom-right-corner.png");
+
+  background-repeat:
+    no-repeat,
+    no-repeat,
+    no-repeat,
+    no-repeat;
+
+  background-position:
+    top left,
+    top right,
+    bottom left,
+    bottom right;
+
+  background-size:
+    100px auto,
+    100px auto,
+    100px auto,
+    100px auto;
+
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Keep website content above the frame */
+header,
+main,
+footer {
+  position: relative;
+  z-index: 1;
+}
