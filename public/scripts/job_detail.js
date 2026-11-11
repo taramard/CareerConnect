@@ -45,6 +45,7 @@ function showJob(job) {
     makeElement('p', `${job.company} - ${job.location}`, 'job-company'),
     badges,
     makeElement('p', `${job.salary || 'Salary not listed'} | Posted ${job.postedAt}`, 'job-details'),
+          (job.deadline ? ` | Apply by ${job.deadline}` : ''), 'job-details'), // Elsa - deadline
     makeElement('h3', 'About this job'),
     makeElement('div', job.description || 'No description provided.', 'job-description'),
     makeElement('h3', 'Skills'),
@@ -92,8 +93,12 @@ async function showApplySection(job) {
   // Only job seekers can apply
   if (!user) return showApplyMessage('<a href="login.html">Log in</a> as a job seeker to apply.');
   if (user.accountType !== 'jobseeker') return; // recruiters don't apply!
+  showSaveButton(job, user); // ELSA - Save job (for deadline reminders)
   if (job.status === 'closed') return showApplyMessage('This job is closed and no longer accepts applications.');
-
+  if (job.deadline && job.deadline < new Date().toISOString().slice(0, 10)) {
+    return showApplyMessage('The deadline for this job has passed.');
+  }
+  
   const headers = { Authorization: `Bearer ${user.token}` };
 
   try {
@@ -181,4 +186,39 @@ function showApplyForm(job, user, resumes) { // Inner html for apply form
     }
   });
 }
+
+// Save job (Elsa) ---------------------------------------------------------------------------------------------------
+// job seekers save a job to get a reminder before its deadline (notifications)
+// The button switches between save and saved
+
+async function showSaveButton(job, user) {
+  const headers = { Authorization: `Bearer ${user.token}` };
+  const button = document.createElement('button');
+  button.id = 'save-job-btn';
+  button.type = 'button';
+  detailBox.appendChild(button);
+
+  let saved = false;
+  function showState() {
+    button.textContent = saved ? 'Saved (click to unsave)' : 'Save job';
+  }
+
+  try {
+    saved = (await (await fetch(`/api/saved-jobs/${job.id}`, { headers })).json()).saved;
+  } catch (error) { /* leave as "Save job" */ }
+  showState();
+
+  button.addEventListener('click', async () => {
+    try {
+      const response = await fetch(`/api/saved-jobs/${job.id}`, { method: saved ? 'DELETE' : 'POST', headers });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      saved = data.saved;
+      showState();
+    } catch (error) {
+      button.textContent = error.message || 'Could not save. Is the server running?';
+    }
+  });
+}
+
 loadJob();
