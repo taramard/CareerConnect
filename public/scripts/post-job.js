@@ -26,6 +26,7 @@ form.addEventListener('submit', async (event) => {
   const company = document.getElementById('company').value.trim();
   const location = document.getElementById('location').value.trim();
   const salary = document.getElementById('salary').value.trim();
+  const deadline = document.getElementById('deadline').value; // Elsa - deadline
   const type = document.getElementById('type').value.trim();
   const category = document.getElementById('category').value.trim();
   const description = document.getElementById('description').value.trim();
