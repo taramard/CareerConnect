@@ -82,6 +82,15 @@ CREATE TABLE IF NOT EXISTS profiles (
              CHECK (visibility IN ('employers', 'applied', 'hidden'))
 );
 
+-- Saved jobs (Elsa) - job seekers bookmark a job with the Save button on its page.
+-- Used to send "deadline coming up" reminders.
+CREATE TABLE IF NOT EXISTS saved_jobs (
+  user_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  job_id   INTEGER NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+  saved_at TEXT    NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, job_id) -- can only save the same job once
+);
+
 -- Notifications (Elsa) - one row per notification shown on the Notifications tab.
 -- Job seekers: status_update, interview, deadline
 -- Recruiters:  new_applicant, expiring
