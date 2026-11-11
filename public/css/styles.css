@@ -325,3 +325,36 @@ footer{
 }
 .applicant select { padding: 4px; margin-right: 8px; }
 .job-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Notifications (Elsa) ------------------------------------------------------------------------------ */
+.notification p { margin: 4px 0; }
+.notification a { color: #2557a7; }
+.notification.unread { border-left: 4px solid #2557a7; background-color: #f5f8ff; }
+
+/* Save job button on the job details page */
+#save-job-btn { padding: 8px 14px; font-size: 15px; margin-top: 12px; cursor: pointer; }
+
+/* Notifications bell (Elsa) */
+#nav-notifications-link { position: relative; display: inline-block; vertical-align: middle; }
+.nav-icon { width: 22px; height: 22px; vertical-align: middle; }
+#nav-notifications-count {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background-color: #b42318;
+  color: #fff;
+  font-size: 11px;
+  font-weight: bold;
+  line-height: 16px;
+  text-align: center;
+}
+
+/* Icons (Elsa) */
+#nav-logged-in img {
+  width: 22px;
+  height: 22px;
+  vertical-align: middle;
+}
