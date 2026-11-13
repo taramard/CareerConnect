@@ -107,6 +107,16 @@ function buildJobCard(job) {
 
   actions.append(applicantsBtn, editBtn, statusBtn);
   card.append(title, company, badges, details, actions);
+  
+  // Adila (US-25): small link to browse candidates for this job (only for active postings)
+  if (!isClosed) {
+    const browseLink = document.createElement('a');
+    browseLink.className = 'browse-link';
+    browseLink.textContent = 'Browse candidates';
+    browseLink.href = `browse-candidates.html?job=${job.id}`;
+    card.appendChild(browseLink);
+  }
+  
   return card;
 }
 // (Applicant management of statuses moved to job-applicants.js, US-11)

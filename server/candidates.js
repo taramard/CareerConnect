@@ -10,11 +10,14 @@
 
 const express = require('express');
 const path = require('path');
-const { db, getUserById, listResumes } = require('./db');
+const { db, getUserById, listResumes, getJobById } = require('./db');
 const { requireAuth } = require('./auth');
 
 const router = express.Router();
 const UPLOADS_DIR = path.join(__dirname, 'uploads');
+
+// Adila (US-25): the name shown for a candidate = the name on their profile, else their username
+const NAME_SQL = "COALESCE(NULLIF(p.full_name, ''), u.username)";
 
 const queries = {
   profile: db.prepare('SELECT * FROM profiles WHERE user_id = ?'),
@@ -28,7 +31,22 @@ const queries = {
   applicationOf: db.prepare(`
     SELECT a.id, a.resume_name AS resumeName, a.resume_file AS resumeFile FROM applications a
     JOIN jobs j ON j.id = a.job_id
-    WHERE a.id = ? AND a.user_id = ? AND j.recruiter_id = ?`)
+    WHERE a.id = ? AND a.user_id = ? AND j.recruiter_id = ?`),
+
+  // Adila (US-25): job seekers a recruiter can browse = visibility "Employers can find you"
+  // ('employers', also the default for someone who never saved a profile).
+  // Hidden and "only employers I apply to" profiles never appear. Search = name or location.
+  browse: db.prepare(`
+    SELECT u.id, ${NAME_SQL} AS fullName, COALESCE(p.location, '') AS location,
+           COALESCE(p.description, '') AS description
+    FROM users u LEFT JOIN profiles p ON p.user_id = u.id
+    WHERE u.account_type = 'jobseeker'
+      AND COALESCE(p.visibility, 'employers') = 'employers'
+      AND (${NAME_SQL} LIKE ? ESCAPE '\\' OR COALESCE(p.location, '') LIKE ? ESCAPE '\\')
+    ORDER BY ${NAME_SQL} COLLATE NOCASE
+    LIMIT 100`),
+  // who already applied to this job (so the list can say "Already applied")
+  applicantsOfJob: db.prepare('SELECT user_id AS userId FROM applications WHERE job_id = ?')
 };
 
 // Every route here needs a logged-in RECRUITER.
@@ -38,6 +56,30 @@ router.use((req, res, next) => {
     return res.status(403).json({ error: 'Only recruiters can view candidate profiles.' });
   }
   next();
+});
+
+// Adila (US-25): GET /api/candidates?job=3&q=montreal -> { candidates: [...] }
+// The list a recruiter browses for one of THEIR job postings. ?q= searches name or location.
+// Each candidate says if they already applied to this job.
+router.get('/', (req, res) => {
+  const jobId = Number.parseInt(req.query.job, 10);
+  if (!Number.isInteger(jobId)) {
+    return res.status(400).json({ error: 'Choose a job posting to browse candidates for.' });
+  }
+  const job = getJobById(jobId);
+  if (!job) return res.status(404).json({ error: 'Job not found.' });
+  if (job.recruiterId !== req.user.id) {
+    return res.status(403).json({ error: "You don't have access to this job posting." });
+  }
+
+  // search text: "%" and "_" are plain characters here, not wildcards
+  const text = String(req.query.q || '').trim().slice(0, 100);
+  const pattern = '%' + text.replace(/[\\%_]/g, '\\$&') + '%';
+
+  const applied = new Set(queries.applicantsOfJob.all(job.id).map(row => row.userId));
+  const candidates = queries.browse.all(pattern, pattern)
+    .map(c => ({ ...c, applied: applied.has(c.id) }));
+  res.json({ candidates });
 });
 
 // Finds the job seeker and decides if this recruiter may see them.

@@ -215,3 +215,87 @@ test('the resume download follows the same rules (hidden -> 403, none -> 404)', 
   const none = await api(`/${noProfileSeeker.id}/resume`, { token: alice.token });
   assert.strictEqual(none.status, 404);
 });
+// ===== US-25: browsing candidates for a job posting (GET /api/candidates?job=) ======
+
+// Adila (US-25): a job seeker who can be found and who applied to Alice's job
+const joiner = makeUser('joiner', 'jobseeker');
+saveProfile(joiner.id, {
+  fullName: 'Jade Joiner', location: 'Montreal, QC', linkedin: '', description: 'Applied already.', visibility: 'employers'
+});
+db.prepare('INSERT INTO applications (job_id, user_id, resume_name, resume_file) VALUES (?, ?, ?, ?)')
+  .run(aliceJob.id, joiner.id, 'jade.pdf', 'jade.pdf');
+
+async function browse(query, token = alice.token) {
+  const res = await api(`?job=${aliceJob.id}${query}`, { token });
+  return { res, data: await res.json() };
+}
+const namesOf = data => data.candidates.map(c => c.fullName);
+
+// AT-25.1: only profiles set to "Employers can find you" appear in the list
+test('AT-25.1 the list shows "employers" profiles and never hidden or applied-only ones', async () => {
+  const { res, data } = await browse('');
+  assert.strictEqual(res.status, 200);
+  const names = namesOf(data);
+  assert.ok(names.includes('Olivia Open'));
+  assert.ok(names.includes('newbie')); // never saved a profile = default "employers", shown by username
+  assert.ok(!names.includes('Hugo Hidden'));
+  assert.ok(!names.includes('Ana Applied'));
+  assert.ok(!names.includes('alice')); // recruiters are not candidates
+});
+
+test('a candidate in the list has only name, location and description (no email)', async () => {
+  const { data } = await browse('&q=olivia');
+  assert.strictEqual(data.candidates.length, 1);
+  const c = data.candidates[0];
+  assert.strictEqual(c.id, openSeeker.id);
+  assert.strictEqual(c.location, 'Montreal, QC');
+  assert.strictEqual(c.description, 'I love marketing.');
+  assert.strictEqual(c.email, undefined);
+});
+
+// AT-25.2: search by name or location
+test('AT-25.2 searching by name or location returns the matching candidates', async () => {
+  const byName = await browse('&q=OLIVIA'); // not case sensitive
+  assert.deepStrictEqual(namesOf(byName.data), ['Olivia Open']);
+
+  const byLocation = await browse('&q=montreal');
+  const names = namesOf(byLocation.data);
+  assert.ok(names.includes('Olivia Open') && names.includes('Jade Joiner'));
+
+  // "Quebec, QC" belongs to an applied-only profile, so searching it finds nobody
+  const hiddenOne = await browse('&q=quebec');
+  assert.strictEqual(hiddenOne.data.candidates.length, 0);
+});
+
+test('a search with no match, or with "%", returns an empty list', async () => {
+  const none = await browse('&q=zzzz');
+  assert.strictEqual(none.res.status, 200);
+  assert.deepStrictEqual(none.data.candidates, []);
+  // "%" is just a character, not a wildcard that matches everyone
+  const percent = await browse('&q=%25');
+  assert.deepStrictEqual(percent.data.candidates, []);
+});
+
+test('the list says who already applied to this job', async () => {
+  const { data } = await browse('');
+  const jade = data.candidates.find(c => c.id === joiner.id);
+  const olivia = data.candidates.find(c => c.id === openSeeker.id);
+  assert.strictEqual(jade.applied, true);
+  assert.strictEqual(olivia.applied, false);
+});
+
+test('the list needs a job, which has to be the recruiter\'s own', async () => {
+  const noJob = await api('', { token: alice.token });
+  assert.strictEqual(noJob.status, 400);
+  const unknown = await api('?job=9999', { token: alice.token });
+  assert.strictEqual(unknown.status, 404);
+  const notYours = await api(`?job=${aliceJob.id}`, { token: bob.token });
+  assert.strictEqual(notYours.status, 403);
+});
+
+test('job seekers and logged-out users cannot browse candidates', async () => {
+  const seeker = await api(`?job=${aliceJob.id}`, { token: openSeeker.token });
+  assert.strictEqual(seeker.status, 403);
+  const loggedOut = await api(`?job=${aliceJob.id}`);
+  assert.strictEqual(loggedOut.status, 401);
+});
