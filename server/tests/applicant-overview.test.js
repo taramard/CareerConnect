@@ -91,8 +91,8 @@ test('AT-11.2 job with no applicants has zero counters', async () => {
   assert.deepStrictEqual(data.applications, []);
 });
 
-// AT-11.3: every application carries its status, so the page can filter by tab
-test('AT-11.3 each application has a status for the tabs', async () => {
+// AT-11.3: every application carries its status, so the page can filter by status
+test('AT-11.3 each application has a status for the filter', async () => {
   const res = await api(`/job/${aliceJob.id}`, { token: alice.token });
   const data = await res.json();
   const interview = data.applications.filter(a => a.status === 'Interview');
@@ -124,4 +124,68 @@ test('AT-11.5 another recruiter cannot see the applicants', async () => {
 test('AT-11.6 logged-out visitor cannot see the applicants', async () => {
   const res = await api(`/job/${aliceJob.id}`);
   assert.strictEqual(res.status, 401);
+});
+
+// ===== US-18: filtering the applicants by status and date (Tara's filter) ===========
+// The filters are ?status=...&from=YYYY-MM-DD&to=YYYY-MM-DD on the same route.
+
+// Give the five applications different dates (by default they all get today's date).
+// By now the statuses are: [0] Under Review, [1] Applied, [2] Interview, [3] Offered, [4] Rejected.
+['2026-11-01', '2026-11-10', '2026-11-20', '2026-11-20', '2026-12-05'].forEach((date, i) => {
+  db.prepare('UPDATE applications SET applied_at = ? WHERE id = ?').run(date, applicantIds[i]);
+});
+
+async function filtered(query, token = alice.token) {
+  const res = await api(`/job/${aliceJob.id}${query}`, { token });
+  return { res, data: await res.json() };
+}
+const idsOf = data => data.applications.map(a => a.id);
+
+test('US-18 no filters returns every applicant', async () => {
+  const { res, data } = await filtered('');
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual(data.applications.length, 5);
+});
+
+test('US-18 filtering by status returns only that status', async () => {
+  const { data } = await filtered('?status=Interview');
+  assert.deepStrictEqual(idsOf(data), [applicantIds[2]]);
+});
+
+test('US-18 filtering by a date range includes both end dates', async () => {
+  const from = await filtered('?from=2026-11-10');
+  assert.deepStrictEqual(idsOf(from.data), applicantIds.slice(1));
+
+  const to = await filtered('?to=2026-11-10');
+  assert.deepStrictEqual(idsOf(to.data), applicantIds.slice(0, 2));
+
+  const range = await filtered('?from=2026-11-10&to=2026-11-20');
+  assert.deepStrictEqual(idsOf(range.data), applicantIds.slice(1, 4));
+});
+
+test('US-18 filters can be combined (status and dates)', async () => {
+  const match = await filtered('?status=Interview&from=2026-11-15');
+  assert.deepStrictEqual(idsOf(match.data), [applicantIds[2]]);
+
+  const none = await filtered('?status=Interview&to=2026-11-15');
+  assert.strictEqual(none.res.status, 200);
+  assert.deepStrictEqual(none.data.applications, []); // the page shows its empty-state message
+});
+
+test('US-18 the counters still count everyone when the list is filtered', async () => {
+  const { data } = await filtered('?status=Rejected');
+  assert.strictEqual(data.applications.length, 1);
+  assert.strictEqual(data.counts.total, 5);
+  assert.strictEqual(data.counts.Applied, 1);
+});
+
+test('US-18 a bad status, a bad date, or a backwards range is refused (400)', async () => {
+  assert.strictEqual((await filtered('?status=Bogus')).res.status, 400);
+  assert.strictEqual((await filtered('?from=11-01-2026')).res.status, 400);
+  assert.strictEqual((await filtered('?from=2026-11-20&to=2026-11-10')).res.status, 400);
+});
+
+test('US-18 another recruiter still cannot use the filters (403)', async () => {
+  const { res } = await filtered('?status=Interview', bob.token);
+  assert.strictEqual(res.status, 403);
 });

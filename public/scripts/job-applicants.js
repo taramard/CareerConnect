@@ -1,8 +1,8 @@
 // job-applicants.js (Adila, US-11)
 // Runs on job-applicants.html. Shows every applicant for ONE job posting:
-// counters (Total, Applied, ...), status tabs, and the list for the chosen tab.
+// counters (Total, Applied, ...), a filter bar (status + dates), and the list.
 // The applicant row and the status dropdown come from Elsa's code (it used to
-// live in recruiter-dashboard.js).
+// live in recruiter-dashboard.js). The filter bar is Tara's (US-18), moved here.
 
 const box = document.getElementById('applicants');
 const jobTitleEl = document.getElementById('job-title');
@@ -28,9 +28,6 @@ if (!jobId) {
   throw new Error('No job id');
 }
 
-// which tab is selected: 'All' or one of the statuses
-let currentTab = 'All';
-
 // Fills the title/subtitle with the job's name (public job endpoint).
 async function loadJobInfo() {
   try {
@@ -44,41 +41,60 @@ async function loadJobInfo() {
   }
 }
 
+// The page is built once, so reloading the list never erases what the recruiter
+// typed in the filters: counters on top, then the filter bar, then the list.
+const countersEl = document.createElement('div');
+const filters = buildApplicantFilters(() => loadApplicants());
+filters.bar.hidden = true; // shown once we know the job has applicants
+const listEl = document.createElement('div');
+listEl.className = 'applicant-list'; // the cards sit in a grid (see styles.css)
+box.append(countersEl, filters.bar, listEl);
+
+// Number each request so that if filters change quickly,
+// only the newest answer is shown (an older, slower one is ignored). (Tara, US-18)
+let latestRequest = 0;
+
 async function loadApplicants() {
+  const requestNumber = ++latestRequest;
+  listEl.textContent = 'Loading applicants...';
+
   try {
-    const response = await fetch(`/api/applications/job/${encodeURIComponent(jobId)}`, { headers: authHeaders });
+    const query = filters.toQuery(); // e.g. "status=Interview&from=2026-11-01"
+    const url = `/api/applications/job/${encodeURIComponent(jobId)}` + (query ? `?${query}` : '');
+    const response = await fetch(url, { headers: authHeaders });
     const data = await response.json();
+    if (requestNumber !== latestRequest) return; // a newer request replaced this one
 
     if (!response.ok) {
-      box.textContent = data.error || 'Could not load applicants.';
+      listEl.textContent = data.error || 'Could not load applicants.';
       return;
     }
+
+    // The counters always show ALL applicants, even when the list is filtered.
+    countersEl.textContent = '';
+    countersEl.appendChild(buildCounters(data.counts, data.statuses));
+    filters.setStatuses(data.statuses);
+
+    if (data.counts.total === 0) {
+      filters.bar.hidden = true;
+      listEl.textContent = 'No one has applied to this job yet.';
+      return;
+    }
+    filters.bar.hidden = false;
+
+    // After a status change we reload, so the counters and the list update
+    // (the filters stay as they are).
+    listEl.textContent = '';
     if (data.applications.length === 0) {
-      box.textContent = 'No one has applied to this job yet.';
-      return;
-    }
-
-    box.innerHTML = '';
-    box.appendChild(buildCounters(data.counts, data.statuses));
-    box.appendChild(buildTabs());
-
-    const shown = currentTab === 'All'
-      ? data.applications
-      : data.applications.filter(app => app.status === currentTab);
-    if (shown.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'applicants-empty';
-      empty.textContent = `No applicants with status "${currentTab}".`;
-      box.appendChild(empty);
+      empty.textContent = 'No applications match these filters.';
+      listEl.appendChild(empty);
+      return;
     }
-    // After a status change we reload, so the counters and the list update.
-    // The cards sit in a grid (see .applicant-list in styles.css).
-    const list = document.createElement('div');
-    list.className = 'applicant-list';
-    shown.forEach(app => list.appendChild(buildApplicantRow(app, data.statuses, loadApplicants)));
-    box.appendChild(list);
+    data.applications.forEach(app => listEl.appendChild(buildApplicantRow(app, data.statuses, loadApplicants)));
   } catch (error) {
-    box.textContent = 'Could not reach the server. Is it running?';
+    if (requestNumber === latestRequest) listEl.textContent = 'Could not reach the server. Is it running?';
   }
 }
 
@@ -99,22 +115,49 @@ function buildCounters(counts, statuses) {
   return bar;
 }
 
-// The tabs (All + one per status). Clicking one shows only that status.
-function buildTabs() {
-  const tabs = document.createElement('div');
-  tabs.className = 'applicant-tabs';
-  ['All', 'Applied', 'Under Review', 'Interview', 'Offered', 'Rejected'].forEach(name => {
-    const tab = document.createElement('button');
-    tab.type = 'button';
-    tab.textContent = name;
-    if (name === currentTab) tab.classList.add('selected');
-    tab.addEventListener('click', () => {
-      currentTab = name;
-      loadApplicants();
-    });
-    tabs.appendChild(tab);
+// Filter bar (status + date range + clear) for this job's applicants.
+// Written by Tara (US-18) for the dashboard, moved to this page.
+// onChange is called whenever a filter changes, to reload the list.
+function buildApplicantFilters(onChange) {
+  const bar = document.createElement('div');
+  bar.className = 'applicant-filters';
+  bar.innerHTML = `
+    <label>Status <select class="filter-status"><option value="">All statuses</option></select></label>
+    <label>From <input type="date" class="filter-from"></label>
+    <label>To <input type="date" class="filter-to"></label>
+    <button type="button" class="filter-clear">Clear filters</button>`;
+
+  const status = bar.querySelector('.filter-status');
+  const from = bar.querySelector('.filter-from');
+  const to = bar.querySelector('.filter-to');
+
+  status.addEventListener('change', onChange);
+  // min/max stop the date pickers from making a backwards range
+  from.addEventListener('change', () => { to.min = from.value; onChange(); });
+  to.addEventListener('change', () => { from.max = to.value; onChange(); });
+
+  bar.querySelector('.filter-clear').addEventListener('click', () => {
+    status.value = '';
+    from.value = to.value = '';
+    to.min = from.max = '';
+    onChange();
   });
-  return tabs;
+
+  return {
+    bar,
+    // Fill the status dropdown from the server's list (only the first time)
+    setStatuses(list) {
+      if (status.options.length === 1) list.forEach(s => status.add(new Option(s, s)));
+    },
+    // Turn the filled-in filters into a query string; empty ones are left out
+    toQuery() {
+      const params = new URLSearchParams();
+      if (status.value) params.set('status', status.value);
+      if (from.value) params.set('from', from.value);
+      if (to.value) params.set('to', to.value);
+      return params.toString();
+    }
+  };
 }
 
 // Builds a row for each applicant (Elsa's code, moved here from the dashboard).
