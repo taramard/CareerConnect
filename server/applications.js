@@ -93,12 +93,35 @@ router.get('/job/:jobId', (req, res) => {
   if (job.recruiterId !== req.user.id) {
     return res.status(403).json({ error: "You don't have access to this job posting." });
   }
-  // Returns all applications for job
-  const applications = queries.forJob.all(job.id);
-  // Adila (US-11): how many applicants in total and per status, for the counters/tabs
-  const counts = { total: applications.length };
-  STATUSES.forEach(status => { counts[status] = 0; });
-  applications.forEach(app => { counts[app.status] += 1; });
+  // Tara (US-18): optional filters ?status=Interview&from=2026-11-01&to=2026-11-30
+  const { status, from, to } = req.query;
+  const DATE_FORMAT = /^\d{4}-\d{2}-\d{2}$/; // same YYYY-MM-DD format as applied_at
+
+  if (status && !STATUSES.includes(status)) {
+    return res.status(400).json({ error: 'Status must be one of: ' + STATUSES.join(', ') });
+  }
+  if ((from && !DATE_FORMAT.test(from)) || (to && !DATE_FORMAT.test(to))) {
+    return res.status(400).json({ error: 'Dates must be in YYYY-MM-DD format.' });
+  }
+  if (from && to && from > to) {
+    return res.status(400).json({ error: 'The "from" date must be before the "to" date.' });
+  }
+
+  // All applications of this job
+  const all = queries.forJob.all(job.id);
+  // Adila (US-11): how many applicants in total and per status, for the counters.
+  // They count ALL applicants, so they stay the same when the list is filtered.
+  const counts = { total: all.length };
+  STATUSES.forEach(s => { counts[s] = 0; });
+  all.forEach(app => { counts[app.status] += 1; });
+
+  // Tara (US-18): keep only the applications that match the filters
+  // (appliedAt is YYYY-MM-DD, so comparing the text compares the dates; both ends are included)
+  const applications = all.filter(app =>
+    (!status || app.status === status) &&
+    (!from || app.appliedAt >= from) &&
+    (!to || app.appliedAt <= to));
+
   res.json({ applications, statuses: STATUSES, counts });
 });
 

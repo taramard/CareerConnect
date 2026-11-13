@@ -381,7 +381,7 @@ footer{
 .applicant select { padding: 4px; margin-right: 8px; }
 .job-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
-/* Adila (US-11): applicant counters and status tabs */
+/* Adila (US-11): applicant counters and filters (the filter bar is Tara's, US-18) */
 .applicant-counters { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .applicant-counter {
   flex: 1 1 80px; padding: 8px 10px; text-align: center;
@@ -389,14 +389,13 @@ footer{
 }
 .applicant-counter strong { display: block; font-size: 1.3rem; }
 .applicant-counter span { font-size: 0.8rem; color: #7a6a6e; }
-.applicant-tabs { display: flex; flex-wrap: wrap; gap: 16px; border-bottom: 1px solid #ddd; margin-bottom: 8px; }
-.applicant-tabs button {
-  background: none; border: none; border-bottom: 3px solid transparent;
-  padding: 6px 2px; margin-bottom: -1px; font: inherit; color: #555; cursor: pointer;
+.applicant-filters {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  padding: 10px 0; margin-bottom: 12px; border-bottom: 1px solid #ddd;
 }
-.applicant-tabs button:hover { color: #000; }
-.applicant-tabs button.selected { font-weight: bold; color: #551a8b; border-bottom-color: #551a8b; }
-.applicants-empty { padding: 10px 0; color: #7a6a6e; }
+.applicant-filters[hidden] { display: none; }
+.applicant-filters select, .applicant-filters input { padding: 4px; }
+.applicants-empty { grid-column: 1 / -1; padding: 10px 0; color: #7a6a6e; }
 
 #candidate-resume-section {
   max-width: 500px;
