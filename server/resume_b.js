@@ -250,14 +250,15 @@ app.use((err, req, res, next) => {
 const profileQueries = {
   get: db.prepare('SELECT * FROM profiles WHERE user_id = ?'),
   save: db.prepare(`
-    INSERT INTO profiles (user_id, full_name, location, phone, linkedin, visibility)
-    VALUES (@userId, @fullName, @location, @phone, @linkedin, @visibility)
+    INSERT INTO profiles (user_id, full_name, location, phone, linkedin, visibility, description)
+    VALUES (@userId, @fullName, @location, @phone, @linkedin, @visibility, @description)
     ON CONFLICT(user_id) DO UPDATE SET
       full_name  = excluded.full_name,
       location   = excluded.location,
       phone      = excluded.phone,
       linkedin   = excluded.linkedin,
-      visibility = excluded.visibility`)
+      visibility = excluded.visibility,
+      description = excluded.description`)
 };
 
 // Turns a table row into the same shape the front end already uses.
@@ -269,7 +270,8 @@ function toProfile(row, user) {
     phone: row ? row.phone : '',
     linkedin: row ? row.linkedin : '',
     email: user.email,
-    visibility: row ? row.visibility : 'employers'
+    visibility: row ? row.visibility : 'employers',
+    description: row ? row.description : '' // Adila (US-23)
   };
 }
 
@@ -295,7 +297,7 @@ app.put('/api/profile/:userId', requireAuth, (req, res) => {
     return res.status(404).json({ error: 'User not found.' });
   }
 
-  const { fullName, location, phone, linkedin, visibility } = req.body;
+  const { fullName, location, phone, linkedin, visibility, description } = req.body;
   if (!fullName || !fullName.trim()) {
     return res.status(400).json({ error: 'Name is required.' });
   }
@@ -306,6 +308,18 @@ app.put('/api/profile/:userId', requireAuth, (req, res) => {
     return res.status(400).json({ error: 'LinkedIn must be a web link (https://...).' });
   }
 
+  // Adila (US-23): "About me" description, up to 500 characters.
+  // If the request doesn't send one (the visibility dropdown and the edit
+  // page don't), keep whatever is already saved.
+  const existingProfile = profileQueries.get.get(user.id);
+  let descriptionValue = existingProfile ? existingProfile.description : '';
+  if (description !== undefined) {
+    descriptionValue = String(description).trim();
+    if (descriptionValue.length > 500) {
+      return res.status(400).json({ error: 'Description must be 500 characters or fewer.' });
+    }
+  }
+
   const allowedVisibility = ['employers', 'applied', 'hidden'];
   profileQueries.save.run({
     userId: user.id,
@@ -313,7 +327,8 @@ app.put('/api/profile/:userId', requireAuth, (req, res) => {
     location: (location || '').trim(),
     phone: (phone || '').trim(),
     linkedin: linkedinValue,
-    visibility: allowedVisibility.includes(visibility) ? visibility : 'employers'
+    visibility: allowedVisibility.includes(visibility) ? visibility : 'employers',
+    description: descriptionValue
   });
 
   res.json(toProfile(profileQueries.get.get(user.id), user));
