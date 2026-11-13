@@ -153,8 +153,8 @@ footer{
 }
 
 .resume-menu-button {
-  border: 1px solid #ccc;
-  background-color: #fff;
+  border: 1px solid #a85c69;
+  background-color: #a85c69;
   border-radius: 8px;
   width: 34px;
   height: 34px;
@@ -168,8 +168,8 @@ footer{
   position: absolute;
   right: 0;
   top: 40px;
-  background-color: #fff;
-  border: 1px solid #ccc;
+  background-color: #d5b9bd;
+  border: 1px solid #d5b9bd;
   border-radius: 8px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
   min-width: 180px;

@@ -109,6 +109,9 @@ app.use('/api/jobs', require('./jobSearch'));
 // Job applications ------------------------------------------------
 app.use('/api/applications', require('./applications'));
 
+// Application analytics dashboard (job seeker) -------------------
+app.use('/api/dashboard', require('./analytics'));
+
 // Start of the server, listens on port 
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);

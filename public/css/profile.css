@@ -96,7 +96,7 @@ button {
   gap: 10px;
   padding: 12px 22px;
   border-radius: 999px;
-   background: #e8f0ea;
+  background: #e8f0ea;
   border-color: #d2e2d6;
   color: #4d6855;
   font-size: 18px;
@@ -150,7 +150,7 @@ button {
 }
 
 #resume-form button[type="submit"]:hover {
-  background-color: #f6e7e6;
+  background-color: #dfa09b;
 }
 
 /* ---------- Choose file/upload buttons ---------- */
