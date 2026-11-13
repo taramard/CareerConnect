@@ -219,9 +219,9 @@ const jobQueries = {
   allSkills: db.prepare('SELECT job_id, skill FROM job_skills ORDER BY rowid'),
   skillsFor: db.prepare('SELECT skill FROM job_skills WHERE job_id = ? ORDER BY rowid'),
   insert: db.prepare(`
-    INSERT INTO jobs (title, company, location, type, category, salary, salary_min, salary_max, description, posted_at, recruiter_id)
+    INSERT INTO jobs (title, company, location, type, category, salary, salary_min, salary_max, description, posted_at, recruiter_id, deadline)
     VALUES (@title, @company, @location, @type, @category, @salary, @salaryMin, @salaryMax, @description,
-            COALESCE(@postedAt, date('now')), @recruiterId)`),
+            COALESCE(@postedAt, date('now')), @recruiterId, @deadline)`),
   insertSkill: db.prepare('INSERT OR IGNORE INTO job_skills (job_id, skill) VALUES (?, ?)'),
   update: db.prepare(`
     UPDATE jobs SET title=@title, company=@company, location=@location,
