@@ -59,6 +59,13 @@ if (!userColumns.includes('company_name')) {
   db.exec('ALTER TABLE users ADD COLUMN company_name TEXT');
 }
 
+// Adila - DESCRIPTION: databases created before the "About me" box
+// existed don't have this column yet (US-23).
+const profileColumns = db.prepare('PRAGMA table_info(profiles)').all().map(col => col.name);
+if (!profileColumns.includes('description')) {
+  db.exec("ALTER TABLE profiles ADD COLUMN description TEXT NOT NULL DEFAULT ''");
+}
+
 db.exec(`
   CREATE INDEX IF NOT EXISTS idx_jobs_status   ON jobs(status);
   CREATE INDEX IF NOT EXISTS idx_jobs_location ON jobs(location);
@@ -220,7 +227,7 @@ const jobQueries = {
   insert: db.prepare(`
     INSERT INTO jobs (title, company, location, type, category, salary, salary_min, salary_max, description, posted_at, recruiter_id, deadline)
     VALUES (@title, @company, @location, @type, @category, @salary, @salaryMin, @salaryMax, @description,
-            COALESCE(@postedAt, date('now')), @recruiterId. @deadline)`),
+            COALESCE(@postedAt, date('now')), @recruiterId, @deadline)`),
   insertSkill: db.prepare('INSERT OR IGNORE INTO job_skills (job_id, skill) VALUES (?, ?)'),
   update: db.prepare(`
     UPDATE jobs SET title=@title, company=@company, location=@location,

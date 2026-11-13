@@ -1,5 +1,4 @@
 // jobSearch.js (AMREEN)
-// Uploaded by ELSA - temporary older version
 // Job search using a "word bank": a list of related words/synonyms that lets a
 // search for "dev" also find "developer", "js" find "javascript", etc.
 // Jobs live in the "jobs" and "job_skills" tables of the SQLite database (see db.js).
