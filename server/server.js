@@ -109,7 +109,10 @@ app.use('/api/jobs', require('./jobSearch'));
 // Job applications ------------------------------------------------
 app.use('/api/applications', require('./applications'));
 
-// Notifications + saved jobs (Elsa) ---------------------------------- (NEW)
+// Application analytics dashboard (job seeker)
+app.use('/api/dashboard', require('./analytics'));
+
+// Notifications + saved jobs (Elsa)
 app.use('/api', require('./notifications').router);
 
 // Adila (US-11): recruiters viewing candidate profiles

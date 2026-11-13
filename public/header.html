@@ -1,11 +1,9 @@
+
 <header>
   <nav>
-    <a class="logo" id="site-logo" href="index.html">CareerConnect</a>
-    <!--
-    <a href="#">Find jobs</a>
-    <a href="#">Saved jobs</a>
-    <a href="#">My applications</a>
-  -->
+    <a class="logo" id="site-logo" href="index.html">
+      CareerConnect
+    </a>
   </nav>
 
   <!-- Shown when nobody is logged in. -->
@@ -14,16 +12,39 @@
     <a href="signup.html">Sign up</a>
   </nav>
 
-  <!-- Shown when someone is logged in. Starts hidden; include_header.js reveals whichever one applies and fills in the username. -->
+  <!-- Shown when someone is logged in. -->
   <nav id="nav-logged-in" style="display: none;">
-  <span id="nav-username"></span>
-  <a href="recruiter-dashboard.html" id="nav-dashboard-link" style="display: none;">Dashboard</a>
-  <a href="applications.html" id="nav-applications-link" style="display: none;">My Applications</a>
-  <a href="notifications.html" id="nav-notifications-link" title="Notifications">
-    <img src="images/bell.png" alt="Notifications" class="nav-icon">
-    <span id="nav-notifications-count" hidden></span>
-  </a>
-<a href="profile.html" id="nav-profile-link" title="My Profile"><img src="images/profile-icon.png" alt="My Profile" style="width: 24px; height: 24px; vertical-align: middle;"></a>
-  <a href="#" id="nav-logout">Log out</a>
-</nav>
+    <span id="nav-username"></span>
+
+    <a href="recruiter-dashboard.html"
+       id="nav-dashboard-link"
+       style="display: none;">Dashboard</a>
+
+    <a href="applications.html"
+       id="nav-applications-link"
+       style="display: none;">My Applications</a>
+
+    <a href="seeker-dashboard.html"
+       id="nav-seeker-dashboard-link"
+       style="display: none;">My Dashboard</a>
+
+    <a href="notifications.html"
+       id="nav-notifications-link"
+       title="Notifications">
+      <img src="images/bell.png"
+           alt="Notifications"
+           class="nav-icon">
+      <span id="nav-notifications-count" hidden></span>
+    </a>
+
+    <a href="profile.html"
+       id="nav-profile-link"
+       title="My Profile">
+      <img src="images/profile-icon.png"
+           alt="My Profile"
+           style="width: 24px; height: 24px; vertical-align: middle;">
+    </a>
+
+    <a href="#" id="nav-logout">Log out</a>
+  </nav>
 </header>

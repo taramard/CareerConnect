@@ -30,9 +30,10 @@ fetch('header.html')
         document.getElementById('nav-profile-link').href = 'recruiter-profile.html';
         document.getElementById('nav-dashboard-link').style.display = '';
       }
-      // Job seeker check - ELSA
+           // Job seeker check - ELSA
       if (currentUser.accountType === 'jobseeker') {
         document.getElementById('nav-applications-link').style.display = '';
+        document.getElementById('nav-seeker-dashboard-link').style.display = ''; //Amreen
       }
 
       // Notifications bell - ELSA (red exclamation for unread)
