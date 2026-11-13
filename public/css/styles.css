@@ -363,10 +363,21 @@ footer{
   margin-top: 12px;
   border-top: 1px solid #ccc;
 }
-.applicant {
-  padding: 10px 0;
-  border-bottom: 1px solid #eee;
+
+.applicant-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
 }
+.applicant {
+  padding: 14px 16px;
+  background: #fff;
+  border: 1px solid #e7dcdc;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.view-profile { text-decoration: underline; color: #551a8b; cursor: pointer; }
+
 .applicant select { padding: 4px; margin-right: 8px; }
 .job-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
@@ -387,6 +398,67 @@ footer{
 .applicant-tabs button.selected { font-weight: bold; color: #551a8b; border-bottom-color: #551a8b; }
 .applicants-empty { padding: 10px 0; color: #7a6a6e; }
 
+#candidate-resume-section {
+  max-width: 500px;
+  margin: 24px auto;
+  padding-top: 24px;
+  border-top: 1px solid #e7dcdc;
+  text-align: center;
+}
+#candidate-resume-section h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7a6a6e;
+}
+#candidate-resume-section a,
+#candidate-linkedin {
+  color: #551a8b;
+  text-decoration: underline;
+}
+
+.profile-linkedin { margin-top: 12px; }
+
+header nav a {
+  color: #3d3236;
+  text-decoration: none;
+}
+header nav a:hover {
+  text-decoration: underline;
+}
+header nav a.logo {
+  color: #551a8b;
+}
+
+header nav a#nav-logout,
+header nav a#nav-dashboard-link {
+  font-weight: bold;
+}
+
+#nav-username {
+  margin-right: 16px;
+  color: #75656a;
+}
+
+#candidate #about-section,
+#candidate #candidate-resume-section {
+  max-width: none;
+}
+.resume-frame {
+  width: 100%;
+  height: 800px;
+  margin-top: 12px;
+  border: 1px solid #e7dcdc;
+  border-radius: 8px;
+  background: #fff;
+}
+#candidate-resume-preview {
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(900px, 90vw);
+}
 /* Notifications (Elsa) ------------------------------------------------------------------------------ */
 .notification p { margin: 4px 0; }
 .notification a { color: #2557a7; }
