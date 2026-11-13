@@ -46,6 +46,12 @@ if (!jobColumns.includes('salary_max')) {
   db.exec('ALTER TABLE jobs ADD COLUMN salary_max INTEGER');
 }
 
+// Elsa - DEADLINE: optional last day to apply 
+// Databases created before deadlines existed don't have this column yet
+if (!jobColumns.includes('deadline')) {
+  db.exec('ALTER TABLE jobs ADD COLUMN deadline TEXT');
+}
+
 // Adila - COMPANY_NAME: databases created before the recruiter profile
 // page existed don't have this column yet (US-17).
 const userColumns = db.prepare('PRAGMA table_info(users)').all().map(col => col.name);
@@ -226,7 +232,7 @@ const jobQueries = {
   update: db.prepare(`
     UPDATE jobs SET title=@title, company=@company, location=@location,
     type=@type, category=@category, salary=@salary, salary_min=@salaryMin, salary_max=@salaryMax,
-    description=@description WHERE id=@id`),
+    description=@description, deadline=@deadline WHERE id=@id`),
   deleteSkills: db.prepare('DELETE FROM job_skills WHERE job_id = ?'),
   // Adila - jobs created by one specific recruiter, newest first (used by the recruiter dashboard)
   byRecruiter: db.prepare('SELECT * FROM jobs WHERE recruiter_id = ? ORDER BY posted_at DESC, id DESC'),
@@ -250,6 +256,7 @@ function toJob(row, skills) {
     postedAt: row.posted_at,
     recruiterId: row.recruiter_id,
     status: row.status, // Adila - so the frontend can tell open from closed (US-05, 5.5)
+    deadline: row.deadline, // Elsa - last day to apply for notifications 
     skills
   };
 }
@@ -292,7 +299,8 @@ const createJob = db.transaction((job) => {
     salaryMax: salaryRange.max,
     description: job.description ?? null,
     postedAt: job.postedAt ?? null,
-    recruiterId: job.recruiterId ?? null
+    recruiterId: job.recruiterId ?? null,
+    deadline: job.deadline || null // Elsa - last day to apply, notifications
   }).lastInsertRowid;
   for (const skill of job.skills || []) {
     jobQueries.insertSkill.run(id, String(skill).trim());
@@ -314,7 +322,8 @@ const updateJob = db.transaction((id, job) => {
     salary: job.salary ?? null,
     salaryMin: salaryRange.min,
     salaryMax: salaryRange.max,
-    description: job.description ?? null
+    description: job.description ?? null,
+    deadline: job.deadline || null // Elsa - last day to apply, notifications
   });
   if (job.skills) {
     jobQueries.deleteSkills.run(id);

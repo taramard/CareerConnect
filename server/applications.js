@@ -6,6 +6,7 @@ const fs = require('fs');
 const path = require('path');
 const { db, getJobById, getResume } = require('./db');
 const { requireAuth } = require('./auth');
+const { notify } = require('./notifications'); // (NEW) notifications
 
 const router = express.Router();
 const UPLOADS_DIR = path.join(__dirname, 'uploads');
@@ -47,6 +48,12 @@ router.post('/', (req, res) => {
   if (!job) return res.status(404).json({ error: 'Job not found.' });
   if (job.status === 'closed') return res.status(400).json({ error: 'This job is closed' });
 
+  // Elsa (NEW)- Make sure the deadline hasn't passed
+  const today = new Date().toISOString().slice(0, 10); // Year-Month-Day
+  if (job.deadline && job.deadline < today) {
+    return res.status(400).json({ error: 'The deadline for this job has passed.' });
+  }
+  
   // Make sure user hasn't applied already
   if (queries.byJobAndUser.get(job.id, req.user.id)) {
     return res.status(409).json({ error: 'You have already applied to this job.' });
@@ -62,6 +69,12 @@ router.post('/', (req, res) => {
 
   // INSERTS APPLICATION INTO DB
   const id = queries.insert.run(job.id, req.user.id, resume.originalName, copyName).lastInsertRowid;
+  // New applicant notification for recruiter
+  if(job.recruiterId){
+    const applicant = queries.byId.get(id);
+    notify(job.recruiterId, 'new_applicant', `${applicant.applicantName} applied to ${job.title}.`, job.id);
+  }
+  
   res.status(201).json({
     message: `Application submitted! ${job.company} will receive your name, email and resume.`,
     application: queries.byId.get(id)
@@ -96,6 +109,18 @@ router.patch('/:id', (req, res) => {
   }
   // Updates the status in the DB
   queries.setStatus.run(req.body.status, application.id);
+  
+  // (NEW) NOTIFICATION to job seeker if status changed
+  if (req.body.status !== application.status) {
+    if (req.body.status === 'Interview') {
+      notify(application.userId, 'interview',
+        `${application.company} wants to interview you for ${application.jobTitle}.`, application.jobId);
+    } else {
+      notify(application.userId, 'status_update',
+        `Your application for ${application.jobTitle} at ${application.company} is now: ${req.body.status}.`, application.jobId);
+    }
+  }
+  
   res.json({ application: queries.byId.get(application.id) });
 });
 
