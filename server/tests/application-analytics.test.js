@@ -162,7 +162,7 @@ test('AT-19.2 each application is counted in the week it was submitted', () => {
   assert.deepStrictEqual(weekly.map(w => w.count), [1, 0, 0, 0, 0, 0, 1, 2]);
 });
 
-test('AT-19.2 Monday counts in its own week and Sunday in the week before', () => {
+test('AT-19.6 Monday counts in its own week and Sunday in the week before', () => {
   // Regression: "2026-11-09" used to be read as UTC midnight, which is still
   // Sunday in Montreal, so Monday applications landed in the previous week.
   const { weekly, totals } = buildStats([row('Applied', '2026-11-09'), row('Applied', '2026-11-08')], NOW);
@@ -219,7 +219,7 @@ test('AT-19.3 a fake token is refused (401)', async () => {
   assert.strictEqual((await summary('not-a-real-token')).status, 401);
 });
 
-test('AT-19.3 a recruiter account cannot open the job seeker dashboard (403)', async () => {
+test('AT-19.5 a recruiter account cannot open the job seeker dashboard (403)', async () => {
   assert.strictEqual((await summary(recruiter.token)).status, 403);
 });
 

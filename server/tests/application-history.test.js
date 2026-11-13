@@ -194,7 +194,7 @@ test('AT-20.4 a job seeker with no applications gets an empty list', async () =>
 
 // ===== Access rules =======================================================
 
-test('another job seeker cannot see the history (403)', async () => {
+test('AT-20.5 another job seeker cannot see the history (403)', async () => {
   assert.strictEqual((await historyOf(novApp, other.token)).status, 403);
 });
 
