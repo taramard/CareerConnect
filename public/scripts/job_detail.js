@@ -44,7 +44,8 @@ function showJob(job) {
     makeElement('h1', job.title),
     makeElement('p', `${job.company} - ${job.location}`, 'job-company'),
     badges,
-    makeElement('p', `${job.salary || 'Salary not listed'} | Posted ${job.postedAt}`, 'job-details'),
+    makeElement('p', `${job.salary || 'Salary not listed'} | Posted ${job.postedAt}` +
+          (job.deadline ? ` | Apply by ${job.deadline}` : ''), 'job-details'), // Elsa - deadline
     makeElement('h3', 'About this job'),
     makeElement('div', job.description || 'No description provided.', 'job-description'),
     makeElement('h3', 'Skills'),
