@@ -85,6 +85,9 @@ fetch(PROFILE_URL, { headers: authHeaders }) // Adila - added auth header
     } else {
       linkedinEl.hidden = true;
     }
+    // Adila (US-23): show the About me text (or the placeholder)
+    document.getElementById('about-text').textContent = profile.description || 'No description yet.';
+
     showVisibility(profile.visibility || 'employers');
   });
 

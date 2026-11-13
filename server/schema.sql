@@ -79,5 +79,6 @@ CREATE TABLE IF NOT EXISTS profiles (
   phone      TEXT    NOT NULL DEFAULT '',
   linkedin   TEXT    NOT NULL DEFAULT '',
   visibility TEXT    NOT NULL DEFAULT 'employers'
-             CHECK (visibility IN ('employers', 'applied', 'hidden'))
+             CHECK (visibility IN ('employers', 'applied', 'hidden')),
+  description TEXT   NOT NULL DEFAULT '' -- Adila (US-23): "About me", up to 500 characters
 );
