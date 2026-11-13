@@ -69,6 +69,12 @@ router.post('/', (req, res) => {
 
   // INSERTS APPLICATION INTO DB
   const id = queries.insert.run(job.id, req.user.id, resume.originalName, copyName).lastInsertRowid;
+  // New applicant notification for recruiter
+  if(job.recruiterId){
+    const applicant = queries.byId.get(id);
+    notify(job.recruiterId, 'new_applicant', `${applicant.applicantName} applied to ${job.title}.`, job.id);
+  }
+  
   res.status(201).json({
     message: `Application submitted! ${job.company} will receive your name, email and resume.`,
     application: queries.byId.get(id)
