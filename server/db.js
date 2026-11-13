@@ -292,7 +292,7 @@ const createJob = db.transaction((job) => {
     salaryMax: salaryRange.max,
     description: job.description ?? null,
     postedAt: job.postedAt ?? null,
-    recruiterId: job.recruiterId ?? null
+    recruiterId: job.recruiterId ?? null,
     deadline: job.deadline || null // Elsa - last day to apply, notifications
   }).lastInsertRowid;
   for (const skill of job.skills || []) {
@@ -315,7 +315,7 @@ const updateJob = db.transaction((id, job) => {
     salary: job.salary ?? null,
     salaryMin: salaryRange.min,
     salaryMax: salaryRange.max,
-    description: job.description ?? null
+    description: job.description ?? null,
     deadline: job.deadline || null // Elsa - last day to apply, notifications
   });
   if (job.skills) {
