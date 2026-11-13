@@ -42,6 +42,15 @@ function startOfWeek(date) {
   return d;
 }
 
+// Tara (US-19): applied_at is "YYYY-MM-DD". new Date("2026-11-09") reads it as
+// midnight UTC, which is still Sunday in Montreal, so Monday applications were
+// counted in the week before. This reads it as midnight local time instead.
+function toLocalTime(value) {
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (dateOnly) return new Date(dateOnly[1], dateOnly[2] - 1, dateOnly[3]).getTime();
+  return new Date(value).getTime();
+}
+
 // Turns the database rows into everything the dashboard shows.
 // "now" can be passed in so the function is easy to test.
 function buildStats(rows, now = new Date()) {
@@ -58,7 +67,7 @@ function buildStats(rows, now = new Date()) {
   }));
 
   const total = applications.length;
-  const times = applications.map(a => new Date(a.appliedAt).getTime());
+  const times = applications.map(a => toLocalTime(a.appliedAt));
 
   // Status breakdown. Any status we don't know about is counted as "Other"
   // so nothing silently disappears.
