@@ -27,6 +27,8 @@ const provinceEl = document.getElementById('province');
 const phoneEl = document.getElementById('phone');
 const emailEl = document.getElementById('email');
 const linkedinEl = document.getElementById('linkedin');
+const descriptionEl = document.getElementById('description');
+const descriptionCountEl = document.getElementById('description-count');
 
 let currentProfile = {};
 
@@ -43,9 +45,18 @@ fetch(PROFILE_URL, { headers: authHeaders })
 
     phoneEl.value = profile.phone || '';
     linkedinEl.value = profile.linkedin || '';
+    // Adila (US-23)
+    descriptionEl.value = profile.description || '';
+    descriptionCountEl.textContent = descriptionEl.value.length;
+
     emailEl.value = profile.email || userId;
   })
   .catch(() => { messageEl.textContent = 'Could not load your profile.'; });
+
+// Adila (US-23) - live character counter
+descriptionEl.addEventListener('input', () => {
+  descriptionCountEl.textContent = descriptionEl.value.length;
+});
 
 // save, then go back to the profile page
 form.addEventListener('submit', (e) => {
@@ -58,7 +69,8 @@ form.addEventListener('submit', (e) => {
     phone: phoneEl.value.trim(),
     linkedin: linkedinEl.value.trim(),
     email: currentProfile.email || userId, // email never changes
-    visibility: currentProfile.visibility || 'employers'
+    visibility: currentProfile.visibility || 'employers',
+    description: descriptionEl.value // Adila (US-23)
   };
 
   fetch(PROFILE_URL, {
