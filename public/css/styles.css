@@ -628,6 +628,11 @@ footer {
   color: #3a3033;
 }
 
+/* Adila (US-25): browse candidates for a job posting */
+.browse-link { display: inline-block; margin-top: 10px; font-size: 14px; text-decoration: underline; color: #551a8b; cursor: pointer; }
+.candidate-about { margin: 6px 0; color: #5c4f53; overflow-wrap: anywhere; }
+.candidate-applied { display: block; margin-bottom: 6px; font-size: 13px; color: #75656a; }
+
 /* ---------- Tara (US-19, US-20): application history + job seeker dashboard ---------- */
 
 .status-other { background-color: #eeeeee; color: #555555; }

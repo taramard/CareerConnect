@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CareerConnect - Browse Candidates</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <!-- Adila (US-25): a recruiter browses job seekers who allow employers to find them -->
+  <main>
+    <p><a href="recruiter-dashboard.html">&larr; Back to my job postings</a></p>
+    <h1 id="job-title">Browse candidates</h1>
+    <p id="job-subtitle"></p>
+
+    <form id="search-form" class="search">
+      <input type="search" id="search-input" placeholder="Search by name or location" maxlength="100" aria-label="Search candidates">
+      <button type="submit">Search</button>
+    </form>
+
+    <p id="result-count">Loading...</p>
+    <div id="candidates" class="applicant-list"></div>
+  </main>
+
+  <footer>
+    <p>CareerConnect &copy; 2026 &ndash; SOEN 341 Team Project</p>
+  </footer>
+
+  <script src="scripts/include_header.js"></script>
+  <script src="scripts/browse-candidates.js"></script>
+</body>
+</html>
