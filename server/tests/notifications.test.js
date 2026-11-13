@@ -1,0 +1,182 @@
+// notifications.test.js (Elsa)
+
+// Unit tests for Notifications and Reminders:
+//   - recruiter gets new applicant when someone applies
+//   - job seeker gets interview invitation or status update when the status changes
+//   - deadline reminders for saved jobs, posting expiring reminders for recruiters
+//   - applying after the deadline is blocked
+//   - notifications are private and can be marked as read
+
+// HOW TO RUN: open a terminal in the server folder and type: npm test
+// (setup copied from Adila's recruiter-jobs.test.js)
+
+process.env.DB_FILE = ':memory:'; // fake db for testing
+
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const express = require('express');
+const { createUser, getUserByEmail, createJob, addResume } = require('../db');
+const { signToken } = require('../auth');
+
+// Creates test server on random port
+const app = express();
+app.use(express.json());
+app.use('/api/applications', require('../applications'));
+app.use('/api', require('../notifications').router);
+const server = app.listen(0);
+const base = `http://localhost:${server.address().port}/api`;
+
+// Applying copies the resume file, so we have a testresume
+const UPLOADS = path.join(__dirname, '..', 'uploads');
+const testFile = 'notifications-test-resume.pdf';
+fs.writeFileSync(path.join(UPLOADS, testFile), '%PDF test');
+test.after(() => {
+  server.close();
+  // delete the test resume and every copy made while applying
+  for (const file of fs.readdirSync(UPLOADS)) {
+    if (file === testFile || file.startsWith('application-')) fs.unlinkSync(path.join(UPLOADS, file));
+  }
+});
+
+// Creates user and returns id for calls
+function makeUser(username, accountType) {
+  const email = `${username}@test.com`;
+  createUser({ username, email, passwordHash: 'x', accountType });
+  const user = getUserByEmail(email);
+  return { id: user.id, token: signToken(user) };
+}
+
+// Takes calls and returns response
+function api(urlPath, { method = 'GET', token, body } = {}) {
+  return fetch(base + urlPath, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {})
+    },
+    body: body ? JSON.stringify(body) : undefined
+  });
+}
+
+// Returns notifications for a user
+async function notificationsOf(user) {
+  return (await api('/notifications', { token: user.token })).json();
+}
+
+// A date N days from today, as Year-Month-Day
+function daysFromNow(n) {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + n);
+  return date.toISOString().slice(0, 10);
+}
+
+// Test Data: 3 users, 4 jobs, 1 resume -----------------------------------------------------------------------
+
+const elsa = makeUser('Elsa', 'recruiter');
+const annie = makeUser('Annika', 'jobseeker');
+const ursie = makeUser('Ursula', 'jobseeker');
+const annieResume = addResume(annie.id, { originalName: 'annie_CV.pdf', storedName: testFile, size: 9 });
+ 
+const devJob = createJob({ title: 'Web Dev', company: 'Boss', location: 'Montreal', recruiterId: elsa.id });
+const soonJob = createJob({ title: 'Java Dev', company: 'Boss', location: 'Montreal', recruiterId: elsa.id, deadline: daysFromNow(2) });
+const laterJob = createJob({ title: 'Data Analyst', company: 'Boss', location: 'Laval', recruiterId: elsa.id, deadline: daysFromNow(30) });
+const pastJob = createJob({ title: 'Scuba Diver', company: 'Boss', location: 'Rigaud', recruiterId: elsa.id, deadline: daysFromNow(-1) });
+ 
+// Tests ---------------------------------------------------------------------------------------------------
+ 
+test('applying sends the recruiter a new applicant notification', async () => {
+  const res = await api('/applications', { method: 'POST', token: annie.token, body: { jobId: devJob.id, resumeId: annieResume.id } });
+  assert.strictEqual(res.status, 201);
+ 
+  const { notifications } = await notificationsOf(elsa);
+  const n = notifications.find(n => n.type === 'new_applicant' && n.jobId === devJob.id);
+  assert.ok(n, 'recruiter should have a new_applicant notification');
+  assert.match(n.message, /Annika applied to Web Dev/);
+});
+ 
+test('changing the status to Interview sends an interview invitation', async () => {
+  const application = (await (await api('/applications/mine', { token: annie.token })).json()).applications[0];
+  await api(`/applications/${application.id}`, { method: 'PATCH', token: elsa.token, body: { status: 'Interview' } });
+ 
+  const { notifications } = await notificationsOf(annie);
+  assert.strictEqual(notifications[0].type, 'interview');
+  assert.match(notifications[0].message, /Boss wants to interview you for Web Dev/);
+});
+ 
+test('other status changes send a status update, and an unchanged status sends nothing', async () => {
+  const application = (await (await api('/applications/mine', { token: annie.token })).json()).applications[0];
+  await api(`/applications/${application.id}`, { method: 'PATCH', token: elsa.token, body: { status: 'Offered' } });
+  await api(`/applications/${application.id}`, { method: 'PATCH', token: elsa.token, body: { status: 'Offered' } }); // same again
+ 
+  const { notifications } = await notificationsOf(annie);
+  const updates = notifications.filter(n => n.type === 'status_update');
+  assert.strictEqual(updates.length, 1, 'only one update for two identical changes');
+  assert.match(updates[0].message, /is now: Offered/);
+});
+ 
+// Deadline and Expiration Reminders -------------------------------------------------------------------
+ 
+test('applying after the deadline is blocked', async () => {
+  const res = await api('/applications', { method: 'POST', token: annie.token, body: { jobId: pastJob.id, resumeId: annieResume.id } });
+  assert.strictEqual(res.status, 400);
+  assert.match((await res.json()).error, /deadline/);
+});
+ 
+test('a saved job closing within 3 days sends only one deadline reminder', async () => {
+  await api(`/saved-jobs/${soonJob.id}`, { method: 'POST', token: annie.token });
+  await api(`/saved-jobs/${laterJob.id}`, { method: 'POST', token: annie.token }); // 30 days away, no reminder yet
+ 
+  await notificationsOf(annie); // opening notifications twice
+  const { notifications } = await notificationsOf(annie);
+  const reminders = notifications.filter(n => n.type === 'deadline');
+  assert.strictEqual(reminders.length, 1, '...still only one reminder');
+  assert.strictEqual(reminders[0].jobId, soonJob.id);
+});
+
+test('no deadline reminder for a saved job the user already applied to', async () => {
+  const fresh = createJob({ title: 'Support', company: 'Boss', location: 'Laval', recruiterId: elsa.id, deadline: daysFromNow(1) });
+  await api(`/saved-jobs/${fresh.id}`, { method: 'POST', token: annie.token });
+  await api('/applications', { method: 'POST', token: annie.token, body: { jobId: fresh.id, resumeId: annieResume.id } });
+ 
+  const { notifications } = await notificationsOf(annie);
+  assert.ok(!notifications.some(n => n.type === 'deadline' && n.jobId === fresh.id));
+});
+
+test('recruiter gets only one posting expiring reminder for an open job closing soon', async () => {
+  await notificationsOf(elsa);
+  const { notifications } = await notificationsOf(elsa);
+  const expiring = notifications.filter(n => n.type === 'expiring' && n.jobId === soonJob.id);
+  assert.strictEqual(expiring.length, 1);
+  assert.ok(!notifications.some(n => n.type === 'expiring' && n.jobId === laterJob.id), 'not for a job 30 days away');
+});
+ 
+// Saved Jobs and Privacy -------------------------------------------------------------------------------------
+// Only job seekers can save jobs/unsave them
+test('save or unsave works, and recruiters cannot save jobs', async () => {
+  assert.strictEqual((await (await api(`/saved-jobs/${devJob.id}`, { token: ursie.token })).json()).saved, false);
+  await api(`/saved-jobs/${devJob.id}`, { method: 'POST', token: ursie.token });
+  assert.strictEqual((await (await api(`/saved-jobs/${devJob.id}`, { token: ursie.token })).json()).saved, true);
+  await api(`/saved-jobs/${devJob.id}`, { method: 'DELETE', token: ursie.token });
+  assert.strictEqual((await (await api(`/saved-jobs/${devJob.id}`, { token: ursie.token })).json()).saved, false);
+ 
+  const res = await api(`/saved-jobs/${devJob.id}`, { method: 'POST', token: elsa.token });
+  assert.strictEqual(res.status, 403);
+});
+ 
+// Privacy and Read Status --------------------------------------------------------------------------------------
+
+// Notifications are private and must be logged in
+test('notifications need a login, and users only see their own', async () => {
+  assert.strictEqual((await api('/notifications')).status, 401);
+  const { notifications } = await notificationsOf(ursie); // Ursula never applied or saved anything closing soon
+  assert.strictEqual(notifications.length, 0);
+});
+ 
+// Marking as read
+test('marking as read sets the unread count to 0', async () => {
+  assert.ok((await notificationsOf(annie)).unread > 0);
+  await api('/notifications/read', { method: 'PATCH', token: annie.token });
+  assert.strictEqual((await notificationsOf(annie)).unread, 0);
+});
