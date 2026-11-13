@@ -2,12 +2,13 @@
 // application statuses, and job-search activity over time.
 
 // Route (mounted at /api/dashboard in server.js):
-//   GET /api/dashboard/summary?email=a@b.com
+//   GET /api/dashboard/summary   (needs the login token)
 
-// Reads the "applications" table (see schema.sql), joined with jobs and resumes.
+// Reads the "applications" table (see schema.sql), joined with jobs.
 
 const express = require('express');
-const { db, getUserByEmail } = require('./db'); // SQLite database
+const { db } = require('./db'); // SQLite database
+const { requireAuth } = require('./auth');
 
 const router = express.Router();
 
@@ -24,10 +25,9 @@ function getHistoryQuery() {
     historyQuery = db.prepare(`
       SELECT a.id, a.job_id, a.status, a.applied_at,
              j.title, j.company, j.location,
-             r.original_name AS resume_name
+             a.resume_name -- Tara (US-19): applications keep the resume name themselves (there is no resume_id)
       FROM applications a
-      LEFT JOIN jobs j    ON j.id = a.job_id
-      LEFT JOIN resumes r ON r.id = a.resume_id
+      LEFT JOIN jobs j ON j.id = a.job_id
       WHERE a.user_id = ?
       ORDER BY a.applied_at DESC, a.id DESC`);
   }
@@ -40,6 +40,15 @@ function startOfWeek(date) {
   d.setHours(0, 0, 0, 0);
   d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); // Monday = 0
   return d;
+}
+
+// Tara (US-19): applied_at is "YYYY-MM-DD". new Date("2026-11-09") reads it as
+// midnight UTC, which is still Sunday in Montreal, so Monday applications were
+// counted in the week before. This reads it as midnight local time instead.
+function toLocalTime(value) {
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (dateOnly) return new Date(dateOnly[1], dateOnly[2] - 1, dateOnly[3]).getTime();
+  return new Date(value).getTime();
 }
 
 // Turns the database rows into everything the dashboard shows.
@@ -58,7 +67,7 @@ function buildStats(rows, now = new Date()) {
   }));
 
   const total = applications.length;
-  const times = applications.map(a => new Date(a.appliedAt).getTime());
+  const times = applications.map(a => toLocalTime(a.appliedAt));
 
   // Status breakdown. Any status we don't know about is counted as "Other"
   // so nothing silently disappears.
@@ -110,23 +119,16 @@ function buildStats(rows, now = new Date()) {
   };
 }
 
-// GET /api/dashboard/summary?email=a@b.com
-router.get('/summary', (req, res) => {
-  const email = String(req.query.email || '');
-  if (!email) {
-    return res.status(400).json({ error: 'Email is required.' });
-  }
-
-  const user = getUserByEmail(email);
-  if (!user) {
-    return res.status(404).json({ error: 'User not found. Please log in again.' });
-  }
-  if (user.account_type !== 'jobseeker') {
+// GET /api/dashboard/summary  (Authorization: Bearer <token>)
+// Tara (US-19): the user comes from the login token, not from the address, so a job
+// seeker can only ever see their own applications.
+router.get('/summary', requireAuth, (req, res) => {
+  if (req.user.accountType !== 'jobseeker') {
     return res.status(403).json({ error: 'The application dashboard is only for job seeker accounts.' });
   }
 
   try {
-    res.json(buildStats(getHistoryQuery().all(user.id)));
+    res.json(buildStats(getHistoryQuery().all(req.user.id)));
   } catch (error) {
     console.error('Dashboard error:', error.message);
     res.status(500).json({ error: 'Could not load your dashboard. Is the applications table set up?' });

@@ -69,6 +69,17 @@ CREATE TABLE IF NOT EXISTS applications (
   UNIQUE (job_id, user_id) -- Only apply once toa job
 );
 
+-- Application status history (Tara, US-20) - one row each time a recruiter changes
+-- an application's status, so job seekers can see what happened and when.
+-- The first "Applied" step is not stored here: it is the application's applied_at.
+CREATE TABLE IF NOT EXISTS application_status_history (
+  id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  application_id INTEGER NOT NULL REFERENCES applications(id) ON DELETE CASCADE,
+  status         TEXT    NOT NULL,
+  changed_at     TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) -- UTC
+);
+CREATE INDEX IF NOT EXISTS idx_status_history_app ON application_status_history(application_id);
+
 -- Profiles (Donya)
 -- One profile per user. Email is NOT stored here: it lives in users,
 -- so it can't get out of sync. Location is saved as "City, Province".

@@ -29,10 +29,21 @@ const queries = {
   insert:       db.prepare('INSERT INTO applications (job_id, user_id, resume_name, resume_file) VALUES (?, ?, ?, ?)'),
   byId:         db.prepare(`${SELECT_APPLICATION} WHERE a.id = ?`),
   byJobAndUser: db.prepare(`${SELECT_APPLICATION} WHERE a.job_id = ? AND a.user_id = ?`),
-  forUser:      db.prepare(`${SELECT_APPLICATION} WHERE a.user_id = ? ORDER BY a.id DESC`),
+  // Tara (US-20): newest submission first (applied_at is YYYY-MM-DD, id breaks ties on the same day)
+  forUser:      db.prepare(`${SELECT_APPLICATION} WHERE a.user_id = ? ORDER BY a.applied_at DESC, a.id DESC`),
   forJob:       db.prepare(`${SELECT_APPLICATION} WHERE a.job_id = ? ORDER BY a.id`),
-  setStatus:    db.prepare('UPDATE applications SET status = ? WHERE id = ?')
+  setStatus:    db.prepare('UPDATE applications SET status = ? WHERE id = ?'),
+  // Tara (US-20): status history (one row per status change)
+  addHistory:   db.prepare('INSERT INTO application_status_history (application_id, status) VALUES (?, ?)'),
+  historyFor:   db.prepare(`SELECT status, changed_at AS changedAt FROM application_status_history
+                            WHERE application_id = ? ORDER BY changed_at, id`)
 };
+
+// Tara (US-20): updates the status and records the change in the history, together
+const changeStatus = db.transaction((applicationId, status) => {
+  queries.setStatus.run(status, applicationId);
+  queries.addHistory.run(applicationId, status);
+});
 
 // Authentication to make sure user is Logged in
 router.use(requireAuth);
@@ -135,9 +146,11 @@ router.patch('/:id', (req, res) => {
   if (!STATUSES.includes(req.body.status)) {
     return res.status(400).json({ error: 'Status must be one of: ' + STATUSES.join(', ') });
   }
-  // Updates the status in the DB
-  queries.setStatus.run(req.body.status, application.id);
-  
+  // Updates the status in the DB (Tara, US-20: and saves it in the history if it changed)
+  if (req.body.status !== application.status) {
+    changeStatus(application.id, req.body.status);
+  }
+
   // (NEW) NOTIFICATION to job seeker if status changed
   if (req.body.status !== application.status) {
     if (req.body.status === 'Interview') {
@@ -150,6 +163,27 @@ router.patch('/:id', (req, res) => {
   }
   
   res.json({ application: queries.byId.get(application.id) });
+});
+
+// Status history of one application (job seeker who applied) -------------------------
+// Tara (US-20): returns every step, oldest first, starting with the day they applied:
+//   { history: [{ status: 'Applied', changedAt: '2026-11-02' }, { status: 'Interview', changedAt: '2026-11-05T14:03:00.000Z' }] }
+router.get('/:id/history', (req, res) => {
+  const application = queries.byId.get(Number(req.params.id));
+  if (!application) return res.status(404).json({ error: 'Application not found.' });
+  if (application.userId !== req.user.id) {
+    return res.status(403).json({ error: "You don't have access to this application." });
+  }
+
+  const history = [{ status: 'Applied', changedAt: application.appliedAt }, ...queries.historyFor.all(application.id)];
+
+  // Applications changed before the history existed: show the current status without a date
+  const last = history[history.length - 1];
+  if (last.status !== application.status) {
+    history.push({ status: application.status, changedAt: null });
+  }
+
+  res.json({ history });
 });
 
 // Downloading the resume file (both) ------------------------------------)
