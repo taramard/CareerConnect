@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CareerConnect - My Dashboard</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <!-- Tara (US-19): job seeker dashboard (status breakdown + activity over time) -->
+  <main>
+    <h1>My Dashboard</h1>
+    <p id="dashboard-message">Loading...</p>
+
+    <div id="dashboard-content" hidden>
+      <section class="stat-tiles" aria-label="Summary">
+        <div class="stat-tile"><strong id="stat-total"></strong><span>Total applications</span></div>
+        <div class="stat-tile"><strong id="stat-week"></strong><span>This week</span></div>
+        <div class="stat-tile"><strong id="stat-month"></strong><span>Last 30 days</span></div>
+        <div class="stat-tile"><strong id="stat-response"></strong><span>Got a response</span></div>
+      </section>
+
+      <section class="dashboard-panel">
+        <h2>Applications by status</h2>
+        <ul id="status-breakdown" class="status-bars"></ul>
+      </section>
+
+      <section class="dashboard-panel">
+        <h2>Applications per week</h2>
+        <p class="panel-note">Last 8 weeks, Monday to Sunday</p>
+        <div id="weekly-chart" class="week-chart" role="img"></div>
+      </section>
+
+      <p><a href="applications.html">See all my applications &rarr;</a></p>
+    </div>
+  </main>
+
+  <footer>
+    <p>CareerConnect &copy; 2026 &ndash; SOEN 341 Team Project</p>
+  </footer>
+
+  <script src="scripts/include_header.js"></script>
+  <script src="scripts/seeker-dashboard.js"></script>
+</body>
+</html>

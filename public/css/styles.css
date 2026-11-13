@@ -627,3 +627,76 @@ footer {
   line-height: 1.5;
   color: #3a3033;
 }
+
+/* ---------- Tara (US-19, US-20): application history + job seeker dashboard ---------- */
+
+.status-other { background-color: #eeeeee; color: #555555; }
+
+.empty-state {
+  margin: 24px 0; padding: 32px 16px; text-align: center;
+  background: var(--card-bg); border: 1px dashed var(--border-soft); border-radius: 12px;
+  color: var(--text-muted);
+}
+.empty-state h2 { margin: 0 0 8px; color: var(--text-main); }
+.empty-state strong { color: var(--text-main); font-size: 1.15rem; }
+.empty-state a.button { display: inline-block; margin-top: 12px; padding: 8px 16px; text-decoration: none; }
+
+/* Status history inside an application card */
+.history-toggle { margin-top: 8px; padding: 6px 12px; font-size: 14px; }
+.status-history { margin-top: 10px; color: var(--text-muted); font-size: 14px; }
+.history-list { list-style: none; margin: 0; padding: 0 0 0 4px; }
+.history-list li {
+  position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+  padding: 0 0 12px 20px; border-left: 2px solid var(--border-soft);
+}
+.history-list li:last-child { border-left-color: transparent; padding-bottom: 0; }
+.history-list li::before {
+  content: ""; position: absolute; left: -6px; top: 4px;
+  width: 10px; height: 10px; border-radius: 50%; background: var(--accent);
+}
+.history-status { border-radius: 12px; padding: 2px 10px; font-size: 12px; font-weight: bold; }
+
+/* Dashboard */
+.stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 16px 0; }
+.stat-tile {
+  padding: 14px; text-align: center;
+  background: var(--card-bg); border: 1px solid var(--border-soft); border-radius: 12px;
+}
+.stat-tile strong { display: block; font-size: 1.8rem; color: var(--text-main); }
+.stat-tile span { font-size: 0.85rem; color: var(--text-muted); }
+
+.dashboard-panel {
+  margin: 16px 0; padding: 16px;
+  background: var(--card-bg); border: 1px solid var(--border-soft); border-radius: 12px;
+}
+.dashboard-panel h2 { margin: 0 0 12px; font-size: 1.2rem; }
+.panel-note { margin: -8px 0 12px; font-size: 0.85rem; color: var(--text-muted); }
+
+.status-bars { list-style: none; margin: 0; padding: 0; }
+.status-bars li {
+  display: grid; grid-template-columns: 110px 1fr 70px; align-items: center; gap: 10px;
+  margin: 8px 0;
+}
+.status-bar-track { height: 14px; background: #f4eeee; border-radius: 7px; overflow: hidden; }
+.status-bar-fill { display: block; height: 100%; border-radius: 7px; }
+/* Bars use the text colour of each status badge so they stand out */
+.status-bar-fill.status-applied      { background-color: #2557a7; }
+.status-bar-fill.status-under-review { background-color: #c98a00; }
+.status-bar-fill.status-interview    { background-color: #6b3fb5; }
+.status-bar-fill.status-offered      { background-color: #1a7f37; }
+.status-bar-fill.status-rejected     { background-color: #b42318; }
+.status-bar-fill.status-other        { background-color: #888888; }
+.status-bar-count { text-align: right; font-size: 0.9rem; color: var(--text-muted); white-space: nowrap; }
+
+.week-chart { display: flex; align-items: stretch; gap: 6px; height: 200px; }
+.week-column { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.week-count { font-size: 0.85rem; font-weight: bold; }
+.week-bar-area { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; border-bottom: 1px solid var(--border-soft); }
+.week-bar { width: 70%; max-width: 48px; background: var(--accent); border-radius: 4px 4px 0 0; }
+.week-bar.empty { height: 0; }
+.week-label { margin-top: 4px; font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; }
+
+@media (max-width: 520px) {
+  .status-bars li { grid-template-columns: 90px 1fr 60px; }
+  .week-label { font-size: 0.65rem; }
+}
