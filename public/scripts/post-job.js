@@ -41,7 +41,7 @@ form.addEventListener('submit', async (event) => {
     const response = await fetch('/api/jobs', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...authHeaders },
-      body: JSON.stringify({ title, company, location, salary, type, category, description, skills })
+      body: JSON.stringify({ title, company, location, salary, type, category, description, skills, deadline })
     });
 
     const data = await response.json();
