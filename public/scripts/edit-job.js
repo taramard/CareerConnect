@@ -57,6 +57,7 @@ async function loadJob() {
     companyInput.value = job.company || '';
     locationInput.value = job.location || '';
     salaryInput.value = job.salary || '';
+    deadlineInput.value = job.deadline || '';
     typeInput.value = job.type || '';
     categoryInput.value = job.category || '';
     descriptionInput.value = job.description || '';
@@ -89,7 +90,7 @@ form.addEventListener('submit', async (event) => {
     const response = await fetch(`/api/jobs/${jobId}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', ...authHeaders },
-      body: JSON.stringify({ title, company, location, salary, type, category, description, skills })
+      body: JSON.stringify({ title, company, location, salary, type, category, description, skills, deadline })
     });
 
     const data = await response.json();
