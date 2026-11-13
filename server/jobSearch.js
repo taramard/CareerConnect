@@ -235,7 +235,7 @@ router.post('/', requireAuth, (req, res) => {
     salary: salary || null,
     description: description || null,
     recruiterId: req.user.id,
-    skills: Array.isArray(skills) ? skills : []
+    skills: Array.isArray(skills) ? skills : [],
     deadline: deadline || null // Elsa - notifications, last day to apply
   });
 
