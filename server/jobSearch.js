@@ -214,7 +214,7 @@ router.post('/', requireAuth, (req, res) => {
     return res.status(403).json({ error: 'Only recruiters can post jobs.' });
   }
 
-  const { title, company, location, type, category, salary, description, skills } = req.body;
+  const { title, company, location, type, category, salary, description, skills, deadline } = req.body;
 
   // 5.4 - required fields, validated before the posting is created
   if (!title || !company || !location) {
