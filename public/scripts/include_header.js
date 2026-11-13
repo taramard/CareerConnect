@@ -34,6 +34,18 @@ fetch('header.html')
       if (currentUser.accountType === 'jobseeker') {
         document.getElementById('nav-applications-link').style.display = '';
       }
+
+      // Notifications bell - ELSA (red exclamation for unread)
+      fetch('/api/notifications', { headers: { Authorization: `Bearer ${currentUser.token}` } })
+        .then(response => response.json())
+        .then(data => {
+          if (data.unread > 0) {
+            const count = document.getElementById('nav-notifications-count');
+            count.textContent = data.unread;
+            count.hidden = false;
+          }
+        })
+        .catch(() => {}); // if it fails, the bell just shows without a number
       
       loggedOutNav.style.display = 'none';
       loggedInNav.style.display = '';

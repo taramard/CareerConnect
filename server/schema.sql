@@ -82,3 +82,25 @@ CREATE TABLE IF NOT EXISTS profiles (
              CHECK (visibility IN ('employers', 'applied', 'hidden')),
   description TEXT   NOT NULL DEFAULT '' -- Adila (US-23): "About me", up to 500 characters
 );
+
+-- Saved jobs (Elsa) - job seekers bookmark a job with the Save button on its page.
+-- Used to send "deadline coming up" reminders.
+CREATE TABLE IF NOT EXISTS saved_jobs (
+  user_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  job_id   INTEGER NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+  saved_at TEXT    NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, job_id) -- can only save the same job once
+);
+
+-- Notifications (Elsa) - one row per notification shown on the Notifications tab.
+-- Job seekers: status_update, interview, deadline
+-- Recruiters:  new_applicant, expiring
+CREATE TABLE IF NOT EXISTS notifications (
+  id         INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, -- who receives it
+  type       TEXT    NOT NULL CHECK (type IN ('status_update', 'interview', 'deadline', 'new_applicant', 'expiring')),
+  message    TEXT    NOT NULL,
+  job_id     INTEGER REFERENCES jobs(id) ON DELETE CASCADE, 
+  is_read    INTEGER NOT NULL DEFAULT 0, -- 0 = new, 1 = seen
+  created_at TEXT    NOT NULL DEFAULT (datetime('now')) -- Year-Month-Day Hour:min:sec
+);

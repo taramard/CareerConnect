@@ -33,6 +33,7 @@ const titleInput = document.getElementById('title');
 const companyInput = document.getElementById('company');
 const locationInput = document.getElementById('location');
 const salaryInput = document.getElementById('salary');
+const deadlineInput = document.getElementById('deadline'); // Elsa - deadline
 const typeInput = document.getElementById('type');
 const categoryInput = document.getElementById('category');
 const descriptionInput = document.getElementById('description');
@@ -56,6 +57,7 @@ async function loadJob() {
     companyInput.value = job.company || '';
     locationInput.value = job.location || '';
     salaryInput.value = job.salary || '';
+    deadlineInput.value = job.deadline || '';
     typeInput.value = job.type || '';
     categoryInput.value = job.category || '';
     descriptionInput.value = job.description || '';
@@ -74,6 +76,7 @@ form.addEventListener('submit', async (event) => {
   const company = companyInput.value.trim();
   const location = locationInput.value.trim();
   const salary = salaryInput.value.trim();
+  const deadline = deadlineInput.value;
   const type = typeInput.value.trim();
   const category = categoryInput.value.trim();
   const description = descriptionInput.value.trim();
@@ -87,7 +90,7 @@ form.addEventListener('submit', async (event) => {
     const response = await fetch(`/api/jobs/${jobId}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', ...authHeaders },
-      body: JSON.stringify({ title, company, location, salary, type, category, description, skills })
+      body: JSON.stringify({ title, company, location, salary, type, category, description, skills, deadline })
     });
 
     const data = await response.json();
