@@ -112,6 +112,9 @@ app.use('/api/applications', require('./applications'));
 // Notifications + saved jobs (Elsa) ---------------------------------- (NEW)
 app.use('/api', require('./notifications').router);
 
+// Adila (US-11): recruiters viewing candidate profiles
+app.use('/api/candidates', require('./candidates'));
+
 // Start of the server, listens on port 
 app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);

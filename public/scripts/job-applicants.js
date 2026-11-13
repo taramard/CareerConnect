@@ -72,7 +72,11 @@ async function loadApplicants() {
       box.appendChild(empty);
     }
     // After a status change we reload, so the counters and the list update.
-    shown.forEach(app => box.appendChild(buildApplicantRow(app, data.statuses, loadApplicants)));
+    // The cards sit in a grid (see .applicant-list in styles.css).
+    const list = document.createElement('div');
+    list.className = 'applicant-list';
+    shown.forEach(app => list.appendChild(buildApplicantRow(app, data.statuses, loadApplicants)));
+    box.appendChild(list);
   } catch (error) {
     box.textContent = 'Could not reach the server. Is it running?';
   }
@@ -120,7 +124,8 @@ function buildApplicantRow(app, statuses, onStatusChanged) {
   row.innerHTML = `
     <b class="applicant-name"></b> - <a class="applicant-email"></a><br>
     Resume: <a class="applicant-resume" target="_blank"></a> | Applied <span class="applicant-date"></span><br>
-    Status: <select></select> <span class="save-note"></span>`;
+    Status: <select></select> <span class="save-note"></span><br>
+    <a class="view-profile">View profile</a>`;
 
   // Fill in the applicant info
   row.querySelector('.applicant-name').textContent = app.applicantName;
@@ -131,6 +136,8 @@ function buildApplicantRow(app, statuses, onStatusChanged) {
   resume.textContent = app.resumeName;
   resume.href = `/api/applications/${app.id}/resume?token=${encodeURIComponent(currentUser.token)}`;
   row.querySelector('.applicant-date').textContent = app.appliedAt;
+  // Adila (US-11): opens the applicant's profile (the server checks their visibility setting)
+  row.querySelector('.view-profile').href = `candidate-profile.html?id=${app.userId}&application=${app.id}`;
 
   // Status selection
   const select = row.querySelector('select');
