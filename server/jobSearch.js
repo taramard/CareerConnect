@@ -213,11 +213,16 @@ router.post('/', requireAuth, (req, res) => {
     return res.status(403).json({ error: 'Only recruiters can post jobs.' });
   }
 
-  const { title, company, location, type, category, salary, description, skills } = req.body;
+  const { title, company, location, type, category, salary, description, skills, deadline } = req.body;
 
   // 5.4 - required fields, validated before the posting is created
   if (!title || !company || !location) {
     return res.status(400).json({ error: 'Title, company and location are required.' });
+  }
+
+  // Elsa - deadline must be a date (Year-Month-Day) for notifications
+  if (deadline && !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) {
+    return res.status(400).json({ error: 'Deadline must be a date (YYYY-MM-DD).' });
   }
 
   const job = createJob({
@@ -229,7 +234,8 @@ router.post('/', requireAuth, (req, res) => {
     salary: salary || null,
     description: description || null,
     recruiterId: req.user.id,
-    skills: Array.isArray(skills) ? skills : []
+    skills: Array.isArray(skills) ? skills : [],
+    deadline: deadline || null // Elsa - notifications, last day to apply
   });
 
   res.status(201).json({ job });
@@ -254,12 +260,17 @@ router.put('/:id', requireAuth, (req, res) => {
     return res.status(403).json({ error: "You don't have access to this job posting." });
   }
 
-  const { title, company, location, type, category, salary, description, skills } = req.body;
+  const { title, company, location, type, category, salary, description, skills, deadline } = req.body;
   if (!title || !company || !location) {
     return res.status(400).json({ error: 'Title, company and location are required.' });
   }
 
-  const job = updateJob(id, { title, company, location, type, category, salary, description, skills });
+  // Elsa - deadline must be a date (Year-Month-Day) for notifications
+  if (deadline && !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) {
+    return res.status(400).json({ error: 'Deadline must be a date (YYYY-MM-DD).' });
+  }
+  
+  const job = updateJob(id, { title, company, location, type, category, salary, description, skills, deadline });
   res.json({ job });
 });
 

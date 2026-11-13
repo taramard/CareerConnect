@@ -1,0 +1,117 @@
+// candidate-profile.js (Adila, US-11)
+// Runs on candidate-profile.html. Shows a job seeker's profile (read-only) to a
+// recruiter, using GET /api/candidates/:userId. The server decides if this
+// recruiter is allowed to see it (hidden / applied-only / employers), so here
+// we only show what comes back, or the error message if it is refused.
+
+const messageEl = document.getElementById('candidate-message');
+const candidateEl = document.getElementById('candidate');
+
+// login info saved in local storage (same pattern as the other recruiter pages)
+const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+if (!currentUser) {
+  window.location.href = 'login.html';
+  throw new Error('Not logged in');
+}
+if (currentUser.accountType !== 'recruiter') {
+  window.location.href = 'index.html';
+  throw new Error('Not a recruiter');
+}
+
+const authHeaders = { Authorization: `Bearer ${currentUser.token}` };
+
+// which candidate? it is in the address: candidate-profile.html?id=5
+const params = new URLSearchParams(window.location.search);
+const candidateId = params.get('id');
+// set when the recruiter came from an applicant card: show the resume they applied with
+const applicationId = params.get('application');
+if (!candidateId) {
+  messageEl.textContent = 'No candidate selected.';
+  throw new Error('No candidate id');
+}
+
+// "Back" goes to the page the recruiter came from (the applicants list)
+document.getElementById('back-link').addEventListener('click', event => {
+  if (window.history.length > 1) {
+    event.preventDefault();
+    window.history.back();
+  }
+});
+
+// "Olivia Open" -> "OO" for the round avatar
+function initialsOf(name) {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '?';
+  const first = parts[0][0];
+  const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
+  return (first + last).toUpperCase();
+}
+
+async function loadCandidate() {
+  messageEl.textContent = 'Loading...';
+  try {
+    const query = applicationId ? `?application=${encodeURIComponent(applicationId)}` : '';
+    const response = await fetch(`/api/candidates/${encodeURIComponent(candidateId)}${query}`, { headers: authHeaders });
+    const data = await response.json();
+
+    if (!response.ok) {
+      messageEl.textContent = data.error || 'Could not load this profile.';
+      return;
+    }
+
+    const c = data.candidate;
+    document.getElementById('candidate-avatar').textContent = initialsOf(c.fullName);
+    document.getElementById('candidate-name').textContent = c.fullName;
+    document.getElementById('candidate-location').textContent = c.location || '';
+    document.getElementById('candidate-about').textContent = c.description || 'No description yet.';
+
+    // LinkedIn: only show it as a link if it is a real web address
+    const linkedinEl = document.getElementById('candidate-linkedin');
+    if (c.linkedin && /^https?:\/\//i.test(c.linkedin)) {
+      linkedinEl.href = c.linkedin;
+      linkedinEl.hidden = false;
+    }
+
+    // Resume: a download link (the token goes in the address because a plain link cannot send headers)
+    const resumeEl = document.getElementById('candidate-resume');
+    if (c.resume) {
+      resumeEl.textContent = '';
+      const link = document.createElement('a');
+      link.textContent = c.resume.name;
+      link.target = '_blank';
+      const token = encodeURIComponent(currentUser.token);
+      // from an application: the file they applied with; otherwise their default resume
+      link.href = c.resume.applicationId
+        ? `/api/applications/${c.resume.applicationId}/resume?token=${token}`
+        : `/api/candidates/${encodeURIComponent(candidateId)}/resume?token=${token}`;
+      resumeEl.appendChild(link);
+
+      // Adila (US-11): show the resume right on the page. Only PDFs can be previewed;
+      // for Word files the download link above is the way to open it.
+      const wrapper = document.getElementById('candidate-resume-preview');
+      wrapper.textContent = '';
+      if (/\.pdf$/i.test(c.resume.name)) {
+        const viewQuery = c.resume.applicationId ? `&application=${c.resume.applicationId}` : '';
+        const frame = document.createElement('iframe');
+        frame.title = 'Resume preview';
+        frame.className = 'resume-frame';
+        frame.src = `/api/candidates/${encodeURIComponent(candidateId)}/resume/view?token=${token}${viewQuery}#view=FitH`;
+        wrapper.appendChild(frame);
+      } else {
+        wrapper.textContent = 'Preview is only available for PDF files. Click the file name to download it.';
+      }
+
+      // only say "default" when it is not the one they applied with
+      if (!c.resume.applicationId) {
+        resumeEl.appendChild(document.createTextNode(' (default resume)'));
+      }
+    }
+
+    messageEl.textContent = '';
+    candidateEl.hidden = false;
+  } catch (error) {
+    messageEl.textContent = 'Could not reach the server. Is it running?';
+  }
+}
+
+loadCandidate();

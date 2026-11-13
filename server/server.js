@@ -109,8 +109,14 @@ app.use('/api/jobs', require('./jobSearch'));
 // Job applications ------------------------------------------------
 app.use('/api/applications', require('./applications'));
 
-// Application analytics dashboard (job seeker) -------------------
+// Application analytics dashboard (job seeker)
 app.use('/api/dashboard', require('./analytics'));
+
+// Notifications + saved jobs (Elsa)
+app.use('/api', require('./notifications').router);
+
+// Adila (US-11): recruiters viewing candidate profiles
+app.use('/api/candidates', require('./candidates'));
 
 // Start of the server, listens on port 
 app.listen(PORT, () => {
