@@ -81,7 +81,12 @@ router.get('/job/:jobId', (req, res) => {
     return res.status(403).json({ error: "You don't have access to this job posting." });
   }
   // Returns all applications for job
-  res.json({ applications: queries.forJob.all(job.id), statuses: STATUSES });
+  const applications = queries.forJob.all(job.id);
+  // Adila (US-11): how many applicants in total and per status, for the counters/tabs
+  const counts = { total: applications.length };
+  STATUSES.forEach(status => { counts[status] = 0; });
+  applications.forEach(app => { counts[app.status] += 1; });
+  res.json({ applications, statuses: STATUSES, counts });
 });
 
 // Change the status of an application (recruiter) ---------------------------------------------
