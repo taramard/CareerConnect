@@ -17,7 +17,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const express = require('express');
-const { createUser, getUserByEmail, createJob, addResume } = require('../db');
+const { createUser, getUserByEmail, createJob, addResume, db } = require('../db');
 const { signToken } = require('../auth');
 
 // Creates test server on random port
@@ -34,9 +34,12 @@ const testFile = 'notifications-test-resume.pdf';
 fs.writeFileSync(path.join(UPLOADS, testFile), '%PDF test');
 test.after(() => {
   server.close();
-  // delete the test resume and every copy made while applying
-  for (const file of fs.readdirSync(UPLOADS)) {
-    if (file === testFile || file.startsWith('application-')) fs.unlinkSync(path.join(UPLOADS, file));
+  // Adila: delete the test resume and ONLY the copies made by this test
+  // (they are listed in the test database). The old version deleted every
+  // "application-" file in uploads, including real resumes of the app.
+  const copies = db.prepare('SELECT resume_file AS file FROM applications').all().map(row => row.file);
+  for (const file of [testFile, ...copies]) {
+    fs.rmSync(path.join(UPLOADS, file), { force: true });
   }
 });
 
