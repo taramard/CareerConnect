@@ -27,7 +27,28 @@ Chat Link or Prompt/Response: https://claude.ai/share/b94c1d3f-8af3-445f-8241-b1
 AI-Suggested Content: Explaining what a project board is, how to create one, the key features of a project board and how to add project members
 Validation: Manually reviewed the AI suggested content and followed the instructions to create a project board
 Decision: Accepted but tuned to follow the requirements needed for our team 
-Reflection:Reflection: The AI taught me what a project board is and how I can set it up and use it to organize the project, by splitting it up into sprints,
+Reflection: The AI taught me what a project board is and how I can set it up and use it to organize the project, by splitting it up into sprints,
             adding team members and also explaining key features that I can use based on the porject needs.
 Responsible Person: Tara Mardasi
 ================================================
+Task ID/Title: Adding Milestones for GitHub Issues
+Purpose of AI Use: GitHub Organization
+Chat Link or Prompt/Response: https://claude.ai/share/e5a042ab-e7b1-47ce-a49e-32ded47175f5
+AI-Suggested Content: Explains what a GitHub Milestones is and how they can be used, how they work and compares them to similar tools
+Validation: Manually reviewed the AI suggested content and followed the instructions to add Milestones to our repo
+Decision: Accepted but tuned to follow the requirements needed for our team 
+Reflection:The AI taught me what a GitHub Milestones is and how I can set it up and use it to organize the project.
+            It explained what a Milestone has, how they work, using them, and comparing them to similar tools.
+Responsible Person: Tara Mardasi
+================================================
+Task ID/Title: US-18: Filter applications received on a posting 
+Purpose of AI Use: Review for PR
+Chat Link or Prompt/Response: https://claude.ai/code/cshk_01Uj5SZBbxtqNu6Y4iH2ukrXJux7Eu7YMq2GTVkAysJHkk
+AI-Suggested Content: The AI explains the changes Adila made for US-11 and how she added my filter (US-18) to the applicant page.
+                      First it explains tthe changes made in commit 1d05d22. Then explains the changes made for US-11 and how Adila implemented 
+                      the new features for the applicant page. Then explains how Adila added my filter feature (US-18) to the new applicants page.
+Validation: Manual review, Unit tests and CI/CD checks. Looked over the changes Adila made, understood them before merging.
+Decision: Accepted. Read over all the changes and merged the PR
+Reflection: Learned about the functionality behind the new feature (US-11) and how US-18 feautre fits into it. The AI did a good
+            job of explaining the code and how it works before i merge the new changes into the main branch.
+Responsible Person: Tara Mardasi
