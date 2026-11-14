@@ -115,3 +115,15 @@ CREATE TABLE IF NOT EXISTS notifications (
   is_read    INTEGER NOT NULL DEFAULT 0, -- 0 = new, 1 = seen
   created_at TEXT    NOT NULL DEFAULT (datetime('now')) -- Year-Month-Day Hour:min:sec
 );
+
+-- Invitations (Adila, US-25) - a recruiter invites a job seeker to interview for one of their jobs.
+-- The job seeker answers from the Notifications tab (pending -> accepted / declined).
+CREATE TABLE IF NOT EXISTS invitations (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  job_id       INTEGER NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+  user_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, -- the invited job seeker
+  recruiter_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  status       TEXT    NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'declined')),
+  created_at   TEXT    NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (job_id, user_id) -- invited only once per job
+);

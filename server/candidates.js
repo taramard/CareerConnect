@@ -12,6 +12,7 @@ const express = require('express');
 const path = require('path');
 const { db, getUserById, listResumes, getJobById } = require('./db');
 const { requireAuth } = require('./auth');
+const { notify } = require('./notifications'); // Adila (US-25): tells the candidate they were invited
 
 const router = express.Router();
 const UPLOADS_DIR = path.join(__dirname, 'uploads');
@@ -46,7 +47,12 @@ const queries = {
     ORDER BY ${NAME_SQL} COLLATE NOCASE
     LIMIT 100`),
   // who already applied to this job (so the list can say "Already applied")
-  applicantsOfJob: db.prepare('SELECT user_id AS userId FROM applications WHERE job_id = ?')
+  applicantsOfJob: db.prepare('SELECT user_id AS userId FROM applications WHERE job_id = ?'),
+
+  // Adila (US-25): invitations to interview (table "invitations")
+  invitationOf: db.prepare('SELECT id, status, created_at AS createdAt FROM invitations WHERE job_id = ? AND user_id = ?'),
+  insertInvitation: db.prepare('INSERT INTO invitations (job_id, user_id, recruiter_id) VALUES (?, ?, ?)'),
+  applicationFor: db.prepare('SELECT id FROM applications WHERE job_id = ? AND user_id = ?')
 };
 
 // Every route here needs a logged-in RECRUITER.
@@ -187,6 +193,69 @@ router.get('/:userId/resume/view', (req, res) => {
   }, err => {
     if (err && !res.headersSent) res.status(404).json({ error: 'Resume file not found.' });
   });
+});
+
+// Adila (US-25): reads ?job= / body jobId and checks the job is one of THIS recruiter's.
+// Sends the error itself and returns null when the answer is no.
+function findOwnJobOr4xx(req, res, rawJobId) {
+  const jobId = Number.parseInt(rawJobId, 10);
+  if (!Number.isInteger(jobId)) {
+    res.status(400).json({ error: 'Choose a job posting.' });
+    return null;
+  }
+  const job = getJobById(jobId);
+  if (!job) {
+    res.status(404).json({ error: 'Job not found.' });
+    return null;
+  }
+  if (job.recruiterId !== req.user.id) {
+    res.status(403).json({ error: "You don't have access to this job posting." });
+    return null;
+  }
+  return job;
+}
+
+// GET /api/candidates/5/invitation?job=3 -> { applied: false, invitation: null | {status} }
+// What the profile page needs to know to show the "Invite to interview" button.
+router.get('/:userId/invitation', (req, res) => {
+  const found = findCandidateOr4xx(req, res);
+  if (!found) return;
+  const job = findOwnJobOr4xx(req, res, req.query.job);
+  if (!job) return;
+
+  res.json({
+    applied: Boolean(queries.applicationFor.get(job.id, found.user.id)),
+    invitation: queries.invitationOf.get(job.id, found.user.id) || null
+  });
+});
+
+// POST /api/candidates/5/invite  { jobId: 3 } -> invites the candidate to interview for that job
+// and sends them a notification. The same candidate can be invited only once per job.
+router.post('/:userId/invite', (req, res) => {
+  const found = findCandidateOr4xx(req, res);
+  if (!found) return;
+  const job = findOwnJobOr4xx(req, res, (req.body || {}).jobId);
+  if (!job) return;
+  const { user } = found;
+
+  if (job.status === 'closed') {
+    return res.status(400).json({ error: 'This job posting is closed.' });
+  }
+  if (queries.applicationFor.get(job.id, user.id)) {
+    return res.status(409).json({ error: 'This candidate already applied to this job.' });
+  }
+  if (!pickResume(user.id)) {
+    return res.status(400).json({ error: 'This candidate has no resume, so they cannot be invited yet.' });
+  }
+  if (queries.invitationOf.get(job.id, user.id)) {
+    return res.status(409).json({ error: 'You already invited this candidate to this job.' });
+  }
+
+  queries.insertInvitation.run(job.id, user.id, req.user.id);
+  // existing notification type 'interview' (shown on the job seeker's Notifications tab)
+  notify(user.id, 'interview', `${job.company} invited you to interview for ${job.title}.`, job.id);
+
+  res.status(201).json({ invitation: queries.invitationOf.get(job.id, user.id) });
 });
 
 module.exports = router;

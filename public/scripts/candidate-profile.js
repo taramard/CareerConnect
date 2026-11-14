@@ -25,6 +25,8 @@ const params = new URLSearchParams(window.location.search);
 const candidateId = params.get('id');
 // set when the recruiter came from an applicant card: show the resume they applied with
 const applicationId = params.get('application');
+// Adila (US-25): set when the recruiter came from Browse candidates, for ONE job posting
+const jobId = params.get('job');
 if (!candidateId) {
   messageEl.textContent = 'No candidate selected.';
   throw new Error('No candidate id');
@@ -109,8 +111,50 @@ async function loadCandidate() {
 
     messageEl.textContent = '';
     candidateEl.hidden = false;
+    if (jobId) loadInvitation();
   } catch (error) {
     messageEl.textContent = 'Could not reach the server. Is it running?';
+  }
+}
+
+// Adila (US-25): "Invite to interview" for the job the recruiter is browsing for.
+// Shows a message if they already applied or were already invited, otherwise a button.
+async function loadInvitation() {
+  const box = document.getElementById('invite-box');
+  try {
+    const response = await fetch(`/api/candidates/${encodeURIComponent(candidateId)}/invitation?job=${encodeURIComponent(jobId)}`, { headers: authHeaders });
+    const data = await response.json();
+    if (!response.ok) return; // nothing to show (the profile itself still works)
+
+    if (data.applied) {
+      box.textContent = 'This candidate already applied to this job.';
+    } else if (data.invitation) {
+      box.textContent = 'Invitation sent.';
+    } else {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn';
+      button.textContent = 'Invite to interview';
+      button.addEventListener('click', () => sendInvitation(button, box));
+      box.appendChild(button);
+    }
+  } catch (error) {
+    // the profile stays usable without the button
+  }
+}
+
+async function sendInvitation(button, box) {
+  button.disabled = true;
+  try {
+    const response = await fetch(`/api/candidates/${encodeURIComponent(candidateId)}/invite`, {
+      method: 'POST',
+      headers: { ...authHeaders, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jobId: Number(jobId) })
+    });
+    const data = await response.json();
+    box.textContent = response.ok ? 'Invitation sent. The candidate was notified.' : (data.error || 'Could not send the invitation.');
+  } catch (error) {
+    box.textContent = 'Could not reach the server. Is it running?';
   }
 }
 

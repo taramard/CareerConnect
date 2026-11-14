@@ -705,3 +705,18 @@ footer {
   .status-bars li { grid-template-columns: 90px 1fr 60px; }
   .week-label { font-size: 0.65rem; }
 }
+
+
+/* Adila (US-25): "Invite to interview" box on the candidate profile */
+#invite-box {
+  max-width: 500px;
+  margin: 16px auto 28px;
+  text-align: center;
+  color: #3a3033;
+}
+
+#invite-box button {
+  padding: 10px 24px;
+  font-size: 16px;
+  font-weight: 600;
+}
