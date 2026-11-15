@@ -129,7 +129,7 @@ async function loadInvitation() {
     if (data.applied) {
       box.textContent = 'This candidate already applied to this job.';
     } else if (data.invitation) {
-      box.textContent = 'Invitation sent.';
+      box.textContent = data.invitation.status === 'declined' ? 'Invitation declined.' : 'Invitation sent.';
     } else {
       const button = document.createElement('button');
       button.type = 'button';
