@@ -100,3 +100,109 @@ Decision: Accepted
 Reflection: AI assistance helped me understand the different ways application analytics can be implemented and the differences between frontend and backend data processing. Comparing the three approaches made it easier to identify which solution would be most appropriate for our project. I learned that backend aggregation provides better separation of responsibilities and avoids sending unnecessary application data to the frontend. This also helped me understand how database queries, API endpoints, and frontend components work together to produce an analytics dashboard.
 
 Responsible Person: Amreen
+...........................
+
+Task ID/Title: Application Analytics Dashboard – Database Structure
+
+Purpose of AI Use: To understand how to organize application data in the database to support application history, status tracking, and analytics.
+
+Prompt: "What database tables and relationships would be needed to track a job seeker's applications, including their application status and the history of status changes?"
+
+AI-Suggested Content: The AI suggested using an `applications` table containing fields such as application ID, user ID, job ID, status, applied date, and updated date. It also recommended creating an additional `application_status_history` table to record changes made to an application's status over time. This would allow the system to maintain a timeline of application progress, such as Applied, Under Review, Interview, and Rejected.
+
+Validation: I reviewed the suggested database structure and compared it with the existing application model and database organization in our project. I considered whether the suggested fields and relationships would support the dashboard's requirements without duplicating existing information.
+
+Decision: Accepted with modifications
+
+Reflection: AI assistance helped me understand the importance of database organization when developing an analytics feature. I learned that storing application information separately from status history can make it easier to track changes and generate more detailed statistics. It also helped me understand how database relationships support backend functionality.
+
+Responsible Person: Amreen
+
+............................
+
+Task ID/Title: Application Analytics Dashboard – API Endpoint Design
+
+Purpose of AI Use: To understand how to create backend API endpoints that retrieve application history and provide the frontend with the information required to display analytics.
+
+Prompt: "What API endpoints should I create for an Application Analytics Dashboard that displays application history, application status breakdowns, total applications, and applications submitted over time?"
+
+AI-Suggested Content: The AI suggested creating separate API endpoints for different dashboard functionalities, including:
+
+- `GET /api/analytics/summary` to retrieve overall application statistics.
+- `GET /api/analytics/status-breakdown` to retrieve the number of applications grouped by status.
+- `GET /api/analytics/activity` to retrieve application activity over a selected period.
+- `GET /api/applications` to retrieve the user's application history, with optional filters.
+
+It also explained that each endpoint should return structured JSON data so that the frontend can easily display the information using summary cards, charts, and tables.
+
+Validation: I reviewed the suggested endpoints and considered how they would fit into the existing backend structure. I checked that each endpoint corresponded to one of the dashboard's required functionalities and that the returned information would be useful to the frontend.
+
+Decision: Accepted with modifications
+
+Reflection: The AI assistance helped me understand how to divide backend functionality into separate API endpoints. I learned that organizing endpoints according to their responsibilities makes the backend easier to maintain and allows the frontend to request only the information it needs. This also improved my understanding of communication between the frontend and backend.
+
+Responsible Person: Amreen
+
+...........................
+
+Task ID/Title: Application Analytics Dashboard – Application Status Aggregation
+
+Purpose of AI Use: To understand how to calculate application statistics by grouping application records according to their current status.
+
+Prompt: "How can I calculate the total number of applications for each status, such as pending, interview, rejected, and accepted, using SQL or backend JavaScript?"
+
+AI-Suggested Content: The AI explained that application records could be grouped according to their status using SQL's `GROUP BY` and `COUNT()` functions. It provided an example query that retrieves the number of applications for each status while filtering records by the authenticated user's ID.
+
+It also demonstrated how JavaScript's `reduce()` function could be used to calculate status counts if the application records were retrieved and processed in the frontend or backend.
+
+Validation: I reviewed the suggested SQL query and JavaScript example to understand how the application records would be grouped and counted. I considered different application statuses and checked that the calculations would be based on the correct user's application records.
+
+Decision: Accepted
+
+Reflection: AI assistance helped me understand how database aggregation works and how it can be used to generate meaningful statistics. I learned the difference between calculating statistics directly in SQL and processing application records using JavaScript. This helped me understand why performing aggregation in the backend can reduce unnecessary data transfer and keep the analytics logic separate from the frontend.
+
+Responsible Person: Amreen
+
+..........................
+
+Task ID/Title: Application Analytics Dashboard – Job Search Activity Metrics
+
+Purpose of AI Use: To explore how to track the number of applications submitted over time and prepare the data required for activity charts.
+
+Prompt: "How can I calculate the number of job applications submitted per week or month so that I can display job-search activity in a dashboard?"
+
+AI-Suggested Content: The AI suggested grouping application records according to their submission dates using the `applied_at` field. It explained how SQL date functions, such as `DATE_TRUNC()`, could group applications into weekly or monthly intervals. It also suggested creating an API endpoint that accepts parameters for the selected date range and interval.
+
+The AI further recommended returning the grouped results in chronological order so that the frontend could use the data to generate a line chart or bar chart showing application activity over time.
+
+Validation: I reviewed the suggested date-grouping approach and considered how it would work with the application's submission date field. I also considered different date ranges, such as the last 30 days, 90 days, or one year, and how the backend could provide the corresponding data to the frontend.
+
+Decision: Accepted with modifications
+
+Reflection: AI assistance helped me understand how dates can be used to generate activity metrics from database records. I learned how grouping applications by week or month can reveal job-search activity patterns. This also helped me understand how backend data can be structured to support visual representations in the frontend.
+
+Responsible Person: Amreen
+
+...........................
+
+Task ID/Title: Application Analytics Dashboard – Backend Validation and Security
+
+Purpose of AI Use: To identify important considerations when implementing and testing the analytics dashboard, particularly regarding user data security, empty application records, and accurate statistical results.
+
+Prompt: "What should I consider when testing an Application Analytics Dashboard backend? How can I make sure users only see their own application information and that the dashboard handles users with no applications?"
+
+AI-Suggested Content: The AI recommended several considerations for backend implementation:
+
+- User authentication and authorization: Always retrieve application records using the authenticated user's ID rather than trusting a user ID supplied by the frontend.
+- Empty states: Ensure that users with no applications receive valid responses and that the dashboard does not break when there is no data to display.
+- Consistent status values: Use standardized application statuses, such as pending, interview, rejected, accepted, and withdrawn.
+- Testing: Create sample application records and verify that the analytics endpoints return the correct totals and status breakdowns.
+- Date handling: Ensure that weekly and monthly activity statistics are grouped and displayed consistently.
+
+Validation: I reviewed the suggested security and testing considerations against the dashboard requirements. I considered scenarios involving users with different application records, users with no applications, and applications with different statuses. I also reviewed the importance of filtering database queries according to the authenticated user.
+
+Decision: Accepted
+
+Reflection: AI assistance helped me recognize that backend development involves more than simply retrieving and displaying information. Security, data accuracy, and handling unusual scenarios are equally important. I learned why backend endpoints must restrict access to the authenticated user's records and why testing with different datasets is necessary to ensure reliable analytics.
+
+Responsible Person: Amreen
