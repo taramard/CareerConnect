@@ -29,3 +29,31 @@ Sprint 2
 **Decision:** Reviewed different soltuion and chose the best one based on the project and my abilities
 **Reflection:** Understood how to seperate the name into two parts and select the initial letters
 
+------------------------------------------------------------------------------------------
+Sprint 3
+**Task ID/Title:** Resume-api folder files
+**Purpose of AI Use:** Figuring out how to use promp injection and groc API to implement the AI resume feedback feature
+**Chat Link or Prompt/Response:** https://claude.ai/share/24aac94d-473c-4ede-8cc4-d6561d9f2ab4
+**AI-Suggested Content:** How to use API keys, Python libraries and promp injection to complete the task
+**Validation:** Reviewed and tested on November 13th
+**Decision:** Reviewed different solutions and used the best one based on the project needs and time limit
+**Reflection:** Understood how to use APIs and promp injection for OpenAI
+**Responsible Person** Donya
+
+**Task ID/Title:** Resume feedback API PR fixes
+**Purpose of AI Use:** Fixing the AI PR problems
+**Chat Link or Prompt/Response:** https://claude.ai/share/c4a42981-b1aa-47af-b747-0e4abffe80ac
+**AI-Suggested Content:** How to fix the API PR problems based on the reviewers feedback
+**Validation:** Reviewed and tested on November 13th
+**Decision:** Reviewed different solutions and used the best one based on the project needs and personal abilities
+**Reflection:** Understood the PR problems and how to fix them
+**Responsible Person** Donya
+
+**Task ID/Title:** Unit tests for resume feedback
+**Purpose of AI Use:** Creating the Unit test for AI resume feedback feature
+**Chat Link or Prompt/Response:** https://claude.ai/share/ce0c71ca-96ce-49c7-b45d-3550c5444914
+**AI-Suggested Content:** Explain how to create the unit test and how to implement it
+**Validation:** Reviewed and tested on November 16th
+**Decision:** Fixed the unit test provided after it failed one of the tests
+**Reflection:** Understood unit tests and how to write, fix and implement them
+**Responsible Person** Donya
