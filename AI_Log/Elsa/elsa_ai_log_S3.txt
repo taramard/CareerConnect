@@ -21,9 +21,12 @@ Responsible Person: Elsa
 ================================================
 Task ID/Title: US-21: Bell icon and navigation icons
 Purpose of AI Use: To replace the notifications tab with a bell image that alerts for unread notifications. 
-Prompt: "Change the notification name on the navigation bar to the attached png image of a bell. Also state which files were modified and where." + added later to replace the profile and dashboard with images but scratched the idea because it looked messy.
-AI-Suggested Content: It added the bell.png to the navigation bar and stated where exactly it modified the code. It gave me css to size it to scale, and included the tiny red dot that appears when there is an unread count. 
-Validation: I checked through all the code and noted where it modified. I looked into the mechanics of the red dot for notifications to make sure I understood how it worked. I moved some of the css and html around to better fit the format I wanted.
+Prompt: "Change the notification name on the navigation bar to the attached png image of a bell. Also state 
+which files were modified and where." + added later to replace the profile and dashboard with images but scratched the idea because it looked messy.
+AI-Suggested Content: It added the bell.png to the navigation bar and stated where exactly it modified the code. 
+It gave me css to size it to scale, and included the tiny red dot that appears when there is an unread count. 
+Validation: I checked through all the code and noted where it modified. I looked into the mechanics of the red dot 
+for notifications to make sure I understood how it worked. I moved some of the css and html around to better fit the format I wanted.
 Decision: Modified before use 
 Reflection: It taught me how to display an attribute (red dot) that is attached to an image, and how to change it. 
 Responsible Person: Elsa
@@ -32,9 +35,13 @@ Responsible Person: Elsa
 ================================================
 Task ID/Title: US-21: Fixing errors in my branch
 Purpose of AI Use: to find out why my notifications aren't working.
-Prompt: "Here is the folder for my feature. (attached folder with my branch) Find the errors and missing parts could you display what the code looks like as a blurb."
-AI-Suggested Content: It found 10 problems in my feature branch. There were 3 missing commas from where I added the deadline element to the job postings. There was missing deadline field from the htmls and it stated that I was missing a new applicant notification. It showed me the before and after changes in the code with the exact line and file names for me to check.
-Validation: I went and fixed the typos, and ran through the implementation of the new applicant notification before including it in my code. I ran the feature and tested it with each of the acceptance criteria to make sure I wasn't missing anything. 
+Prompt: "Here is the folder for my feature. (attached folder with my branch) Find the errors and missing parts 
+could you display what the code looks like as a blurb."
+AI-Suggested Content: It found 10 problems in my feature branch. There were 3 missing commas from where I added 
+the deadline element to the job postings. There was missing deadline field from the htmls and it stated that I was 
+missing a new applicant notification. It showed me the before and after changes in the code with the exact line and file names for me to check.
+Validation: I went and fixed the typos, and ran through the implementation of the new applicant notification before 
+including it in my code. I ran the feature and tested it with each of the acceptance criteria to make sure I wasn't missing anything. 
 Decision: Modified before use
 Reflection: I need to run my code more frequently between changes to ensure it's running before moving it to my branch.
 Responsible Person: Elsa
@@ -44,21 +51,34 @@ Responsible Person: Elsa
 Task ID/Title: US-21: Lost notification work on main
 Purpose of AI Use: To check whether my notification files uploaded correctly.
 Prompt: "Did I upload everything correctly for the notifications/deadlines? If there is something missing, tell me which file."
-AI-Suggested Content: It found that my upload was missing my changes, and that it was an unchanged version with less modifications. It suggested I modify my copy of jobSearch.js as to not have a merge conflict with another one of my partners parts. It then provided the suggested edits to be made to my code.
-Validation: I checked that it was indeed the wrong file uploaded and changed it with my new copy. I checked on github with my newer version and it said that there would be no conflict, and just to check the code before pushing. I made sure our parts didn't overlap and then merged my code with no issues.
+AI-Suggested Content: It found that my upload was missing my changes, and that it was an unchanged version with less 
+modifications. It suggested I modify my copy of jobSearch.js as to not have a merge conflict with another one of my 
+partners parts. It then provided the suggested edits to be made to my code.
+Validation: I checked that it was indeed the wrong file uploaded and changed it with my new copy. I checked on github 
+with my newer version and it said that there would be no conflict, and just to check the code before pushing. I made 
+sure our parts didn't overlap and then merged my code with no issues.
 Decision: Modified before use
-Reflection: If I hadn't checked I would've overwritten my teamates work with an older file. Now I triple check to make sure I have the correct file before pushing my changes.
+Reflection: If I hadn't checked I would've overwritten my teamates work with an older file. Now I triple check to make 
+sure I have the correct file before pushing my changes.
 Responsible Person: Elsa
 ================================================
 
 ================================================
 Task ID/Title: US-21: Merging my branch to main
 Purpose of AI Use: To check whether my pull request would merge properly.
-Prompt: "(included folder of my branch and of the current main) My branch is 28 commits ahead and 7 commits behind main... There is an accidental merge of one of my parts, just ignore that. (I had added something to main instead of my branch so in the folder it looked like a part was missing) But is my merge gonna break something?"
-AI-Suggested Content: It said main was broken because of my partial merge from before, therefore failing the tests, and that my merge would help it from breaking. It did this by doing a trial merge where there were 2 conflicts found. In job_details there were two versions, and it said that my version included a different interpreation of my teammates changes as well as my new ones. And in the CSS it said that both additions should be kept. 
-Validation: I went to my pull request and checked where the merge conflicts were. I read through the changes and chose the changes that wouldn't break the code according to the AIs advice. When it was resolved I ran the code and it passed all it's tests and every page loaded properly.
+Prompt: "(included folder of my branch and of the current main) My branch is 28 commits ahead and 7 commits behind main... 
+There is an accidental merge of one of my parts, just ignore that. (I had added something to main instead of my branch so in 
+the folder it looked like a part was missing) But is my merge gonna break something?"
+AI-Suggested Content: It said main was broken because of my partial merge from before, therefore failing the tests, and that 
+my merge would help it from breaking. It did this by doing a trial merge where there were 2 conflicts found. In job_details 
+there were two versions, and it said that my version included a different interpreation of my teammates changes as well as 
+my new ones. And in the CSS it said that both additions should be kept. 
+Validation: I went to my pull request and checked where the merge conflicts were. I read through the changes and chose the 
+changes that wouldn't break the code according to the AIs advice. When it was resolved I ran the code and it passed all 
+it's tests and every page loaded properly.
 Decision: Accepted
-Reflection: I was worried the merge would break things when I was the merge conflict appear on my pull request. Using AI to run trial merges helped pin point exactly where I needed to fix.
+Reflection: I was worried the merge would break things when I was the merge conflict appear on my pull request. Using AI to 
+run trial merges helped pin point exactly where I needed to fix.
 Responsible Person: Elsa
 ================================================
 
