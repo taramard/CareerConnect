@@ -1,11 +1,20 @@
 ================================================
 Task ID/Title: US-10: Help with Choosing and AI feature
 Purpose of AI Use: To compare 4 AI features and determine which would be the easiest/most achievable in one sprint.
-Prompt: "We need to include an AI feature in the next sprint... veto what will be the easiest or something you suggest would be better: Resume Optimization, Cover Letter Generator, Interviewing Prep, Applicant filter."
-AI-Suggested Content: Ranked them based on diffidculty. Interview prep was the easiest since it's similar to a chatbot. Resume optimization was the best fit since it uses our reume uploads, and recommended to be paired with the cover letter generator for more complexity. The applicant filter was dropped because of potential biases.
-Validation: I hadn't considered the bias of AI with the applicant filtering, especially if someone were to inject code into their resume to have it sorted higher. The resume optimization was what our group was leaning towards, and the implementation seemed simpler than the others. 
+Prompt: "We need to include an AI feature in the next sprint... veto what will be the easiest or 
+something you suggest would be better: Resume Optimization, Cover Letter Generator, Interviewing Prep,
+Applicant filter."
+AI-Suggested Content: Ranked them based on diffidculty. Interview prep was the easiest since it's 
+similar to a chatbot. Resume optimization was the best fit since it uses our reume uploads, and 
+recommended to be paired with the cover letter generator for more complexity. The applicant filter was 
+dropped because of potential biases.
+Validation: I hadn't considered the bias of AI with the applicant filtering, especially if someone 
+were to inject code into their resume to have it sorted higher. The resume optimization was what our
+group was leaning towards, and the implementation seemed simpler than the others. 
 Decision: Accepted
-Reflection: Comparing the options helped me pick a feature that would be achievable in one sprint. It's hard to imagine the entire scope of the feature before impleting, so it saved time that could've been wasted on something unachievable.
+Reflection: Comparing the options helped me pick a feature that would be achievable in one sprint. 
+It's hard to imagine the entire scope of the feature before impleting, so it saved time that could've
+been wasted on something unachievable.
 Responsible Person: Elsa
 ================================================
 
