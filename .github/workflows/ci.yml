@@ -40,6 +40,14 @@ jobs:
             echo "Checking $file"
             node --check "$file"
           done
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install resume API dependencies
+        run: pip install -r server/resume-api/requirements.txt
       
       - name: Run unit tests
         working-directory: server

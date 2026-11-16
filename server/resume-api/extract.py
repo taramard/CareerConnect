@@ -3,9 +3,12 @@ from docx import Document
 
 def extract_pdf(file_stream):
     text = ""
-    with pdfplumber.open(file_stream) as pdf:
-        for page in pdf.pages:
-            text += (page.extract_text() or "") + "\n"
+    try:
+        with pdfplumber.open(file_stream) as pdf:
+            for page in pdf.pages:
+                text += (page.extract_text() or "") + "\n"
+    except Exception:
+        raise ValueError("Couldn't read that PDF. Is the file damaged?")
     return text
 
 def extract_docx(file_stream):
