@@ -14,3 +14,9 @@ Elsa:
 
 
 Tara:
+- Posting management filter feature (US-18)
+- Front end of application analytics + Unit test for this feature (US-19)
+- Front end of History Dashboard + Unit test for this feature (US-20)
+- Github and Repo Organization
+- Sprint Planning
+
