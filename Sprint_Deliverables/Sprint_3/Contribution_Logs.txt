@@ -3,6 +3,7 @@ Adila:
 - View a candidate's profile and resume as a recruiter, following the profile visibility rules, and applicant counters per status. (US-11)
 - "About me" description on the job seeker profile. (US-23)
 - Browse and search candidates for a job posting, invite them to interview, and let them accept or decline (the recruiter is notified). (US-25)
+- Updated CI pipeline
 
 Amreen:
 
