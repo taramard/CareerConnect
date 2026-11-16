@@ -98,8 +98,20 @@ npm install
 
 
 ### 3. Run the Application
-Make sure both terminals are inside the `server` folder (`cd server` if needed).
-This project runs across **two terminals**:
+This project runs across **three terminals**: main site, resume server, and AI feedback backend.
+Make sure the terminals are inside the `server` folder (`cd server` if needed).
+
+**One-time setup for the AI backend** (only needed the first time):
+1. Get a free API key at https://console.groq.com/keys. It is only shown once, so copy it right away.
+2. Inside the `server/resume-api` folder, create a file named `.env` containing:
+   ```
+   GROQ_API_KEY=your_key_here
+   ```
+   Never commit this file or share your key!
+3. Install the Python packages (from inside `server/resume-api`):
+   ```bash
+   pip install flask flask-cors pdfplumber groq python-dotenv python-docx
+   ```
 
 **Terminal 1:**
 ```bash
@@ -109,6 +121,11 @@ npm start
 **Terminal 2** (separate terminal window/tab):
 ```bash
 npm run start:resume
+```
+
+**Terminal 3** (separate terminal window/tab, inside the `server/resume-api` folder):
+```bash
+python app.py
 ```
 
 Then open your browser and go to:
