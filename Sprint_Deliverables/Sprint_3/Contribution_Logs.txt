@@ -8,6 +8,11 @@ Amreen:
 
 
 Donya:
+- Backend development of AI-Powered Resume Feedback (US-10)
+- Groq API integration and resume text extraction (PDF/DOCX)
+- Prompt engineering and prompt injection protection
+- Unit testing and debugging for AI Resume Feedback
+- Meeting Minutes
 
 
 Elsa:
