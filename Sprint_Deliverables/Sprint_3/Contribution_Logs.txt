@@ -11,7 +11,10 @@ Donya:
 
 
 Elsa:
-
+- Notifications and reminders: status updates, application deadlines for saved jobs, new applicants, expriring postings. With a unit test, testing for each type. (US-21)
+- Application deadline field for job postings and saved jobs to get reminders (US-21)
+- Frontend for the AI resume feedback. (US-10)
+- Sprint Report and updated README file
 
 Tara:
 - Posting management filter feature (US-18)
