@@ -19,7 +19,7 @@ Decision: Used the function as suggested.
 
 Reflection: Text has to be cleaned the same way on both sides before it is compared, and small details like capital letters can silently break a filter. The AI’s explanation was useful, but I still had to check where the code must be used myself.
 
-
+..................
 
 Task: Find out why the job search showed no results.
 
@@ -34,5 +34,69 @@ Validation: Checked the database with a one-line command, which returned { n: 12
 Decision: Used a file for sample data and renamed a variable in jobs.js. Stopped the old server before restarting.
 
 Reflection: An empty database looks exactly like broken code, so check the data before the code. Also, restart the server after changing backend files, because the old copy keeps running the old code.
+
+Responsible Person: Amreen
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SPRINT 3:
+
+Task ID/Title: Git Commit and Push – Committing Changes to GitHub
+
+Purpose of AI Use: To provide step-by-step guidance on how to commit changes to a GitHub repository using Git commands in PowerShell.
+
+Prompt: "How do I commit my changes to my existing GitHub branch and push them to the repository?"
+
+AI-Suggested Content: It provided instructions on how to check modified files using `git status`, stage changes using `git add .`, commit changes with a descriptive commit message using `git commit -m`, and verify the commit using `git log -1 --oneline`. It also explained how to push the committed changes to GitHub using `git push` and clarified the difference between pushing changes to an existing branch and merging changes into the main branch.
+
+Validation: I followed the suggested commands in PowerShell and checked the Git status to ensure my changes were staged correctly. I also verified that the commit was created successfully before pushing my changes to the GitHub repository.
+
+Decision: Accepted
+
+Reflection: The AI assistance helped me understand the Git workflow and the difference between staging, committing, and pushing changes. It also clarified how to work with an existing branch without accidentally pushing changes directly to the main branch. This made it easier to manage my contributions and collaborate with my team through GitHub.
+
+Responsible Person: Amreen
+
+...........................
+
+Task ID/Title: Application Analytics and History Dashboard – Backend Development
+
+Purpose of AI Use: To provide guidance and explanations for implementing the backend functionality of the Application Analytics and History Dashboard, allowing job seekers to view their application history, application status breakdown, and job-search activity metrics.
+
+Prompt: "How can I implement the backend functionality for an Application Analytics and History Dashboard that retrieves a job seeker's application history, calculates the number of applications in each status (pending, interview, rejected, offered, etc.), and tracks the number of applications submitted over time?"
+
+AI-Suggested Content: The AI provided guidance on how to structure the backend functionality to retrieve application records associated with a specific job seeker. It explained how to query the database for application information, organize applications according to their statuses, and calculate statistics such as the total number of applications submitted. It also suggested grouping application records by date to generate job-search activity metrics and providing the frontend with structured data through backend API endpoints.
+
+Validation: I reviewed the AI-generated suggestions and compared them with the existing project structure, database organization, and application model. I checked that the proposed backend logic was consistent with the project's existing implementation and requirements. I also tested the functionality to verify that application records and statistics were retrieved and calculated correctly.
+
+Decision: Accepted with modifications
+
+Reflection: AI assistance helped me better understand how to approach backend development for the analytics dashboard. It provided useful guidance on retrieving application data, organizing records by status, and calculating statistics that could be displayed on the frontend. I used this guidance as a reference while implementing and adapting the functionality to fit our team's existing codebase. This helped me understand how backend logic processes database information and provides meaningful data to the frontend.
+
+Responsible Person: Amreen
+
+...........................
+
+Task ID/Title: Application Analytics and History Dashboard – Backend Implementation Approach
+
+Purpose of AI Use: To explore different approaches for implementing the Application Analytics and History Dashboard and understand the backend development process, including data retrieval, status aggregation, and activity tracking.
+
+Prompt: "How would you go about implementing the Application Analytics and History Dashboard? Can you give me examples and a few routes on how this can be done? Also, create a comparison table showing the pros, cons, and implementation pathway for each approach."
+
+AI-Suggested Content: The AI suggested three possible approaches for implementing the dashboard:
+
+1. Route A – Client-side aggregation: 
+    Retrieve the user's applications through an API endpoint and calculate application status counts and activity metrics directly in the frontend using              JavaScript.
+2. Route B – Backend aggregation endpoints: 
+    Perform calculations and grouping directly in the database and return structured JSON data through dedicated API endpoints. Suggested endpoints included          application history, status breakdown, activity over time, and summary statistics.
+3. Route C – Event-based or pre-computed statistics:
+    Introduce an application status history table to track status changes and calculate more advanced metrics, such as average response time and application          conversion rates.
+
+The AI also provided a comparison of the three approaches based on implementation effort, advantages, disadvantages, scalability, and suitability for the project. It recommended starting with Route B because it provides a good balance between maintainability, scalability, and development effort. Route C could be added later as an extension.
+
+Validation: I reviewed the three suggested approaches and compared their implementation pathways, advantages, and disadvantages. I considered the complexity of each approach, the project's requirements, and the available development time. I also reviewed the suggested database queries, API endpoint examples, and implementation steps to understand how the backend would communicate with the frontend.
+
+Decision: Accepted
+
+Reflection: AI assistance helped me understand the different ways application analytics can be implemented and the differences between frontend and backend data processing. Comparing the three approaches made it easier to identify which solution would be most appropriate for our project. I learned that backend aggregation provides better separation of responsibilities and avoids sending unnecessary application data to the frontend. This also helped me understand how database queries, API endpoints, and frontend components work together to produce an analytics dashboard.
 
 Responsible Person: Amreen
