@@ -118,38 +118,42 @@ Next Meeting
 - Continue working on the assigned Sprint 3 features and responsibilities.
 
 --------------------------------------------------------------------------------------------------
+Thursday 12th of November, 2026
 
-Monday the 16th of November, 2026
+Meeting Run Time: 16h15 - 17h15 
+Attendance: Adila, Amreen, Donya, Elsa, Tara. (5/5)
 
-Meeting Run Time: 14h00 - 14h25  
-Attendance: Adila, Amreen, Donya, Tara. (4/5)
+Goals
+- Review Sprint 3 task distribution and progress.
+- Discuss the implementation of the AI-Powered Resume Feedback feature.
+- Discuss the original project feature and testing requirements.
 
-Goals:
-- Reviewing Sprint 3 Deliverables
-  = Going over the features implemented during Sprint 3.
-  = Identifying features that require improvements or further work.
-- Beginning the planning for Sprint 4.
+Discussions and Decisions Made
 
-Decisions Made:
-- Reviewed Implemented Features:
-  = Went through the features completed during Sprint 3.
-  = Discussed which features need improvements and further development.
-- Assigned Responsibilities:
-  = Decided who would be responsible for meeting minutes, sprint planning, and the sprint report.
-- Sprint 4 Planning:
-  = Discussed the distribution of tasks for Sprint 4.
+- History Dashboard:
+  = Amreen worked on the backend, while Tara developed the frontend and necessary HTML to properly display the information.
 
-Tasks: 
-- Amreen: Meeting minutes + Add Recommended and/or all jobs on the main page 
-- Tara: sprint  planning + Reorganizing the repo 
-- Adila: Adding the option for a profile picture 
-- Donya: Email the TA to ask if it is 2 Gen-AI features or 1 AI feature + 1 original feature that are required for sprint 4.
-- Elsa: 
+- GitHub Project Board:
+  = Tara worked on the Sprint milestones and GitHub project board.
 
-* Everyone will work on the Unit Tests for each features they worked on in Sprint 1-2
-* Send the US/Features worked on to Tara so she can work on the repo and send tasks
+- CI Pipeline:
+  = Adila will worked on the CI pipeline.
 
-Next Meeting (during the lab time):
-- Review the Sprint 4 descriptions and identify the features/tasks that need to be worked on.
-- Divide the Sprint 4 tasks among group members if any additional tasks are added other than the current ones.
-- Establish priorities and finalize the work distribution for Sprint 4.
+- AI-Powered Resume Feedback:
+  = Donya and Elsa will work on the AI implementation.
+  = Discussed using the Groq API for AI feedback and Node.js libraries for extracting resume text.
+  = Considered using PDF parsing tools for PDF files and Mammoth for DOCX files.
+  = The AI feedback section will be added below the resume upload section at the bottom of the profile page.
+  = A new User Story will be created for the AI feature, and existing User Stories will be renamed where necessary.
+
+- Original Feature and Testing:
+  = Discussed implementing privacy settings that allow users to control who can view their information.
+  = Agreed that each new feature must have corresponding unit tests.
+
+- Task Updates:
+  = Donya will prepare meeting minutes and work on API integration.
+  = The team agreed to provide a progress update on Saturday.
+
+ Next Meeting
+- Review progress on the AI feature and privacy settings.
+- Review unit tests and update the GitHub project board.
