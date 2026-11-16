@@ -385,7 +385,7 @@ footer{
 .applicant-counters { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .applicant-counter {
   flex: 1 1 80px; padding: 8px 10px; text-align: center;
-  background: #faf6f6; border: 1px solid #e7dcdc; border-radius: 8px;
+  background: var(--card-bg); border: 1px solid var(--border-soft); border-radius: 12px;
 }
 .applicant-counter strong { display: block; font-size: 1.3rem; }
 .applicant-counter span { font-size: 0.8rem; color: #7a6a6e; }
@@ -718,5 +718,17 @@ footer {
 #invite-box button {
   padding: 10px 24px;
   font-size: 16px;
+  font-weight: 600;
+}
+
+/* Adila (US-25): Accept / Decline under an interview invitation notification */
+.invitation-answer {
+  margin: 12px 0 0;
+}
+
+.invitation-answer button {
+  margin-right: 8px;
+  padding: 8px 18px;
+  font-size: 15px;
   font-weight: 600;
 }
