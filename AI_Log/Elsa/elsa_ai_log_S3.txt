@@ -22,7 +22,8 @@ Responsible Person: Elsa
 Task ID/Title: US-21: Bell icon and navigation icons
 Purpose of AI Use: To replace the notifications tab with a bell image that alerts for unread notifications. 
 Prompt: "Change the notification name on the navigation bar to the attached png image of a bell. Also state 
-which files were modified and where." + added later to replace the profile and dashboard with images but scratched the idea because it looked messy.
+which files were modified and where." + added later to replace the profile and dashboard with images but scratched 
+the idea because it looked messy.
 AI-Suggested Content: It added the bell.png to the navigation bar and stated where exactly it modified the code. 
 It gave me css to size it to scale, and included the tiny red dot that appears when there is an unread count. 
 Validation: I checked through all the code and noted where it modified. I looked into the mechanics of the red dot 
@@ -39,7 +40,8 @@ Prompt: "Here is the folder for my feature. (attached folder with my branch) Fin
 could you display what the code looks like as a blurb."
 AI-Suggested Content: It found 10 problems in my feature branch. There were 3 missing commas from where I added 
 the deadline element to the job postings. There was missing deadline field from the htmls and it stated that I was 
-missing a new applicant notification. It showed me the before and after changes in the code with the exact line and file names for me to check.
+missing a new applicant notification. It showed me the before and after changes in the code with the exact line and 
+file names for me to check.
 Validation: I went and fixed the typos, and ran through the implementation of the new applicant notification before 
 including it in my code. I ran the feature and tested it with each of the acceptance criteria to make sure I wasn't missing anything. 
 Decision: Modified before use
@@ -83,24 +85,47 @@ Responsible Person: Elsa
 ================================================
 
 ================================================
-Task ID/Title:
-Purpose of AI Use:
-Prompt:
-AI-Suggested Content:
-Validation:
-Decision: Accepted / Modified before use / Rejected
-Reflection:
+Task ID/Title: US-10: Understand the AI feedback backend
+Purpose of AI Use: To understand how the ai feedback works so that I can create a frontend page to match. 
+Prompt: "Explain how the AI feedback backend works including what information is needed for the frontend. Make it understandable 
+and clear how everything is connect and how to run it."
+AI-Suggested Content: It explained how the flask backend was set up and the communication with the AI model. It told me how to 
+get an API key and how to set it up in the .env and how it would run with the python files. It returned suggestions for a 
+frontend page and how to connect it.
+Validation: Just read through and asked it to go into detail on the more confusing parts. I looked over the frontend it generated 
+and scraped it since it wanted to make a separate page and my plan was to include it on the profile. The frontend code however had 
+some useful parts that I used into my own implementation of the feedback page. 
+Decision: Modified before use
+Reflection: Helped me understand what I was working with before creating a frontend. It's suggested page helped show me what needed 
+to be sent and received from either side. 
 Responsible Person: Elsa
 ================================================
 
 ================================================
-Task ID/Title:
-Purpose of AI Use:
-Prompt:
-AI-Suggested Content:
-Validation:
-Decision: Accepted / Modified before use / Rejected
-Reflection:
+Task ID/Title: US-10: US-10: How to run the servers
+Purpose of AI Use: To figure out what command needs to be run in the terminal for the AI service to start. 
+Prompt: "How do I start the AI feature? what do I need to run in the terminals?"
+AI-Suggested Content: It explained the basic server start and resume server start that we already have on our readme.md. It then 
+explained the commands to access and run the AI feedback feature. It explained the lines and what each of them does to start the AI service.
+Validation: I tried out the instructions in the terminal and checked to make sure the server started. I then tested the AI feature 
+with the new frontend, and it worked. 
+Decision: Accepted
+Reflection: I learned that the feature needs to run on it's own seperate terminal. 
+Responsible Person: Elsa
+================================================
+
+================================================
+Task ID/Title: US-21: Unit test
+Purpose of AI Use: To help create a unit test for notifications and reminders.
+Prompt: "Create a unit test for my notifications and reminder feature. I need it to cover all functionality for the different 
+notification types and user types. (attached notificaiton branch and example template from documents)"
+AI-Suggested Content: It suggested test cases for the different notification types according to each user. This included the 
+application statuses, deadline reminders, new applicants, and expiring job postings. It tests for logged in vs non logged in users. 
+Validation: I reviewed each test and checked the results to make sure the notifications were giving the expected results when 
+I ran the tests manually. 
+Decision: Accepted
+Reflection: It helped me compare and contrast running the tests manually vs how to set up and automatic test. (it ended up having 
+a conflict later with another unit test but was resolved right after)
 Responsible Person: Elsa
 ================================================
 
