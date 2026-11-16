@@ -175,21 +175,28 @@ router.get('/:userId/resume', (req, res) => {
   res.download(path.join(UPLOADS_DIR, resume.storedName), resume.originalName);
 });
 
-// GET /api/candidates/5/resume/view?application=12 -> the PDF shown INSIDE the page
+// GET /api/candidates/5/resume/view?application=12 -> the resume shown INSIDE the page
 // (the download route above forces a download, so it cannot be used in a frame).
-// Only PDFs can be previewed; Word files have to be downloaded.
+// PDFs show in a frame; Word (.docx) files are drawn by the page itself (candidate-profile.js).
+// Adila: the old Word format (.doc) cannot be previewed, it has to be downloaded.
+const PREVIEW_TYPES = {
+  '.pdf': 'application/pdf',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+};
+
 router.get('/:userId/resume/view', (req, res) => {
   const found = findCandidateOr4xx(req, res);
   if (!found) return;
 
   const resume = resolveResume(found.user.id, req.user.id, req.query.application);
   if (!resume) return res.status(404).json({ error: 'This candidate has no resume.' });
-  if (path.extname(resume.file).toLowerCase() !== '.pdf') {
-    return res.status(415).json({ error: 'Preview is only available for PDF files.' });
+  const contentType = PREVIEW_TYPES[path.extname(resume.file).toLowerCase()];
+  if (!contentType) {
+    return res.status(415).json({ error: 'Preview is only available for PDF and Word (.docx) files.' });
   }
 
   res.sendFile(path.join(UPLOADS_DIR, resume.file), {
-        headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename*=UTF-8''${encodeURIComponent(resume.name)}`, 'X-Content-Type-Options': 'nosniff' }
+        headers: { 'Content-Type': contentType, 'Content-Disposition': `inline; filename*=UTF-8''${encodeURIComponent(resume.name)}`, 'X-Content-Type-Options': 'nosniff' }
   }, err => {
     if (err && !res.headersSent) res.status(404).json({ error: 'Resume file not found.' });
   });
