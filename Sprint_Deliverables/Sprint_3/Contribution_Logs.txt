@@ -6,7 +6,11 @@ Adila:
 - Updated CI pipeline
 
 Amreen:
-
+- Backend Development: Application History Dashboard: retrieve and display job seekers' application history, including application details and submission dates.
+- Backend Development: Application Analytics: calculate application statistics, including status breakdowns and job-search activity metrics.
+- Frontend Design and UI Customization: Customized the website by changing the color scheme, creating a custom cursor, and adding corners frames.
+- Frontend Layout and Styling: Improved page layouts by adjusting alignment, spacing, positioning, and centering to ensure a consistent and organized UI
+- UI Consistency and Integration: consistency across the website
 
 Donya:
 - Backend development of AI-Powered Resume Feedback (US-10)
@@ -14,7 +18,6 @@ Donya:
 - Prompt engineering and prompt injection protection
 - Unit testing and debugging for AI Resume Feedback
 - Meeting Minutes
-
 
 Elsa:
 - Notifications and reminders: status updates, application deadlines for saved jobs, new applicants, expriring postings. With a unit test, testing for each type. (US-21)
@@ -28,4 +31,3 @@ Tara:
 - Front end of History Dashboard + Unit test for this feature (US-20)
 - Github and Repo Organization
 - Sprint Planning
-
