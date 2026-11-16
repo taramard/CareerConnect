@@ -99,8 +99,27 @@ async function loadCandidate() {
         frame.className = 'resume-frame';
         frame.src = `/api/candidates/${encodeURIComponent(candidateId)}/resume/view?token=${token}${viewQuery}#view=FitH`;
         wrapper.appendChild(frame);
+      } else if (/\.docx$/i.test(c.resume.name) && window.docx) {
+        // Adila: Word resumes are fetched with the login header and drawn on the page
+        const viewQuery = c.resume.applicationId ? `?application=${c.resume.applicationId}` : '';
+        wrapper.textContent = 'Loading preview...';
+        fetch(`/api/candidates/${encodeURIComponent(candidateId)}/resume/view${viewQuery}`, { headers: authHeaders })
+          .then(response => {
+            if (!response.ok) throw new Error('preview failed');
+            return response.blob();
+          })
+          .then(blob => {
+            wrapper.textContent = '';
+            const page = document.createElement('div');
+            page.className = 'docx-preview';
+            wrapper.appendChild(page);
+            return window.docx.renderAsync(blob, page, null, { inWrapper: true, ignoreWidth: false });
+          })
+          .catch(() => {
+            wrapper.textContent = 'Could not show a preview. Click the file name to download it.';
+          });
       } else {
-        wrapper.textContent = 'Preview is only available for PDF files. Click the file name to download it.';
+        wrapper.textContent = 'Preview is only available for PDF and Word (.docx) files. Click the file name to download it.';
       }
 
       // only say "default" when it is not the one they applied with

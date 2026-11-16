@@ -51,12 +51,15 @@ function saveProfile(userId, { fullName, location, linkedin, description, visibi
 const UPLOADS_DIR = path.join(__dirname, '..', 'uploads');
 const pdfFile = 'test-preview-olivia.pdf';
 const applicationPdf = 'test-preview-application.pdf';
+const wordFile = 'test-preview-word.docx';
 fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 fs.writeFileSync(path.join(UPLOADS_DIR, pdfFile), '%PDF-1.4 test');
 fs.writeFileSync(path.join(UPLOADS_DIR, applicationPdf), '%PDF-1.4 application');
+fs.writeFileSync(path.join(UPLOADS_DIR, wordFile), 'fake docx content');
 test.after(() => {
   fs.rmSync(path.join(UPLOADS_DIR, pdfFile), { force: true });
   fs.rmSync(path.join(UPLOADS_DIR, applicationPdf), { force: true });
+  fs.rmSync(path.join(UPLOADS_DIR, wordFile), { force: true });
 });
 
 const alice = makeUser('alice', 'recruiter');
@@ -181,15 +184,24 @@ test('the resume preview follows the visibility rules (hidden 403, applied-only 
   assert.strictEqual(other.status, 403);
 });
 
-test('the resume preview is refused for job seekers and for non-PDF files', async () => {
+test('the resume preview sends a Word (.docx) resume to show inline', async () => {
+  const wordSeeker = makeUser('wordy', 'jobseeker');
+  addResume(wordSeeker.id, { originalName: 'cv.docx', storedName: wordFile, size: 10 });
+  const res = await api(`/${wordSeeker.id}/resume/view`, { token: alice.token });
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual(res.headers.get('content-type'), 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  assert.ok(res.headers.get('content-disposition').startsWith('inline'));
+});
+
+test('the resume preview is refused for job seekers and for other file types', async () => {
   const seeker = await api(`/${openSeeker.id}/resume/view`, { token: noProfileSeeker.token });
   assert.strictEqual(seeker.status, 403);
 
-  // a Word resume cannot be previewed (415)
-  const wordSeeker = makeUser('wordy', 'jobseeker');
-  addResume(wordSeeker.id, { originalName: 'cv.docx', storedName: 'test-preview-word.docx', size: 10 });
-  const word = await api(`/${wordSeeker.id}/resume/view`, { token: alice.token });
-  assert.strictEqual(word.status, 415);
+  // an old Word (.doc) resume cannot be previewed (415)
+  const docSeeker = makeUser('olddoc', 'jobseeker');
+  addResume(docSeeker.id, { originalName: 'cv.doc', storedName: 'test-preview-old.doc', size: 10 });
+  const doc = await api(`/${docSeeker.id}/resume/view`, { token: alice.token });
+  assert.strictEqual(doc.status, 415);
 });
 
 test('not logged in is refused (401)', async () => {
