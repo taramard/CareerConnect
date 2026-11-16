@@ -116,3 +116,40 @@ Next Meeting
 - Review and improve GitHub issue titles, descriptions, and acceptance criteria.
 - Ensure the GitHub Project Board accurately reflects the team's progress.
 - Continue working on the assigned Sprint 3 features and responsibilities.
+
+--------------------------------------------------------------------------------------------------
+
+Monday the 16th of November, 2026
+
+Meeting Run Time: 14h00 - 14h25  
+Attendance: Adila, Amreen, Donya, Tara. (4/5)
+
+Goals:
+- Reviewing Sprint 3 Deliverables
+  = Going over the features implemented during Sprint 3.
+  = Identifying features that require improvements or further work.
+- Beginning the planning for Sprint 4.
+
+Decisions Made:
+- Reviewed Implemented Features:
+  = Went through the features completed during Sprint 3.
+  = Discussed which features need improvements and further development.
+- Assigned Responsibilities:
+  = Decided who would be responsible for meeting minutes, sprint planning, and the sprint report.
+- Sprint 4 Planning:
+  = Discussed the distribution of tasks for Sprint 4.
+
+Tasks: 
+- Amreen: Meeting minutes + Add Recommended and/or all jobs on the main page 
+- Tara: sprint  planning + Reorganizing the repo 
+- Adila: Adding the option for a profile picture 
+- Donya: Email the TA to ask if it is 2 Gen-AI features or 1 AI feature + 1 original feature that are required for sprint 4.
+- Elsa: 
+
+* Everyone will work on the Unit Tests for each features they worked on in Sprint 1-2
+* Send the US/Features worked on to Tara so she can work on the repo and send tasks
+
+Next Meeting (during the lab time):
+- Review the Sprint 4 descriptions and identify the features/tasks that need to be worked on.
+- Divide the Sprint 4 tasks among group members if any additional tasks are added other than the current ones.
+- Establish priorities and finalize the work distribution for Sprint 4.
