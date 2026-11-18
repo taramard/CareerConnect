@@ -62,9 +62,9 @@ AI-Suggested Content: The AI suggests a format that could be used for the issues
                       First it explains the recommended issue format and also give an example of the format with an existing issue.
                       Then, it explains why this format is the way it is and its benefits 
                       It then, gives some tips on setting up the issues
-Validation: Manually reviewed the AI suggested contentand found the best way to format the issues to fit our repo and format.
+Validation: Manually reviewed the AI suggested content and found the best way to format the issues to fit our repo and format.
 Decision: Accepted but tuned to follow the requirements needed for our team 
-Reflection: The AI taught me the best way to format issues for the last sprint of a project to make sure that all sotires and features are finalized.
-            It taught me the best format and the best way yot set the issues up and the benefits of it.
+Reflection: The AI taught me the best way to format issues for the last sprint of a project to make sure that all stories and features are finalized.
+            It taught me the best format and the best way to set the issues up and the benefits of it.
 Responsible Person: Tara Mardasi
 ================================================
