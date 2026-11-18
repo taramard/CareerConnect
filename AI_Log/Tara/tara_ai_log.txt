@@ -57,10 +57,14 @@ Sprint 4
 ================================================
 Task ID/Title: Sprint Planning, assigning finalization issues
 Purpose of AI Use: Brainstorming 
-Chat Link or Prompt/Response: https://claude.ai/code/cshk_01Uj5SZAiPK7nQgZh4jMQ6MrLiWQqBHKnPmVNrL8yb5jqg
-AI-Suggested Content: 
-Validation:
-Decision: 
-Reflection: 
+Chat Link or Prompt/Response: https://claude.ai/code/cshk_01Uj5SZ9voAh54JCtPLfSHzsSbkkrmStaCvrNbc8u6xtwi
+AI-Suggested Content: The AI suggests a format that could be used for the issues and how they should be organized and why that is the best format.
+                      First it explains the recommended issue format and also give an example of the format with an existing issue.
+                      Then, it explains why this format is the way it is and its benefits 
+                      It then, gives some tips on setting up the issues
+Validation: Manually reviewed the AI suggested contentand found the best way to format the issues to fit our repo and format.
+Decision: Accepted but tuned to follow the requirements needed for our team 
+Reflection: The AI taught me the best way to format issues for the last sprint of a project to make sure that all sotires and features are finalized.
+            It taught me the best format and the best way yot set the issues up and the benefits of it.
 Responsible Person: Tara Mardasi
 ================================================
