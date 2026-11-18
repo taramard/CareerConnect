@@ -66,6 +66,13 @@ if (!profileColumns.includes('description')) {
   db.exec("ALTER TABLE profiles ADD COLUMN description TEXT NOT NULL DEFAULT ''");
 }
 
+// Adila - RESUME_TEXT: databases created before the resume keyword filter
+// don't have this column yet (US-26). NULL = text not read yet.
+const resumeColumns = db.prepare('PRAGMA table_info(resumes)').all().map(col => col.name);
+if (!resumeColumns.includes('resume_text')) {
+  db.exec('ALTER TABLE resumes ADD COLUMN resume_text TEXT');
+}
+
 db.exec(`
   CREATE INDEX IF NOT EXISTS idx_jobs_status   ON jobs(status);
   CREATE INDEX IF NOT EXISTS idx_jobs_location ON jobs(location);

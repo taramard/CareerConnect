@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS resumes (
   original_name TEXT    NOT NULL, -- Original name of file
   stored_name   TEXT    NOT NULL UNIQUE, -- New Name of file           
   size          INTEGER NOT NULL,                 
+  resume_text   TEXT, -- Adila (US-26): text inside the file, for the keyword filter (NULL = not read yet)
   is_default    INTEGER NOT NULL DEFAULT 0 CHECK (is_default IN (0, 1)),
   uploaded_at   TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );

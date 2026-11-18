@@ -18,6 +18,7 @@ const {
   renameResume, setDefaultResume, deleteResume, setCompanyName, setUsername, toPublicUser
 } = require('./db'); // SQLite database
 const { requireAuth } = require('./auth'); // verifies who's actually logged in
+const { ensureResumeText } = require('./resumeText'); // Adila (US-26)
 
 const app = express();
 const PORT = 3001;
@@ -116,6 +117,10 @@ app.post('/upload', requireAuth, upload.single('resume'), (req, res) => {
     storedName: req.file.filename,
     size: req.file.size
   });
+
+  // Adila (US-26): read the text inside the file for the recruiters' keyword filter.
+  // Done in the background, an unreadable file must never make the upload fail.
+  ensureResumeText(newResume.id).catch(() => {});
 
   res.json({ message: 'Resume uploaded successfully.', resume: newResume });
 });
