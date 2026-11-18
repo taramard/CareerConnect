@@ -52,3 +52,15 @@ Decision: Accepted. Read over all the changes and merged the PR
 Reflection: Learned about the functionality behind the new feature (US-11) and how US-18 feautre fits into it. The AI did a good
             job of explaining the code and how it works before i merge the new changes into the main branch.
 Responsible Person: Tara Mardasi
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Sprint 4
+================================================
+Task ID/Title: Sprint Planning, assigning finalization issues
+Purpose of AI Use: Brainstorming 
+Chat Link or Prompt/Response: https://claude.ai/code/cshk_01Uj5SZAiPK7nQgZh4jMQ6MrLiWQqBHKnPmVNrL8yb5jqg
+AI-Suggested Content: 
+Validation:
+Decision: 
+Reflection: 
+Responsible Person: Tara Mardasi
+================================================
