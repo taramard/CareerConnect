@@ -13,6 +13,7 @@ const path = require('path');
 const { db, getUserById, listResumes, getJobById } = require('./db');
 const { requireAuth } = require('./auth');
 const { notify } = require('./notifications'); // Adila (US-25): tells the candidate they were invited
+const { ensureResumeText } = require('./resumeText'); // Adila (US-26): text of the resumes, for the keyword filter
 
 const router = express.Router();
 const UPLOADS_DIR = path.join(__dirname, 'uploads');
@@ -45,7 +46,9 @@ const queries = {
       AND COALESCE(p.visibility, 'employers') = 'employers'
       AND (${NAME_SQL} LIKE ? ESCAPE '\\' OR COALESCE(p.location, '') LIKE ? ESCAPE '\\')
     ORDER BY ${NAME_SQL} COLLATE NOCASE
-    LIMIT 100`),
+    LIMIT ?`),
+  // Adila (US-26): the resume a keyword search looks in = the default one, else the first uploaded
+  resumeOf: db.prepare('SELECT id FROM resumes WHERE user_id = ? ORDER BY is_default DESC, uploaded_at, id LIMIT 1'),
   // who already applied to this job (so the list can say "Already applied")
   applicantsOfJob: db.prepare('SELECT user_id AS userId FROM applications WHERE job_id = ?'),
 
@@ -64,10 +67,14 @@ router.use((req, res, next) => {
   next();
 });
 
-// Adila (US-25): GET /api/candidates?job=3&q=montreal -> { candidates: [...] }
+// Adila (US-25): GET /api/candidates?job=3&q=montreal&keywords=python%20sql -> { candidates: [...] }
 // The list a recruiter browses for one of THEIR job postings. ?q= searches name or location.
-// Each candidate says if they already applied to this job.
-router.get('/', (req, res) => {
+// Adila (US-26): ?keywords= keeps only the candidates whose resume contains ALL the words
+// (not case-sensitive). Each candidate says if they already applied to this job.
+const MAX_LIST = 100;
+const MAX_KEYWORDS = 10;
+
+router.get('/', async (req, res) => {
   const jobId = Number.parseInt(req.query.job, 10);
   if (!Number.isInteger(jobId)) {
     return res.status(400).json({ error: 'Choose a job posting to browse candidates for.' });
@@ -82,10 +89,26 @@ router.get('/', (req, res) => {
   const text = String(req.query.q || '').trim().slice(0, 100);
   const pattern = '%' + text.replace(/[\\%_]/g, '\\$&') + '%';
 
+  // Adila (US-26): the words to look for in the resumes
+  const keywords = String(req.query.keywords || '').toLowerCase()
+    .split(/\s+/).filter(Boolean).slice(0, MAX_KEYWORDS).map(word => word.slice(0, 50));
+
   const applied = new Set(queries.applicantsOfJob.all(job.id).map(row => row.userId));
-  const candidates = queries.browse.all(pattern, pattern)
-    .map(c => ({ ...c, applied: applied.has(c.id) }));
-  res.json({ candidates });
+  // with keywords, look at every candidate first and cut the list to 100 afterwards
+  let found = queries.browse.all(pattern, pattern, keywords.length ? 1000 : MAX_LIST);
+
+  if (keywords.length) {
+    const kept = [];
+    for (const candidate of found) {
+      const resume = queries.resumeOf.get(candidate.id);
+      if (!resume) continue; // no resume, nothing to search in
+      const resumeText = (await ensureResumeText(resume.id)).toLowerCase();
+      if (keywords.every(word => resumeText.includes(word))) kept.push(candidate);
+    }
+    found = kept.slice(0, MAX_LIST);
+  }
+
+  res.json({ candidates: found.map(c => ({ ...c, applied: applied.has(c.id) })) });
 });
 
 // Finds the job seeker and decides if this recruiter may see them.

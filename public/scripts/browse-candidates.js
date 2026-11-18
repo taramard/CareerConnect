@@ -1,7 +1,7 @@
 // browse-candidates.js (Adila, US-25)
 // Runs on browse-candidates.html?job=3. A recruiter browses job seekers who allow
 // employers to find them (the server only sends those, see GET /api/candidates),
-// can search by name or location, and opens a candidate's profile from here.
+// can search by name or location, filter by words in the resume (US-26), and opens a candidate's profile from here.
 
 const jobTitleEl = document.getElementById('job-title');
 const jobSubtitleEl = document.getElementById('job-subtitle');
@@ -9,6 +9,7 @@ const resultCount = document.getElementById('result-count');
 const box = document.getElementById('candidates');
 const searchForm = document.getElementById('search-form');
 const searchInput = document.getElementById('search-input');
+const keywordsInput = document.getElementById('keywords-input'); // Adila (US-26)
 
 // login info saved in local storage (same pattern as the other recruiter pages)
 const currentUser = JSON.parse(localStorage.getItem('currentUser'));
@@ -77,16 +78,18 @@ function buildCandidateCard(candidate) {
 
 async function loadCandidates() {
   const text = searchInput.value.trim();
+  const keywords = keywordsInput.value.trim(); // Adila (US-26)
   resultCount.textContent = 'Loading...';
   box.innerHTML = '';
 
   // keep the search in the address, so "Back" from a profile comes back to the same search
   const url = new URL(window.location.href);
   if (text) url.searchParams.set('q', text); else url.searchParams.delete('q');
+  if (keywords) url.searchParams.set('keywords', keywords); else url.searchParams.delete('keywords');
   window.history.replaceState(null, '', url);
 
   try {
-    const query = `?job=${encodeURIComponent(jobId)}&q=${encodeURIComponent(text)}`;
+    const query = `?job=${encodeURIComponent(jobId)}&q=${encodeURIComponent(text)}&keywords=${encodeURIComponent(keywords)}`;
     const response = await fetch(`/api/candidates${query}`, { headers: authHeaders });
     const data = await response.json();
 
@@ -95,8 +98,8 @@ async function loadCandidates() {
       return;
     }
     if (data.candidates.length === 0) {
-      resultCount.textContent = text
-        ? `No candidates match "${text}".`
+      resultCount.textContent = (text || keywords)
+        ? 'No candidates found.'
         : 'No candidates are available to browse yet.';
       return;
     }
@@ -116,5 +119,6 @@ searchForm.addEventListener('submit', event => {
 });
 
 searchInput.value = params.get('q') || '';
+keywordsInput.value = params.get('keywords') || ''; // Adila (US-26)
 loadJobInfo();
 loadCandidates();
