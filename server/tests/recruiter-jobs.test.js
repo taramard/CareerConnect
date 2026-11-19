@@ -76,17 +76,17 @@ createJob({
 
 // ===== US-16: recruiter dashboard list (GET /api/jobs/mine) =============
 
-test('GET /mine without a token is refused (401)', async () => {
+test('US-16: GET /mine without a token is refused (401)', async () => {
   const res = await api('/mine');
   assert.strictEqual(res.status, 401);
 });
 
-test('GET /mine as a job seeker is refused (403)', async () => {
+test('US-16: GET /mine as a job seeker is refused (403)', async () => {
   const res = await api('/mine', { token: sam.token });
   assert.strictEqual(res.status, 403);
 });
 
-test("GET /mine returns only the logged-in recruiter's jobs", async () => {
+test("US-16: GET /mine returns only the logged-in recruiter's jobs", async () => {
   const res = await api('/mine', { token: alice.token });
   const data = await res.json();
   assert.strictEqual(res.status, 200);
@@ -96,7 +96,7 @@ test("GET /mine returns only the logged-in recruiter's jobs", async () => {
 
 // ===== US-05: create, edit and close jobs ===============================
 
-test('POST / without a title is rejected (400)', async () => {
+test('US-05: POST / without a title is rejected (400)', async () => {
   // Title, company and location are required.
   const res = await api('/', {
     method: 'POST', token: alice.token,
@@ -105,7 +105,7 @@ test('POST / without a title is rejected (400)', async () => {
   assert.strictEqual(res.status, 400);
 });
 
-test('POST / creates a job owned by the recruiter, with salary', async () => {
+test('US-05: POST / creates a job owned by the recruiter, with salary', async () => {
   const res = await api('/', {
     method: 'POST', token: alice.token,
     body: { title: 'Designer', company: 'AliceCo', location: 'Montreal', salary: '$25/hour' }
@@ -116,7 +116,7 @@ test('POST / creates a job owned by the recruiter, with salary', async () => {
   assert.strictEqual(data.job.salary, '$25/hour');
 });
 
-test('POST / as a job seeker is refused (403)', async () => {
+test('US-05: POST / as a job seeker is refused (403)', async () => {
   const res = await api('/', {
     method: 'POST', token: sam.token,
     body: { title: 'X', company: 'Y', location: 'Z' }
@@ -124,7 +124,7 @@ test('POST / as a job seeker is refused (403)', async () => {
   assert.strictEqual(res.status, 403);
 });
 
-test('PUT /:id by the owner updates the job', async () => {
+test('US-05: PUT /:id by the owner updates the job', async () => {
   const res = await api(`/${aliceJob.id}`, {
     method: 'PUT', token: alice.token,
     body: { title: 'Alice Senior Dev', company: 'AliceCo', location: 'Montreal' }
@@ -134,7 +134,7 @@ test('PUT /:id by the owner updates the job', async () => {
   assert.strictEqual(data.job.title, 'Alice Senior Dev');
 });
 
-test('PUT /:id by another recruiter is refused (403)', async () => {
+test('US-05: PUT /:id by another recruiter is refused (403)', async () => {
   // Bob must not be able to edit Alice's job.
   const res = await api(`/${aliceJob.id}`, {
     method: 'PUT', token: bob.token,
@@ -143,12 +143,12 @@ test('PUT /:id by another recruiter is refused (403)', async () => {
   assert.strictEqual(res.status, 403);
 });
 
-test('PATCH /:id/close by another recruiter is refused (403)', async () => {
+test('US-05: PATCH /:id/close by another recruiter is refused (403)', async () => {
   const res = await api(`/${aliceJob.id}/close`, { method: 'PATCH', token: bob.token });
   assert.strictEqual(res.status, 403);
 });
 
-test('a closed job no longer appears in search results', async () => {
+test('US-05: a closed job no longer appears in search results', async () => {
   // Alice closes her own job...
   const closeRes = await api(`/${aliceJob.id}/close`, { method: 'PATCH', token: alice.token });
   assert.strictEqual(closeRes.status, 200);
@@ -172,7 +172,7 @@ test('AT-22.3: PATCH /:id/restore by a job seeker is refused (403)', async () =>
   assert.strictEqual(res.status, 403);
 });
 
-test('PATCH /:id/restore for a job that does not exist is 404', async () => {
+test('US-22: PATCH /:id/restore for a job that does not exist is 404', async () => {
   const res = await api('/99999/restore', { method: 'PATCH', token: alice.token });
   assert.strictEqual(res.status, 404);
 });

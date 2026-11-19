@@ -60,6 +60,51 @@ function saveProfile(changes) {
     });
 }
 
+// ---------------- Profile picture (Adila, US-24) ----------------
+const photoFile = document.getElementById('photo-file');
+const photoMessage = document.getElementById('photo-message');
+let avatarInitials = '';
+
+// Shows the picture in the round avatar, or the initials when there is no picture.
+function showAvatar(hasPhoto, initials) {
+  if (initials !== undefined) avatarInitials = initials;
+  if (!avatarEl) return;
+  if (!hasPhoto) {
+    avatarEl.textContent = avatarInitials;
+    return;
+  }
+  // <img> cannot send the login header, so the token goes in the address (like the resume links)
+  const img = document.createElement('img');
+  img.alt = 'Your profile picture';
+  img.src = `${PROFILE_URL}/photo?token=${encodeURIComponent(currentUser.token)}&v=${Date.now()}`;
+  img.addEventListener('error', () => { avatarEl.textContent = avatarInitials; });
+  avatarEl.textContent = '';
+  avatarEl.appendChild(img);
+}
+
+photoFile.addEventListener('change', async () => {
+  const file = photoFile.files[0];
+  if (!file) return;
+  photoMessage.textContent = 'Uploading...';
+
+  const formData = new FormData();
+  formData.append('photo', file);
+  try {
+    const response = await fetch(`${PROFILE_URL}/photo`, { method: 'POST', headers: authHeaders, body: formData });
+    const data = await response.json();
+    if (!response.ok) {
+      photoMessage.textContent = data.error || 'Could not save the picture.';
+    } else {
+      photoMessage.textContent = 'Picture saved.';
+      currentProfile.hasPhoto = true;
+      showAvatar(true);
+    }
+  } catch (error) {
+    photoMessage.textContent = 'Could not reach the server. Is it running?';
+  }
+  photoFile.value = ''; // so choosing the same file again still works
+});
+
 // ask the server for the profile, then put it on the page
 fetch(PROFILE_URL, { headers: authHeaders }) // Adila - added auth header
   .then(res => res.json())
@@ -72,7 +117,7 @@ fetch(PROFILE_URL, { headers: authHeaders }) // Adila - added auth header
     const initials = parts.length > 1
       ? parts[0][0] + parts[parts.length - 1][0]
       : (parts[0] || 'DY').slice(0, 2);
-    if (avatarEl) avatarEl.textContent = initials.toUpperCase();
+    showAvatar(profile.hasPhoto, initials.toUpperCase()); // Adila (US-24): picture, or the initials without one
 
     locationEl.textContent = profile.location;
     contactEl.textContent = [profile.phone, profile.email || currentUser.email]

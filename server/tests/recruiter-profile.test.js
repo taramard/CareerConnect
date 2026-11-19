@@ -42,17 +42,17 @@ const bob = makeUser('bob', 'recruiter');
 
 // ===== GET ==============================================================
 
-test('GET without a token is refused (401)', async () => {
+test('US-17: GET without a token is refused (401)', async () => {
   const res = await api(alice.email);
   assert.strictEqual(res.status, 401);
 });
 
-test("GET another user's profile is refused (403)", async () => {
+test("US-17: GET another user's profile is refused (403)", async () => {
   const res = await api(alice.email, { token: bob.token });
   assert.strictEqual(res.status, 403);
 });
 
-test('GET returns the recruiter profile, with no company name at first', async () => {
+test('US-17: GET returns the recruiter profile, with no company name at first', async () => {
   const res = await api(alice.email, { token: alice.token });
   const data = await res.json();
   assert.strictEqual(res.status, 200);
@@ -62,7 +62,7 @@ test('GET returns the recruiter profile, with no company name at first', async (
 
 // ===== PUT ==============================================================
 
-test('PUT saves the company name (trimmed) and GET shows it', async () => {
+test('US-17: PUT saves the company name (trimmed) and GET shows it', async () => {
   const putRes = await api(alice.email, {
     method: 'PUT', token: alice.token, body: { companyName: '  Acme Corp  ' }
   });
@@ -73,7 +73,7 @@ test('PUT saves the company name (trimmed) and GET shows it', async () => {
   assert.strictEqual((await getRes.json()).companyName, 'Acme Corp');
 });
 
-test('PUT updates the username', async () => {
+test('US-17: PUT updates the username', async () => {
   const res = await api(alice.email, {
     method: 'PUT', token: alice.token, body: { username: 'Alice Recruiter' }
   });
@@ -83,14 +83,14 @@ test('PUT updates the username', async () => {
   assert.strictEqual(data.companyName, 'Acme Corp'); // company name is untouched
 });
 
-test('PUT with an empty username is rejected (400)', async () => {
+test('US-17: PUT with an empty username is rejected (400)', async () => {
   const res = await api(alice.email, {
     method: 'PUT', token: alice.token, body: { username: '   ' }
   });
   assert.strictEqual(res.status, 400);
 });
 
-test("PUT on another user's profile is refused (403)", async () => {
+test("US-17: PUT on another user's profile is refused (403)", async () => {
   // Bob must not be able to change Alice's company name.
   const res = await api(alice.email, {
     method: 'PUT', token: bob.token, body: { companyName: 'Hacked' }

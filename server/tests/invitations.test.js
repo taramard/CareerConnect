@@ -100,7 +100,7 @@ test('AT-25.3: the profile page can see that the candidate was invited', async (
   assert.strictEqual(other.invitation, null);
 });
 
-test('the profile page is told when the candidate already applied', async () => {
+test('US-25: the profile page is told when the candidate already applied', async () => {
   const state = await (await invitationState(ana.id, aliceJob.id, { token: alice.token })).json();
   assert.strictEqual(state.applied, true);
 });
@@ -162,7 +162,7 @@ test('AT-25.5: a logged-out visitor cannot send invitations', async () => {
   assert.strictEqual(res.status, 401);
 });
 
-test('nothing was saved by the refused invitations', () => {
+test('US-25: nothing was saved by the refused invitations', () => {
   const rows = db.prepare('SELECT user_id AS userId FROM invitations').all();
   assert.strictEqual(rows.length, 1);
   assert.strictEqual(rows[0].userId, olivia.id);

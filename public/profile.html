@@ -19,6 +19,13 @@
     <section class="profile-header">
       <div class="avatar"  id = "avatar">NL</div>
 
+      <!-- Adila (US-24): change the profile picture (PNG, JPG or WebP, up to 2 MB) -->
+      <div class="photo-controls">
+        <label class="photo-button" for="photo-file">Change picture</label>
+        <input type="file" id="photo-file" accept="image/png,image/jpeg,image/webp" hidden>
+        <p id="photo-message" class="photo-message" role="status"></p>
+      </div>
+
       <h1 class="profile-name">
         <span id="profile-name">Full Name</span>
         <button class="edit-btn" aria-label="Edit name">&#9998;</button>

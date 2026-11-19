@@ -5,11 +5,12 @@
 //
 // resume_text is:  NULL = not read yet,  '' = read, but no text found (or unreadable file)
 
-const fs = require('fs');
 const path = require('path');
+const { execFile } = require('child_process');
 const { db } = require('./db');
 
 const UPLOADS_DIR = path.join(__dirname, 'uploads');
+const READER = path.join(__dirname, 'readResume.js');
 const MAX_TEXT_LENGTH = 200000; // plenty for a resume, keeps the database small
 
 const queries = {
@@ -20,26 +21,19 @@ const queries = {
 // Returns the text of one file, '' if it has none or cannot be read,
 // or null if the reading libraries are not installed (nothing is saved then,
 // so it is tried again once they are).
+// Every file is read by readResume.js in its own process, so two resumes can never be mixed up.
 async function extractText(storedName) {
   const ext = path.extname(storedName).toLowerCase();
-  let reader;
-  try {
-    if (ext === '.pdf') reader = require('pdf-parse');
-    else if (ext === '.docx') reader = require('mammoth');
-    else return '';
-  } catch (err) {
-    return null;
-  }
+  if (ext !== '.pdf' && ext !== '.docx') return '';
 
-  try {
-    const buffer = fs.readFileSync(path.join(UPLOADS_DIR, storedName));
-    const text = ext === '.pdf'
-      ? (await reader(buffer)).text
-      : (await reader.extractRawText({ buffer })).value;
-    return String(text || '').replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT_LENGTH);
-  } catch (err) {
-    return ''; // missing or corrupt file: no text, but never a crash
-  }
+  const file = path.join(UPLOADS_DIR, path.basename(storedName)); // only files inside the uploads folder
+  return new Promise(resolve => {
+    execFile(process.execPath, [READER, file], { timeout: 20000, maxBuffer: 10 * 1024 * 1024, encoding: 'utf8' },
+      (err, stdout) => {
+        if (err) return resolve(err.code === 3 ? null : ''); // 3 = libraries missing; anything else = unreadable file
+        resolve(String(stdout).replace(/\s+/g, ' ').trim().slice(0, MAX_TEXT_LENGTH));
+      });
+  });
 }
 
 // Makes sure resume number `resumeId` has its text saved, and returns it.

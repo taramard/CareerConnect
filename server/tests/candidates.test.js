@@ -95,7 +95,7 @@ const noProfileSeeker = makeUser('newbie', 'jobseeker'); // never saved a profil
 // ===== TESTS ============================================================
 
 // "Employers can find you": any recruiter can open it and sees the profile info
-test('a profile set to "employers" opens for any recruiter, with its info', async () => {
+test('US-11: a profile set to "employers" opens for any recruiter, with its info', async () => {
   const res = await api(`/${openSeeker.id}`, { token: bob.token });
   assert.strictEqual(res.status, 200);
   const { candidate } = await res.json();
@@ -107,7 +107,7 @@ test('a profile set to "employers" opens for any recruiter, with its info', asyn
 });
 
 // A job seeker who never saved a profile still opens (default is "employers")
-test('a job seeker without a saved profile opens with their username', async () => {
+test('US-11: a job seeker without a saved profile opens with their username', async () => {
   const res = await api(`/${noProfileSeeker.id}`, { token: alice.token });
   assert.strictEqual(res.status, 200);
   const { candidate } = await res.json();
@@ -145,7 +145,7 @@ test('AT-11.6 an applied-only profile is refused for other recruiters (403)', as
 });
 
 // Opened from an applicant card: shows the resume they applied with, not the default one
-test('with ?application= the profile shows the resume they applied with', async () => {
+test('US-11: with ?application= the profile shows the resume they applied with', async () => {
   const application = db.prepare('SELECT id FROM applications WHERE user_id = ?').get(appliedSeeker.id);
   const res = await api(`/${appliedSeeker.id}?application=${application.id}`, { token: alice.token });
   assert.strictEqual(res.status, 200);
@@ -154,7 +154,7 @@ test('with ?application= the profile shows the resume they applied with', async 
 });
 
 // An application to ANOTHER recruiter's job must not leak: falls back to no/default resume
-test('?application= of another recruiter is ignored', async () => {
+test('US-11: ?application= of another recruiter is ignored', async () => {
   const application = db.prepare('SELECT id FROM applications WHERE user_id = ?').get(appliedSeeker.id);
   const res = await api(`/${openSeeker.id}?application=${application.id}`, { token: bob.token });
   assert.strictEqual(res.status, 200);
@@ -163,28 +163,28 @@ test('?application= of another recruiter is ignored', async () => {
 });
 
 // Resume preview (shown inside the page)
-test('the resume preview sends the PDF to show inline', async () => {
+test('US-11: the resume preview sends the PDF to show inline', async () => {
   const res = await api(`/${openSeeker.id}/resume/view`, { token: bob.token });
   assert.strictEqual(res.status, 200);
   assert.strictEqual(res.headers.get('content-type'), 'application/pdf');
   assert.ok(res.headers.get('content-disposition').startsWith('inline'));
 });
 
-test('the resume preview with ?application= sends the file they applied with', async () => {
+test('US-11: the resume preview with ?application= sends the file they applied with', async () => {
   const application = db.prepare('SELECT id FROM applications WHERE user_id = ?').get(appliedSeeker.id);
   const res = await api(`/${appliedSeeker.id}/resume/view?application=${application.id}`, { token: alice.token });
   assert.strictEqual(res.status, 200);
   assert.strictEqual(await res.text(), '%PDF-1.4 application');
 });
 
-test('the resume preview follows the visibility rules (hidden 403, applied-only 403 for others)', async () => {
+test('US-11: the resume preview follows the visibility rules (hidden 403, applied-only 403 for others)', async () => {
   const hidden = await api(`/${hiddenSeeker.id}/resume/view`, { token: alice.token });
   assert.strictEqual(hidden.status, 403);
   const other = await api(`/${appliedSeeker.id}/resume/view`, { token: bob.token });
   assert.strictEqual(other.status, 403);
 });
 
-test('the resume preview sends a Word (.docx) resume to show inline', async () => {
+test('US-11: the resume preview sends a Word (.docx) resume to show inline', async () => {
   const wordSeeker = makeUser('wordy', 'jobseeker');
   addResume(wordSeeker.id, { originalName: 'cv.docx', storedName: wordFile, size: 10 });
   const res = await api(`/${wordSeeker.id}/resume/view`, { token: alice.token });
@@ -193,7 +193,7 @@ test('the resume preview sends a Word (.docx) resume to show inline', async () =
   assert.ok(res.headers.get('content-disposition').startsWith('inline'));
 });
 
-test('the resume preview is refused for job seekers and for other file types', async () => {
+test('US-11: the resume preview is refused for job seekers and for other file types', async () => {
   const seeker = await api(`/${openSeeker.id}/resume/view`, { token: noProfileSeeker.token });
   assert.strictEqual(seeker.status, 403);
 
@@ -204,24 +204,24 @@ test('the resume preview is refused for job seekers and for other file types', a
   assert.strictEqual(doc.status, 415);
 });
 
-test('not logged in is refused (401)', async () => {
+test('US-11: not logged in is refused (401)', async () => {
   const res = await api(`/${openSeeker.id}`);
   assert.strictEqual(res.status, 401);
 });
 
-test('an unknown id is 404 and a bad id is 400', async () => {
+test('US-11: an unknown id is 404 and a bad id is 400', async () => {
   const missing = await api('/9999', { token: alice.token });
   assert.strictEqual(missing.status, 404);
   const bad = await api('/abc', { token: alice.token });
   assert.strictEqual(bad.status, 400);
 });
 
-test('a recruiter account is not a candidate (404)', async () => {
+test('US-11: a recruiter account is not a candidate (404)', async () => {
   const res = await api(`/${bob.id}`, { token: alice.token });
   assert.strictEqual(res.status, 404);
 });
 
-test('the resume download follows the same rules (hidden -> 403, none -> 404)', async () => {
+test('US-11: the resume download follows the same rules (hidden -> 403, none -> 404)', async () => {
   const hidden = await api(`/${hiddenSeeker.id}/resume`, { token: alice.token });
   assert.strictEqual(hidden.status, 403);
   const none = await api(`/${noProfileSeeker.id}/resume`, { token: alice.token });
@@ -255,7 +255,7 @@ test('AT-25.1 the list shows "employers" profiles and never hidden or applied-on
   assert.ok(!names.includes('alice')); // recruiters are not candidates
 });
 
-test('a candidate in the list has only name, location and description (no email)', async () => {
+test('US-11: a candidate in the list has only name, location and description (no email)', async () => {
   const { data } = await browse('&q=olivia');
   assert.strictEqual(data.candidates.length, 1);
   const c = data.candidates[0];
@@ -279,7 +279,7 @@ test('AT-25.2 searching by name or location returns the matching candidates', as
   assert.strictEqual(hiddenOne.data.candidates.length, 0);
 });
 
-test('a search with no match, or with "%", returns an empty list', async () => {
+test('US-11: a search with no match, or with "%", returns an empty list', async () => {
   const none = await browse('&q=zzzz');
   assert.strictEqual(none.res.status, 200);
   assert.deepStrictEqual(none.data.candidates, []);
@@ -288,7 +288,7 @@ test('a search with no match, or with "%", returns an empty list', async () => {
   assert.deepStrictEqual(percent.data.candidates, []);
 });
 
-test('the list says who already applied to this job', async () => {
+test('US-11: the list says who already applied to this job', async () => {
   const { data } = await browse('');
   const jade = data.candidates.find(c => c.id === joiner.id);
   const olivia = data.candidates.find(c => c.id === openSeeker.id);
@@ -296,7 +296,7 @@ test('the list says who already applied to this job', async () => {
   assert.strictEqual(olivia.applied, false);
 });
 
-test('the list needs a job, which has to be the recruiter\'s own', async () => {
+test("US-11: the list needs a job, which has to be the recruiter's own", async () => {
   const noJob = await api('', { token: alice.token });
   assert.strictEqual(noJob.status, 400);
   const unknown = await api('?job=9999', { token: alice.token });
@@ -305,7 +305,7 @@ test('the list needs a job, which has to be the recruiter\'s own', async () => {
   assert.strictEqual(notYours.status, 403);
 });
 
-test('job seekers and logged-out users cannot browse candidates', async () => {
+test('US-11: job seekers and logged-out users cannot browse candidates', async () => {
   const seeker = await api(`?job=${aliceJob.id}`, { token: openSeeker.token });
   assert.strictEqual(seeker.status, 403);
   const loggedOut = await api(`?job=${aliceJob.id}`);

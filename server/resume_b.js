@@ -19,6 +19,7 @@ const {
 } = require('./db'); // SQLite database
 const { requireAuth } = require('./auth'); // verifies who's actually logged in
 const { ensureResumeText } = require('./resumeText'); // Adila (US-26)
+const photos = require('./profilePhoto'); // Adila (US-24)
 
 const app = express();
 const PORT = 3001;
@@ -276,7 +277,8 @@ function toProfile(row, user) {
     linkedin: row ? row.linkedin : '',
     email: user.email,
     visibility: row ? row.visibility : 'employers',
-    description: row ? row.description : '' // Adila (US-23)
+    description: row ? row.description : '', // Adila (US-23)
+    hasPhoto: !!(row && row.photo_file) // Adila (US-24)
   };
 }
 
@@ -338,6 +340,67 @@ app.put('/api/profile/:userId', requireAuth, (req, res) => {
 
   res.json(toProfile(profileQueries.get.get(user.id), user));
 });
+//=============================================================================
+// Adila - Profile picture (US-24)
+// POST uploads or replaces the picture, GET sends it. Only the owner can use
+// these routes (recruiters see a candidate's picture in candidates.js).
+//=============================================================================
+const photoUpload = multer({
+  storage: multer.memoryStorage(), // checked first, saved to the uploads folder only if it is a real picture
+  limits: { fileSize: photos.MAX_PHOTO_SIZE }
+}).single('photo');
+
+app.post('/api/profile/:userId/photo', requireAuth, (req, res) => {
+  const user = findUserOr404(req, res);
+  if (!user) return;
+
+  photoUpload(req, res, err => {
+    if (err) {
+      if (err.code === 'LIMIT_FILE_SIZE') {
+        return res.status(413).json({ error: 'The picture must be 2 MB or smaller.' });
+      }
+      return res.status(400).json({ error: 'Could not read the picture.' });
+    }
+    if (!req.file) {
+      return res.status(400).json({ error: 'Choose a picture first.' });
+    }
+
+    // the real file type has to be PNG, JPG or WebP (the extension of the name is not trusted)
+    const ext = photos.sniffExtension(req.file.buffer);
+    const nameExt = path.extname(req.file.originalname).toLowerCase();
+    if (!ext || !photos.PHOTO_TYPES[nameExt]) {
+      return res.status(400).json({ error: 'Only PNG, JPG and WebP pictures are allowed.' });
+    }
+
+    // save the new file, then forget the old one
+    const file = `photo-${user.id}-${Date.now()}-${crypto.randomBytes(4).toString('hex')}${ext}`;
+    fs.writeFileSync(path.join(photos.UPLOADS_DIR, file), req.file.buffer);
+    const oldFile = photos.getPhotoFile(user.id);
+    photos.setPhotoFile(user.id, file);
+    if (oldFile) fs.rmSync(path.join(photos.UPLOADS_DIR, oldFile), { force: true });
+
+    res.json({ message: 'Profile picture saved.', hasPhoto: true });
+  });
+});
+
+app.get('/api/profile/:userId/photo', requireAuth, (req, res) => {
+  const user = findUserOr404(req, res);
+  if (!user) return;
+
+  const file = photos.getPhotoFile(user.id);
+  if (!file) return res.status(404).json({ error: 'No profile picture.' });
+
+  res.sendFile(path.join(photos.UPLOADS_DIR, file), {
+    headers: {
+      'Content-Type': photos.photoContentType(file),
+      'Cache-Control': 'private, no-cache',
+      'X-Content-Type-Options': 'nosniff'
+    }
+  }, err => {
+    if (err && !res.headersSent) res.status(404).json({ error: 'No profile picture.' });
+  });
+});
+
 //=============================================================================
 // Adila - Recruiter profile: company name (US-17, 17.3)
 //=============================================================================
