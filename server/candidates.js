@@ -14,6 +14,7 @@ const { db, getUserById, listResumes, getJobById } = require('./db');
 const { requireAuth } = require('./auth');
 const { notify } = require('./notifications'); // Adila (US-25): tells the candidate they were invited
 const { ensureResumeText } = require('./resumeText'); // Adila (US-26): text of the resumes, for the keyword filter
+const photos = require('./profilePhoto'); // Adila (US-24): profile pictures
 
 const router = express.Router();
 const UPLOADS_DIR = path.join(__dirname, 'uploads');
@@ -70,9 +71,16 @@ router.use((req, res, next) => {
 // Adila (US-25): GET /api/candidates?job=3&q=montreal&keywords=python%20sql -> { candidates: [...] }
 // The list a recruiter browses for one of THEIR job postings. ?q= searches name or location.
 // Adila (US-26): ?keywords= keeps only the candidates whose resume contains ALL the words
-// (not case-sensitive). Each candidate says if they already applied to this job.
+// (not case-sensitive, whole words only: "java" does not match "javascript"). Each candidate says if they already applied to this job.
 const MAX_LIST = 100;
 const MAX_KEYWORDS = 10;
+
+// Adila (US-26): true if the text contains the word as a whole word (letters and digits on
+// either side make it part of a longer word). Works for "c++", "node.js" and accents too.
+function hasWord(text, word) {
+  const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, 'u').test(text);
+}
 
 router.get('/', async (req, res) => {
   const jobId = Number.parseInt(req.query.job, 10);
@@ -103,7 +111,7 @@ router.get('/', async (req, res) => {
       const resume = queries.resumeOf.get(candidate.id);
       if (!resume) continue; // no resume, nothing to search in
       const resumeText = (await ensureResumeText(resume.id)).toLowerCase();
-      if (keywords.every(word => resumeText.includes(word))) kept.push(candidate);
+      if (keywords.every(word => hasWord(resumeText, word))) kept.push(candidate);
     }
     found = kept.slice(0, MAX_LIST);
   }
@@ -182,8 +190,29 @@ router.get('/:userId', (req, res) => {
       location: profile ? profile.location : '',
       linkedin: profile ? profile.linkedin : '',
       description: profile ? profile.description : '',
+      hasPhoto: !!(profile && profile.photo_file), // Adila (US-24)
       resume
     }
+  });
+});
+
+// Adila (US-24): GET /api/candidates/5/photo -> the candidate's profile picture
+// (same visibility rules as the profile: hidden profiles have no visible picture either)
+router.get('/:userId/photo', (req, res) => {
+  const found = findCandidateOr4xx(req, res);
+  if (!found) return;
+
+  const file = photos.getPhotoFile(found.user.id);
+  if (!file) return res.status(404).json({ error: 'This candidate has no profile picture.' });
+
+  res.sendFile(path.join(UPLOADS_DIR, file), {
+    headers: {
+      'Content-Type': photos.photoContentType(file),
+      'Cache-Control': 'private, no-cache',
+      'X-Content-Type-Options': 'nosniff'
+    }
+  }, err => {
+    if (err && !res.headersSent) res.status(404).json({ error: 'This candidate has no profile picture.' });
   });
 });
 

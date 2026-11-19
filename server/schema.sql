@@ -92,7 +92,8 @@ CREATE TABLE IF NOT EXISTS profiles (
   linkedin   TEXT    NOT NULL DEFAULT '',
   visibility TEXT    NOT NULL DEFAULT 'employers'
              CHECK (visibility IN ('employers', 'applied', 'hidden')),
-  description TEXT   NOT NULL DEFAULT '' -- Adila (US-23): "About me", up to 500 characters
+  description TEXT   NOT NULL DEFAULT '', -- Adila (US-23): "About me", up to 500 characters
+  photo_file TEXT -- Adila (US-24): name of the profile picture file in server/uploads (NULL = no picture)
 );
 
 -- Saved jobs (Elsa) - job seekers bookmark a job with the Save button on its page.

@@ -73,6 +73,12 @@ if (!resumeColumns.includes('resume_text')) {
   db.exec('ALTER TABLE resumes ADD COLUMN resume_text TEXT');
 }
 
+// Adila - PHOTO_FILE: databases created before profile pictures existed
+// don't have this column yet (US-24). NULL = no picture.
+if (!profileColumns.includes('photo_file')) {
+  db.exec('ALTER TABLE profiles ADD COLUMN photo_file TEXT');
+}
+
 db.exec(`
   CREATE INDEX IF NOT EXISTS idx_jobs_status   ON jobs(status);
   CREATE INDEX IF NOT EXISTS idx_jobs_location ON jobs(location);

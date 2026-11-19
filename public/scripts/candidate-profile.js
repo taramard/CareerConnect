@@ -62,7 +62,17 @@ async function loadCandidate() {
     }
 
     const c = data.candidate;
-    document.getElementById('candidate-avatar').textContent = initialsOf(c.fullName);
+    const avatar = document.getElementById('candidate-avatar');
+    avatar.textContent = initialsOf(c.fullName);
+    // Adila (US-24): the candidate's picture instead of the initials, when they have one
+    if (c.hasPhoto) {
+      const img = document.createElement('img');
+      img.alt = `${c.fullName}'s profile picture`;
+      img.src = `/api/candidates/${encodeURIComponent(candidateId)}/photo?token=${encodeURIComponent(currentUser.token)}`;
+      img.addEventListener('error', () => { img.remove(); avatar.textContent = initialsOf(c.fullName); });
+      avatar.textContent = '';
+      avatar.appendChild(img);
+    }
     document.getElementById('candidate-name').textContent = c.fullName;
     document.getElementById('candidate-location').textContent = c.location || '';
     document.getElementById('candidate-about').textContent = c.description || 'No description yet.';
@@ -88,8 +98,7 @@ async function loadCandidate() {
         : `/api/candidates/${encodeURIComponent(candidateId)}/resume?token=${token}`;
       resumeEl.appendChild(link);
 
-      // Adila (US-11): show the resume right on the page. Only PDFs can be previewed;
-      // for Word files the download link above is the way to open it.
+      // Adila (US-11): show the resume right on the page (PDF in a frame, Word drawn by docx-preview).
       const wrapper = document.getElementById('candidate-resume-preview');
       wrapper.textContent = '';
       if (/\.pdf$/i.test(c.resume.name)) {

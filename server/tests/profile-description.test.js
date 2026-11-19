@@ -64,7 +64,7 @@ test('AT-23.1: PUT saves the description (trimmed) and GET still shows it', asyn
   assert.strictEqual((await getRes.json()).description, 'I love web dev');
 });
 
-test('saving without a description keeps the one already saved', async () => {
+test('US-23: saving without a description keeps the one already saved', async () => {
   // e.g. changing visibility from the dropdown must not wipe the description
   const res = await save(jane, { visibility: 'hidden' });
   const data = await res.json();

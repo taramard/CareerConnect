@@ -65,6 +65,32 @@ button {
   margin-bottom: 28px;
 }
 
+.avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover; /* Adila (US-24): the picture fills the circle without stretching */
+}
+
+/* Adila (US-24): "Change picture" under the avatar */
+.photo-controls {
+  margin: -14px 0 24px;
+  text-align: center;
+}
+
+.photo-button {
+  color: var(--blue);
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.photo-message {
+  margin: 6px 0 0;
+  font-size: 14px;
+  min-height: 1em;
+}
+
 .profile-name {
   font-size: 28px;
   font-weight: 700;
