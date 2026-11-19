@@ -68,3 +68,18 @@ Reflection: The AI taught me the best way to format issues for the last sprint o
             It taught me the best format and the best way to set the issues up and the benefits of it.
 Responsible Person: Tara Mardasi
 ================================================
+Task ID/Title: Statis analysis and maintenance
+Purpose of AI Use: Brainstorming
+Chat Link or Prompt/Response: https://claude.ai/share/f784840e-a933-43e2-a008-d9d4909585e3
+AI-Suggested Content: The AI explains the requirements of this task and explains what static tool analysis is. 
+                      It goes into detail about a static analysis tool is and what it does. It shared some common 
+                      common tools used by others. The AI explains what it means to integrate the static analysis tool
+                      into the CI/CD pipeline. It then recommends the best tool for our repo based off of the languages
+                      we use. Then it explains how it can be set up.
+Validation: Manually reviewed the AI suggested content and found the best static analysis tool for our projects needs.
+Decision: Accepted but tuned to follow the requirements needed for our team/repo.
+Reflection: The AI taught me what static analysis tools are, what they are used for and how they can be implemented. 
+            This was a good way to quickly leanr about this and a quick beginner guide on how to implement it. 
+            It is also a good way to quickly learn the best way to learn the best tool for your specific needs.
+Responsible Person: Tara Mardasi
+================================================
