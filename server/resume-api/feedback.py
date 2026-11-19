@@ -32,5 +32,6 @@ def get_feedback(resume_text, job_title=None):
         ],
         response_format={"type": "json_object"},
         temperature=0.3,
+        timeout = 25,
     )
     return json.loads(response.choices[0].message.content)
