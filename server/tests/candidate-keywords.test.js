@@ -16,7 +16,7 @@ const assert = require('node:assert');
 const express = require('express');
 const { db, createUser, getUserByEmail, createJob, addResume } = require('../db');
 const { signToken } = require('../auth');
-const { ensureResumeText } = require('../resumeText');
+const { ensureResumeText, extractText } = require('../resumeText');
 const candidatesRouter = require('../candidates');
 
 const app = express();
@@ -64,6 +64,7 @@ const aliceJob = createJob({ recruiterId: alice.id, title: 'Developer', company:
 makeSeeker('pythonsql', { text: 'Backend developer. Skills: Python, SQL, Docker' });
 makeSeeker('pythononly', { text: 'Teacher with some PYTHON experience' });
 makeSeeker('hiddenpython', { text: 'Python expert', visibility: 'hidden' });
+makeSeeker('jsonly', { text: 'Frontend with JavaScript, C++ and Node.js' });
 makeSeeker('noresume', { withResume: false });
 makeSeeker('notreadyet', { text: null }); // text not read yet and the file does not exist
 const jobSeeker = makeUser('seeker', 'jobseeker');
@@ -97,25 +98,31 @@ test('AT-26.5: a job seeker cannot use the candidate filter (403)', async () => 
   assert.strictEqual(status, 403);
 });
 
-test('a candidate without a resume, or whose text could not be read, is left out', async () => {
+test('US-26: a candidate without a resume, or whose text could not be read, is left out', async () => {
   const { status, names } = await search('developer', alice.token);
   assert.strictEqual(status, 200);
   assert.ok(!names.includes('noresume'));
   assert.ok(!names.includes('notreadyet'));
 });
 
-test('keywords can be combined with the name search', async () => {
+test('US-26: a keyword matches whole words only (java does not find javascript)', async () => {
+  assert.deepStrictEqual((await search('java', alice.token)).names, []);
+  assert.deepStrictEqual((await search('javascript', alice.token)).names, ['jsonly']);
+  assert.deepStrictEqual((await search('c++ node.js', alice.token)).names, ['jsonly']);
+});
+
+test('US-26: keywords can be combined with the name search', async () => {
   const { names } = await search('python', alice.token, '&q=pythonsql');
   assert.deepStrictEqual(names, ['pythonsql']);
 });
 
-test('an empty keywords box lists everyone who can be browsed, as before', async () => {
+test('US-26: an empty keywords box lists everyone who can be browsed, as before', async () => {
   const { names } = await search('   ', alice.token);
   assert.ok(names.includes('pythonsql') && names.includes('noresume'));
   assert.ok(!names.includes('hiddenpython'));
 });
 
-test('the default resume is the one searched, not the others', async () => {
+test('US-26: the default resume is the one searched, not the others', async () => {
   const seeker = makeSeeker('twoResumes', { text: 'Cooking and baking' });
   const second = addResume(seeker.id, { originalName: 'second.pdf', storedName: 'kw-second.pdf', size: 10 });
   db.prepare('UPDATE resumes SET resume_text = ? WHERE id = ?').run('Python wizard', second.id);
@@ -125,7 +132,7 @@ test('the default resume is the one searched, not the others', async () => {
 
 // ===== resumeText.js ====================================================
 
-test('ensureResumeText reads a resume once and saves its text', async () => {
+test('US-26: ensureResumeText reads a resume once and saves its text', async () => {
   const seeker = makeSeeker('lazy', { text: null });
   let calls = 0;
   const fake = async () => { calls += 1; return 'Fresh text'; };
@@ -134,20 +141,27 @@ test('ensureResumeText reads a resume once and saves its text', async () => {
   assert.strictEqual(calls, 1); // the second time it comes from the database
 });
 
-test('ensureResumeText saves nothing when the files cannot be read right now', async () => {
+test('US-26: ensureResumeText saves nothing when the files cannot be read right now', async () => {
   const seeker = makeSeeker('later', { text: null });
   assert.strictEqual(await ensureResumeText(seeker.resumeId, async () => null), '');
   const row = db.prepare('SELECT resume_text AS text FROM resumes WHERE id = ?').get(seeker.resumeId);
   assert.strictEqual(row.text, null); // still to do, tried again next time
 });
 
-test('ensureResumeText keeps an empty text for an unreadable file (no retry)', async () => {
+test('US-26: ensureResumeText keeps an empty text for an unreadable file (no retry)', async () => {
   const seeker = makeSeeker('broken', { text: null });
   await ensureResumeText(seeker.resumeId, async () => '');
   const row = db.prepare('SELECT resume_text AS text FROM resumes WHERE id = ?').get(seeker.resumeId);
   assert.strictEqual(row.text, '');
 });
 
-test('ensureResumeText on an unknown resume gives an empty text', async () => {
+test('US-26: ensureResumeText on an unknown resume gives an empty text', async () => {
   assert.strictEqual(await ensureResumeText(999999), '');
+});
+
+test('US-26: extractText gives no text for other file types and for missing or outside files', async () => {
+  assert.strictEqual(await extractText('notes.txt'), '');
+  // a missing file is "no text" ('' ) or, when the reading libraries are not installed, "try again later" (null)
+  assert.ok([null, ''].includes(await extractText('does-not-exist.pdf')));
+  assert.ok([null, ''].includes(await extractText('../../package.json.pdf'))); // a path outside uploads is never read
 });
