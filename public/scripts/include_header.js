@@ -18,8 +18,6 @@ fetch('header.html')
     if (currentUserRaw) {
       // Someone is logged in: show the logged-in nav, hide the other.
       const currentUser = JSON.parse(currentUserRaw);
-      document.getElementById('nav-username').textContent =
-        `Hi, ${currentUser.username}`;
 
       // Adila - recruiters get sent to their dashboard when they click the
       // logo, since index.html is the jobseeker homepage and isn't relevant

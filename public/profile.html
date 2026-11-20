@@ -15,97 +15,132 @@
   <!-- Main content -->
   <main class="profile">
 
-    <!-- Profile header -->
-    <section class="profile-header">
-      <div class="avatar"  id = "avatar">NL</div>
+    <!-- Adila (US-27): the page is split in three tabs -->
+    <div id="profile-tabs" class="profile-tabs" role="tablist" aria-label="Profile sections">
+      <button type="button" role="tab" id="tab-personal" data-tab="personal"
+              aria-controls="panel-personal" aria-selected="true" class="selected">Personal</button>
+      <button type="button" role="tab" id="tab-resumes" data-tab="resumes"
+              aria-controls="panel-resumes" aria-selected="false">My resumes</button>
+      <button type="button" role="tab" id="tab-ai" data-tab="ai"
+              aria-controls="panel-ai" aria-selected="false">AI feedback</button>
+      <button type="button" role="tab" id="tab-preferences" data-tab="preferences"
+              aria-controls="panel-preferences" aria-selected="false">Preferences</button>
+    </div>
 
-      <!-- Adila (US-24): change the profile picture (PNG, JPG or WebP, up to 2 MB) -->
-      <div class="photo-controls">
-        <label class="photo-button" for="photo-file">Change picture</label>
-        <input type="file" id="photo-file" accept="image/png,image/jpeg,image/webp" hidden>
-        <p id="photo-message" class="photo-message" role="status"></p>
-      </div>
+    <!-- Tab 1: Personal -->
+    <div id="panel-personal" class="tab-panel" role="tabpanel" aria-labelledby="tab-personal">
+      <!-- Profile header -->
+      <section class="profile-header">
+        <div class="avatar"  id = "avatar">NL</div>
 
-      <h1 class="profile-name">
-        <span id="profile-name">Full Name</span>
-        <button class="edit-btn" aria-label="Edit name">&#9998;</button>
-      </h1>
-
-      <p class="profile-location" id = "profile-location">City, Province</p>
-      <p class="profile-contact" id = "profile-contact">+1 555 123 4567 &bull; name@email.com</p>
-      <p class="profile-linkedin">
-        <a id="profile-linkedin" href="#" target="_blank" rel="noopener noreferrer" hidden>Click here to Open LinkedIn Account</a>
-      </p>
-      <div class="visibility-dropdown" id="visibility-dropdown">
-        <button type="button" class="visibility-pill" aria-haspopup="true" aria-expanded="false">
-          <span class="eye">&#128065;</span>
-          <span class="label" id="visibility-label">Employers can find you</span>
-          <span class="chevron">&#8964;</span>
-        </button>
-
-        <ul class="visibility-menu" role="menu" hidden>
-          <li role="menuitem" data-value="employers">Employers can find you</li>
-          <li role="menuitem" data-value="applied">Only employers you apply to</li>
-          <li role="menuitem" data-value="hidden">Hidden from employers</li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- About me (Adila, US-23) - edited on edit-profile.html -->
-    <section id="about-section">
-      <h3>About me</h3>
-      <p id="about-text" style="white-space: pre-wrap;">No description yet.</p>
-    </section>
-
-    <!-- Resumes -->
-    <section id="upload-section">
-      <form id="resume-form">
-        <label for="resume-file">Choose a file (PDF or DOCX, max 5MB)</label><br>
-        <input type="file" id="resume-file" name="resume" accept=".pdf,.docx">
-        <button type="submit">Upload</button>
-      </form>
- 
-      <p id="resume-file-name"></p>
-      <p id="resume-status-message"></p>
-    </section>
- 
-    <section id="resume-list-section">
-      <h3>Your resumes</h3>
-      <div id="resume-list">
-        <p class="resume-empty" id="resume-list-status">Loading...</p>
-      </div>
-    </section>
-
-    <!-- AI Resume Feedback (Donya and Elsa) -->
-    <section id="ai-feedback-section">
-      <h3>AI Resume Feedback</h3>
-      <p>Get a score out of 10, strengths, gaps and suggestions for one of your resumes.</p>
-
-      <form id="ai-feedback-form">
-        <!-- Pick saved resume or upload new -->
-        <label for="ai-resume-choice">Resume</label>
-        <select id="ai-resume-choice">
-          <option>Loading your resumes...</option>
-        </select>
-
-        <div id="ai-upload-box" hidden>
-          <label for="ai-resume-file">Choose a PDF (max 5MB)</label>
-          <input type="file" id="ai-resume-file" accept=".pdf">
+        <!-- Adila (US-24): change the profile picture (PNG, JPG or WebP, up to 2 MB) -->
+        <div class="photo-controls">
+          <label class="photo-button" for="photo-file">Change picture</label>
+          <input type="file" id="photo-file" accept="image/png,image/jpeg,image/webp" hidden>
+          <p id="photo-message" class="photo-message" role="status"></p>
         </div>
 
-        <label for="ai-job-title">Job title (optional)</label>
-        <input type="text" id="ai-job-title" maxlength="100" placeholder="e.g. Software Intern">
-        <p>Your resume is sent to an AI service, to generate the feedback.</p>
-        <button type="submit" id="ai-feedback-btn">Get AI Feedback</button>
-      </form>
+        <h1 class="profile-name">
+          <span id="profile-name">Full Name</span>
+          <button class="edit-btn" aria-label="Edit name">&#9998;</button>
+        </h1>
 
-      <p id="ai-status" role="status" aria-live="polite"></p>
-      <div id="ai-result"></div>
-    </section>
- 
-    
+        <p class="profile-location" id = "profile-location">City, Province</p>
+        <p class="profile-contact" id = "profile-contact">+1 555 123 4567 &bull; name@email.com</p>
+        <p class="profile-linkedin">
+          <a id="profile-linkedin" href="#" target="_blank" rel="noopener noreferrer" hidden>Click here to Open LinkedIn Account</a>
+        </p>
+        <div class="visibility-dropdown" id="visibility-dropdown">
+          <button type="button" class="visibility-pill" aria-haspopup="true" aria-expanded="false">
+            <span class="eye">&#128065;</span>
+            <span class="label" id="visibility-label">Employers can find you</span>
+            <span class="chevron">&#8964;</span>
+          </button>
+
+          <ul class="visibility-menu" role="menu" hidden>
+            <li role="menuitem" data-value="employers">Employers can find you</li>
+            <li role="menuitem" data-value="applied">Only employers you apply to</li>
+            <li role="menuitem" data-value="hidden">Hidden from employers</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- About me (Adila, US-23) - edited on edit-profile.html -->
+      <section id="about-section">
+        <h3>About me</h3>
+        <p id="about-text" style="white-space: pre-wrap;">No description yet.</p>
+      </section>
+    </div>
+
+    <!-- Tab 2: My resumes -->
+    <div id="panel-resumes" class="tab-panel" role="tabpanel" aria-labelledby="tab-resumes" hidden>
+      <p class="tab-intro">Upload your resumes here (PDF or DOCX, 5 MB max each). Your default resume is the one employers can view and search.</p>
+          <!-- Resumes -->
+          <section id="upload-section">
+            <form id="resume-form">
+              <label for="resume-file">Choose a file (PDF or DOCX, max 5MB)</label><br>
+              <input type="file" id="resume-file" name="resume" accept=".pdf,.docx">
+              <button type="submit">Upload</button>
+            </form>
+
+            <p id="resume-file-name"></p>
+            <p id="resume-status-message"></p>
+          </section>
+
+          <section id="resume-list-section">
+            <h3>Your resumes</h3>
+            <div id="resume-list">
+              <p class="resume-empty" id="resume-list-status">Loading...</p>
+            </div>
+          </section>
+    </div>
+
+    <!-- Tab 3: AI feedback -->
+    <div id="panel-ai" class="tab-panel" role="tabpanel" aria-labelledby="tab-ai" hidden>
+          <!-- AI Resume Feedback (Donya and Elsa) -->
+          <section id="ai-feedback-section">
+            <h3>AI Resume Feedback</h3>
+            <p>Get a score out of 10, strengths, gaps and suggestions for one of your resumes.</p>
+
+            <form id="ai-feedback-form">
+              <!-- Pick saved resume or upload new -->
+              <label for="ai-resume-choice">Resume</label>
+              <select id="ai-resume-choice">
+                <option>Loading your resumes...</option>
+              </select>
+
+              <div id="ai-upload-box" hidden>
+                <label for="ai-resume-file">Choose a PDF (max 5MB)</label>
+                <input type="file" id="ai-resume-file" accept=".pdf">
+              </div>
+
+              <label for="ai-job-title">Job title (optional)</label>
+              <input type="text" id="ai-job-title" maxlength="100" placeholder="e.g. Software Intern">
+              <p>Your resume is sent to an AI service, to generate the feedback.</p>
+              <button type="submit" id="ai-feedback-btn">Get AI Feedback</button>
+            </form>
+
+            <p id="ai-status" role="status" aria-live="polite"></p>
+            <div id="ai-result"></div>
+          </section>
+    </div>
+
+    <!-- Tab 4: Preferences (US-27). Only the tab is here: the form goes inside #preferences-form -->
+    <div id="panel-preferences" class="tab-panel" role="tabpanel" aria-labelledby="tab-preferences" hidden>
+      <section id="preferences-section">
+        <h3>Job preferences</h3>
+        <div id="preferences-form">
+          <p class="resume-empty">Job preferences are coming soon.</p>
+        </div>
+      </section>
+    </div>
 
   </main>
+
+  <!-- Adila (US-27): same footer as the other pages -->
+  <footer>
+    <p>CareerConnect &copy; 2026 &ndash; SOEN 341 Team Project</p>
+  </footer>
 
   <!-- Header -->
   <script src="scripts/include_header.js"></script>

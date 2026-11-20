@@ -435,11 +435,6 @@ header nav a#nav-dashboard-link {
   font-weight: bold;
 }
 
-#nav-username {
-  margin-right: 16px;
-  color: #75656a;
-}
-
 #candidate #about-section,
 #candidate #candidate-resume-section {
   max-width: none;
