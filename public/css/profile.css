@@ -37,7 +37,7 @@ button {
 
 /* ---------- Profile header ---------- */
 .profile {
-  max-width: 750px;
+  max-width: 1000px; /* Adila (US-27): wide enough for the two resume columns */
   margin: 0 auto;
   padding: 60px 20px;
 }
@@ -246,3 +246,108 @@ input[type="file"]::file-selector-button:hover,
 .ai-loading { color: #a85c69; } 
 .ai-error { color: #b42318; }    
 .ai-score { font-size: 20px; font-weight: bold; }
+
+/* ---------- Tabs (Adila, US-27): same look as the Active / Archived tabs ---------- */
+.profile-tabs {
+  display: flex;
+  gap: 24px;
+  margin: 36px 0 24px;
+  border-bottom: 1px solid #ddd;
+}
+
+.profile-tabs button {
+  background: none;
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: 8px 2px;
+  margin-bottom: -1px;
+  font-size: 1.15rem;
+  font-family: inherit;
+  color: #555;
+  cursor: pointer;
+}
+
+.profile-tabs button:hover { color: #000; }
+
+.profile-tabs button.selected {
+  font-weight: bold;
+  color: #551a8b;
+  border-bottom-color: #551a8b;
+}
+
+/* the Personal and Preferences tabs stay narrow and centered */
+#panel-personal,
+#panel-preferences {
+  max-width: 750px;
+  margin: 0 auto;
+}
+
+/* the My resumes tab: resumes on the left, AI feedback on the right */
+.resumes-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.resumes-columns #upload-section,
+.resumes-columns #resume-list-section,
+.resumes-columns #ai-feedback-section {
+  max-width: none;
+  margin: 0 0 16px;
+}
+
+/* Preferences tab (the form is added there later) */
+#preferences-section h3 {
+  margin: 0 0 12px;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7a6a6e;
+  text-align: center;
+}
+
+#preferences-form { text-align: center; }
+
+/* small screens: the two columns go one under the other */
+@media (max-width: 800px) {
+  .resumes-columns { grid-template-columns: 1fr; }
+}
+
+/* ---------- Tighter layout (Adila, US-27) ---------- */
+.profile { padding: 36px 20px 60px; }
+.avatar { width: 120px; height: 120px; font-size: 38px; margin-bottom: 10px; }
+.photo-controls { margin: 0 0 18px; }
+.profile-name { font-size: 26px; }
+.profile-location { margin-top: 8px; font-size: 16px; }
+.profile-contact { margin-top: 4px; font-size: 15px; }
+.profile-linkedin { margin-top: 8px; font-size: 14px; }
+.profile-linkedin a { color: var(--blue); text-decoration: underline; }
+.visibility-pill { margin-top: 16px; padding: 9px 18px; font-size: 16px; }
+.profile-tabs { justify-content: center; max-width: 750px; margin: 28px auto 20px; }
+.profile-tabs button { font-size: 1.05rem; }
+#panel-personal #about-section { border-top: none; padding-top: 0; margin-top: 32px; }
+
+/* Smaller gap between "Change picture" and the name (Adila, US-27) */
+.photo-controls { margin: 0 0 4px; }
+.photo-message { margin: 2px 0 0; min-height: 0; }
+.profile-name { margin: 0; }
+
+/* Tabs at the top of the page, above the photo (Adila, US-27) */
+.profile-tabs { margin: 0 auto 32px; }
+
+/* My resumes and AI feedback are now two separate tabs (Adila, US-27) */
+#panel-resumes, #panel-ai { max-width: 750px; margin: 0 auto; }
+#panel-resumes #upload-section,
+#panel-resumes #resume-list-section,
+#panel-ai #ai-feedback-section { max-width: none; margin: 0 0 16px; }
+
+/* Shorter line under the tabs (Adila, US-27) */
+.profile-tabs { max-width: 520px; }
+
+/* About me text: same size and gray as the contact lines (Adila, US-27) */
+#panel-personal #about-section p { font-size: 15px; line-height: 1.5; color: #5c4f53; }
+#panel-personal #about-section h3 { font-size: 13px; }
+
+/* short explanation at the top of a tab (Adila, US-27) */
+.tab-intro { margin: 0 0 16px; font-size: 15px; line-height: 1.5; color: #5c4f53; text-align: left; }

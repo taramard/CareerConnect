@@ -510,3 +510,35 @@ function runResumeSection() {
   // Run once when the page first loads, to show existing resumes (if any).
   loadResumes();
 }
+
+// ======================================================================
+// Adila (US-27) - Tabs
+// The tab shows in the address (profile.html#resumes), so a refresh or a
+// link can open the same tab.
+// ======================================================================
+
+const tabButtons = document.querySelectorAll('#profile-tabs button');
+const tabPanels = document.querySelectorAll('.tab-panel');
+const tabNames = Array.from(tabButtons).map(button => button.dataset.tab);
+
+function showTab(name) {
+  if (!tabNames.includes(name)) name = 'personal';
+  tabButtons.forEach(button => {
+    const selected = button.dataset.tab === name;
+    button.classList.toggle('selected', selected);
+    button.setAttribute('aria-selected', selected);
+  });
+  tabPanels.forEach(panel => {
+    panel.hidden = panel.id !== 'panel-' + name;
+  });
+}
+
+tabButtons.forEach(button => {
+  button.addEventListener('click', () => {
+    showTab(button.dataset.tab);
+    history.replaceState(null, '', '#' + button.dataset.tab); // no page jump
+  });
+});
+
+showTab(window.location.hash.slice(1)); // open the tab from the address, or Personal
+window.addEventListener('hashchange', () => showTab(window.location.hash.slice(1))); // address changed by hand or by a link
