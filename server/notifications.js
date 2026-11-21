@@ -85,6 +85,28 @@ router.patch('/notifications/read', requireAuth, (req, res) => {
 
 // Saved jobs (job seekers) -----------------------------------------------------------------
 
+// Retrieve all saved jobs for the logged-in job seeker
+router.get('/saved-jobs', requireAuth, (req, res) => {
+  if (req.user.accountType !== 'jobseeker') {
+    return res.status(403).json({
+      error: 'Only job seekers can view saved jobs.'
+    });
+  }
+
+  const savedIds = db.prepare(`
+    SELECT job_id
+    FROM saved_jobs
+    WHERE user_id = ?
+    ORDER BY saved_at DESC
+  `).all(req.user.id);
+
+  const jobs = savedIds
+    .map(row => getJobById(row.job_id))
+    .filter(job => job && job.status !== 'closed');
+
+  res.json({ count: jobs.length, jobs });
+});
+
 // Get for saved jobs (statuses)
 router.get('/saved-jobs/:jobId', requireAuth, (req, res) => {
   res.json({ saved: Boolean(queries.isSaved.get(req.user.id, Number(req.params.jobId))) });
