@@ -727,3 +727,138 @@ footer {
   font-size: 15px;
   font-weight: 600;
 }
+
+/* ---------- Homepage feature boxes: hover and click ---------- */
+.features .feature-card {
+  cursor: pointer;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  background-color: var(--card-bg);
+  transition: transform 0.2s ease,
+              box-shadow 0.2s ease,
+              border-color 0.2s ease;
+}
+
+.features .feature-card:hover,
+.features .feature-card:focus-visible {
+  transform: translateY(-5px);
+  border-color: #d8a9b1;
+  box-shadow: 0 6px 16px rgba(168, 92, 105, 0.18);
+  outline: none;
+}
+
+.features .feature-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---------- Homepage all-jobs carousel ---------- */
+.home-jobs-section {
+  margin: 40px 0 24px;
+}
+
+.home-jobs-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.home-jobs-heading h2 {
+  margin: 0;
+  color: var(--text-main);
+}
+
+#home-job-count {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.view-all-jobs {
+  color: var(--accent);
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.job-carousel {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+  align-items: center;
+  gap: 12px;
+}
+
+.home-job-viewport {
+  min-width: 0;
+  overflow: hidden;
+}
+
+#home-job-track {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+#home-job-track::-webkit-scrollbar {
+  display: none;
+}
+
+#home-job-track .home-job-card {
+  box-sizing: border-box;
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 100%;
+  max-width: 100%;
+  margin: 0;
+  scroll-snap-align: start;
+}
+
+.carousel-arrow {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  border-radius: 50%;
+}
+
+.carousel-arrow:disabled {
+  opacity: 0.35;
+  cursor: not-allowed !important;
+  box-shadow: none;
+}
+
+.home-job-message {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 24px;
+  border: 1px dashed var(--border-soft);
+  border-radius: 12px;
+  background: var(--card-bg);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .job-carousel {
+    grid-template-columns: 32px minmax(0, 1fr) 32px;
+    gap: 6px;
+  }
+
+  .carousel-arrow {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+
+  .home-jobs-heading {
+    align-items: flex-start;
+  }
+}
