@@ -862,3 +862,25 @@ footer {
     align-items: flex-start;
   }
 }
+
+/* Keep footer and bottom decorations at the bottom */
+html,
+body {
+    min-height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Allow main content to take up available space */
+main {
+    flex: 1;
+}
+
+/* Push footer to the bottom when content is short */
+footer {
+    margin-top: auto;
+}
