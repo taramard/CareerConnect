@@ -49,6 +49,39 @@ fetch('header.html')
       loggedOutNav.style.display = 'none';
       loggedInNav.style.display = '';
 
+      // Personalize the homepage for logged-in users
+const welcomeTitle = document.getElementById('home-welcome-title');
+const welcomeText = document.getElementById('home-welcome-text');
+
+if (welcomeTitle && welcomeText) {
+  welcomeTitle.textContent =
+    `Welcome back, ${currentUser.username || 'User'}!`;
+
+  welcomeText.textContent =
+    'We are happy to have you back. Ready to explore new opportunities?';
+}
+
+// Show a welcome-back notification after logging in
+if (sessionStorage.getItem('showWelcomeBack') === 'true') {
+  sessionStorage.removeItem('showWelcomeBack');
+
+  // The homepage already has its personalized welcome message.
+  // Show a small notification on other pages, such as the recruiter dashboard.
+  if (!welcomeTitle) {
+    const toast = document.createElement('div');
+    toast.className = 'welcome-toast';
+    toast.textContent =
+      `Welcome back, ${currentUser.username || 'User'}!`;
+
+    document.body.prepend(toast);
+
+    setTimeout(() => {
+      toast.classList.add('welcome-toast-hide');
+      setTimeout(() => toast.remove(), 400);
+    }, 3500);
+  }
+}
+
       // Wire up the Log out link inside the header.
       document.getElementById('nav-logout').addEventListener('click', (event) => {
         event.preventDefault();

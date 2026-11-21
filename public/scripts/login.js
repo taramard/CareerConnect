@@ -32,6 +32,9 @@ form.addEventListener('submit', async (event) => {
     // GOOD - Login successful, store user data in local
     localStorage.setItem('currentUser', JSON.stringify(data));
 
+    // Show a welcome-back message after successful login
+    sessionStorage.setItem('showWelcomeBack', 'true');
+
     // Adila - recruiters land on their dashboard instead of the jobseeker
     // home page, since that's where they manage their postings (US-16).
     if (data.accountType === 'recruiter') {

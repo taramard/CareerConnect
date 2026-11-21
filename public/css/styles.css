@@ -44,8 +44,10 @@ header a {
 }
 
 .logo {
-    font-size: 24px;
-    font-weight: bold;
+    font-family: "Lucida Handwriting", cursive;
+    font-size: 30px;
+    font-weight: normal;
+    color: var(--accent);
     text-decoration: none;
 }
 
@@ -420,14 +422,14 @@ footer{
 .profile-linkedin { margin-top: 12px; }
 
 header nav a {
-  color: #3d3236;
+  color: var(--accent);
   text-decoration: none;
 }
 header nav a:hover {
   text-decoration: underline;
 }
 header nav a.logo {
-  color: #551a8b;
+  color: var(--accent);
 }
 
 header nav a#nav-logout,
@@ -883,4 +885,107 @@ main {
 /* Push footer to the bottom when content is short */
 footer {
     margin-top: auto;
+}
+
+/* Welcome messages */
+.intro h1 {
+    color: var(--accent);
+}
+
+.intro p {
+    color: var(--text-muted);
+    font-size: 17px;
+}
+
+/* Welcome-back notification */
+.welcome-toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+
+    background-color: var(--accent);
+    color: white;
+
+    padding: 14px 28px;
+    border-radius: 12px;
+
+    font-size: 16px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+
+    animation: welcomeFadeIn 0.4s ease;
+}
+
+.welcome-toast-hide {
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+@keyframes welcomeFadeIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+/* =================================
+   CONSISTENT PAGE LAYOUTS
+================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+/* Standard page width */
+.page-container {
+    width: min(960px, calc(100% - 40px));
+    margin: 30px auto;
+}
+
+/* Larger forms */
+.form-container {
+    width: min(960px, calc(100% - 40px));
+    margin: 30px auto;
+}
+
+/* Compact forms */
+.compact-container {
+    width: min(960px, calc(100% - 40px));
+    margin: 30px auto;
+}
+
+/* Consistent content cards */
+.content-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 24px;
+}
+
+/* Consistent page headings */
+.page-container h1,
+.form-container h1 {
+    color: var(--accent);
+    margin-bottom: 20px;
+}
+
+/* Responsive layout */
+@media (max-width: 960px) {
+    .page-container,
+    .form-container,
+    .compact-container {
+        width: calc(100% - 40px);
+        margin: 30px auto;
+    }
+
+    .content-card {
+        padding: 18px;
+    }
 }

@@ -37,9 +37,10 @@ button {
 
 /* ---------- Profile header ---------- */
 .profile {
-  max-width: 1000px; /* Adila (US-27): wide enough for the two resume columns */
+  width: 100%;
+  max-width: 960px;
   margin: 0 auto;
-  padding: 60px 20px;
+  padding: 36px 20px 60px;
 }
 
 .profile-header {
