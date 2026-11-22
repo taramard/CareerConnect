@@ -96,7 +96,8 @@ CREATE TABLE IF NOT EXISTS profiles (
   photo_file TEXT -- Adila (US-24): name of the profile picture file in server/uploads (NULL = no picture)
 );
 
--- Saved jobs (Elsa) - job seekers bookmark a job with the Save button on its page.
+-- Saved jobs
+-- job seekers bookmark a job with the Save button on its page.
 -- Used to send "deadline coming up" reminders.
 CREATE TABLE IF NOT EXISTS saved_jobs (
   user_id  INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -105,7 +106,8 @@ CREATE TABLE IF NOT EXISTS saved_jobs (
   PRIMARY KEY (user_id, job_id) -- can only save the same job once
 );
 
--- Notifications (Elsa) - one row per notification shown on the Notifications tab.
+-- Notifications
+-- one row per notification shown on the Notifications tab.
 -- Job seekers: status_update, interview, deadline
 -- Recruiters:  new_applicant, expiring
 CREATE TABLE IF NOT EXISTS notifications (
@@ -118,7 +120,8 @@ CREATE TABLE IF NOT EXISTS notifications (
   created_at TEXT    NOT NULL DEFAULT (datetime('now')) -- Year-Month-Day Hour:min:sec
 );
 
--- Invitations (Adila, US-25) - a recruiter invites a job seeker to interview for one of their jobs.
+-- Invitations (Adila, US-25) 
+-- a recruiter invites a job seeker to interview for one of their jobs.
 -- The job seeker answers from the Notifications tab (pending -> accepted / declined).
 CREATE TABLE IF NOT EXISTS invitations (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -128,4 +131,15 @@ CREATE TABLE IF NOT EXISTS invitations (
   status       TEXT    NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'declined')),
   created_at   TEXT    NOT NULL DEFAULT (datetime('now')),
   UNIQUE (job_id, user_id) -- invited only once per job
+);
+
+-- Job preferences
+-- Answers from the preference quiz, used for AI job recommendations
+-- One row per job seeker, each list is saved as JSON
+CREATE TABLE IF NOT EXISTS job_preferences (
+  user_id    INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  titles     TEXT    NOT NULL DEFAULT '[]', -- Preferred job titles
+  locations  TEXT    NOT NULL DEFAULT '[]', -- Cities or remote work
+  job_types  TEXT    NOT NULL DEFAULT '[]', -- full time, intern... etc
+  updated_at TEXT    NOT NULL DEFAULT (datetime('now'))
 );
