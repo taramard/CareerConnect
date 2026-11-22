@@ -51,7 +51,43 @@ def resume_feedback():
     except Exception as e:
         print(e)
         return jsonify({"error": AI_ERROR_MESSAGE}), 502
+        
+# Elsa AI job recommendations ----------------------------------------------------------------------------------
+RECOMMEND_ERROR_MESSAGE = "We couldn't load your recommendations right now. Please try again."
 
+# Only for Testing
+def run_recommendations(preferences, resume_text, jobs):
+
+    # For testing only
+    mock = os.environ.get("MOCK_AI") 
+    if mock == "ok":
+        return {"recommendations": [
+            {"job_id": job["id"], "match_score": score, "reason": "Matches your preferred role."}
+            for job, score in zip(jobs, [9, 8, 7]) 
+        ]}
+    if mock == "fail":
+        raise RuntimeError("simulated AI failure")
+    return get_recommendations(preferences, resume_text, jobs)
+
+# To be called by the frontend (passes preferences, resume, and jobs))
+@app.route("/api/job-recommendations", methods=["POST"])
+def job_recommendations():
+    data = request.get_json(silent=True) or {}
+    jobs = data.get("jobs")
+
+    # Step 1: needs jobs, and preferences or a resume
+    if not isinstance(jobs, list) or not jobs:
+        return jsonify({"error": "No jobs to recommend."}), 400
+    if not data.get("preferences") and not data.get("resume_text"):
+        return jsonify({"error": "Preferences or a resume are needed."}), 400
+
+    # Step 2: ask the AI in reccomend.py
+    try:
+        return jsonify(run_recommendations(data.get("preferences"), data.get("resume_text"), jobs[:50]))
+    except Exception as e:
+        print(e)
+        return jsonify({"error": RECOMMEND_ERROR_MESSAGE}), 502 
+# ------------------------------------------------------------------------------------------------------------------------------------------
 
 if __name__ == "__main__":
     app.run(debug=False, port=int(os.environ.get("PORT", 5001)))
