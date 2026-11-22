@@ -3,6 +3,7 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 from extract import extract_resume_text
 from feedback import get_feedback
+from recommend import get_recommendations
 
 app = Flask(__name__)
 CORS(app, origins=["http://localhost:3000"])
@@ -69,7 +70,7 @@ def run_recommendations(preferences, resume_text, jobs):
         raise RuntimeError("simulated AI failure")
     return get_recommendations(preferences, resume_text, jobs)
 
-# To be called by the frontend (passes preferences, resume, and jobs))
+# To be called by the Node server (recommmendations.js)
 @app.route("/api/job-recommendations", methods=["POST"])
 def job_recommendations():
     data = request.get_json(silent=True) or {}
