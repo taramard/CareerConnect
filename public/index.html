@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
   <head>
-    <meta charset = "UTF-8">
-    <meta name = "viewport" content = "width = device-width, initial-scale = 1">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CareerConnect</title>
     <link rel="stylesheet" href="css/styles.css">
   </head>
@@ -11,41 +11,75 @@
     <div id="site-header"></div>
 
     <main>
-      <!--INTRODUCTION-->
+      <!-- INTRODUCTION -->
       <section class="intro">
-        <h1>Your job search, all in one place</h1>
-        <p>Search for jobs, save the ones you like, and track every application.</p>
-      </section>
+        <h1 id="home-welcome-title">Welcome to CareerConnect!</h1>
+       <p id="home-welcome-text">
+       Discover new opportunities, explore exciting careers, and find your next job with us.
+      </p>
+    </section>
 
-      <!-- Search bar: TEMPORARY FIX ELSA-->
+      <!-- SEARCH BAR -->
       <form class="search" action="jobs.html" method="get">
-        <input type="text" name="keywords" placeholder="Job title, keywords, or company">
-        <input type="text" name="location" placeholder="City or province" value="Montréal,QC"> 
+        <input type="text" name="keywords" placeholder="Job title, keywords, or company"
+               aria-label="Job title, keywords, or company">
+        <input type="text" name="location" placeholder="City or province"
+               value="Montréal,QC" aria-label="City or province">
         <button type="submit">Find jobs</button>
       </form>
 
-      <!--FEATURES-->
-      <section class = "features">
-        <div>
+      <!-- FEATURE BOXES: THESE REMAIN VISIBLE ON THE HOMEPAGE -->
+      <section class="features" aria-label="CareerConnect features">
+        <div class="feature-card" id="feature-profile" role="link" tabindex="0"
+             aria-label="Manage your profile">
           <h3>Manage your profile</h3>
           <p>Create a profile and upload your resume.</p>
         </div>
-        <div>
+
+        <div class="feature-card" id="feature-applications" role="link" tabindex="0"
+             aria-label="Track your applications">
           <h3>Track your applications</h3>
           <p>See the status of each application: Applied, Interview, Offered, or Rejected.</p>
         </div>
-        <div>
+
+        <div class="feature-card" id="feature-saved" role="link" tabindex="0"
+             aria-label="Save jobs">
           <h3>Save jobs</h3>
-          <p>Keep the jobs you are interested in so you can come to them.</p>
+          <p>Keep the jobs you are interested in so you can come back to them.</p>
+        </div>
+      </section>
+
+      <!-- ALL JOBS CAROUSEL -->
+      <section class="home-jobs-section" id="all-jobs-section">
+        <div class="home-jobs-heading">
+          <div>
+            <h2>All Jobs</h2>
+            <p id="home-job-count" aria-live="polite">Loading jobs...</p>
+          </div>
+          <a href="jobs.html" class="view-all-jobs">View all jobs</a>
+        </div>
+
+        <div class="job-carousel">
+          <button type="button" class="carousel-arrow" id="jobs-prev"
+                  aria-label="Show previous job" disabled>&#10094;</button>
+
+          <div class="home-job-viewport">
+            <div id="home-job-track" aria-live="polite"></div>
+          </div>
+
+          <button type="button" class="carousel-arrow" id="jobs-next"
+                  aria-label="Show next job" disabled>&#10095;</button>
         </div>
       </section>
     </main>
 
-    <!--FOOTER-->
+    <!-- FOOTER -->
     <footer>
       <p>CareerConnect &copy; 2026 &ndash; SOEN 341 Team Project</p>
     </footer>
-    
+
     <script src="scripts/include_header.js"></script>
+    <script src="scripts/home-shortcuts.js"></script>
+    <script src="scripts/home-jobs.js"></script>
   </body>
 </html>

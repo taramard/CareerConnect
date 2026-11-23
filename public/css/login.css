@@ -1,18 +1,11 @@
 :root {
-  --beige-bg: #fbf6f4;
-  --beige-card: #ffffff;
+    --beige-bg: var(--page-bg);
+    --beige-card: var(--card-bg);
 
-  --gray-dark: #3d3236;
-  --gray-mid: #75656a;
-  --gray-light: #f6e7e6;
-  --gray-border: #ecdcdc;
-
-  --accent: #a85c69;
-  --accent-hover: #8f4a58;
-  --error: #a13d3d;
-
-  --sage: #e8f0ea;
-  --gold: #c9a27e;
+    --gray-dark: var(--text-main);
+    --gray-mid: var(--text-muted);
+    --gray-light: var(--blush);
+    --gray-border: var(--border-soft);
 }
 
 * {
@@ -29,15 +22,29 @@ body {
   flex-direction: column;
 }
 
+/* Standard compact forms: login and signup */
 .card {
   background-color: var(--beige-card);
   border: 1px solid var(--gray-border);
-  border-radius: 8px;
-  padding: 40px;
-  width: 100%;
-  max-width: 400px;
+  border-radius: 12px;
+  padding: 32px;
+  width: calc(100% - 40px);
+  max-width: 420px;
   margin: 40px auto;
   text-align: center;
+}
+
+/* Larger forms: job posting and profile editing */
+.card.form-card {
+  max-width: 700px;
+}
+
+/* Responsive form spacing */
+@media (max-width: 600px) {
+  .card {
+    padding: 22px;
+    margin: 24px auto;
+  }
 }
 
 .card.wide {
@@ -81,8 +88,8 @@ input[type="text"] {
   padding: 10px 12px;
   border: 1px solid var(--gray-border);
   border-radius: 5px;
-  border-color: #ecdcdc;
-  background-color: #fff;
+  border-color: var(--border-soft);
+  background-color: var(--input-bg);
   color: var(--gray-dark);
   font-size: 15px;
 }
@@ -106,7 +113,7 @@ input:focus {
   border-radius: 5px;
   padding: 10px 12px;
   cursor: pointer;
-  background-color: #fff;
+  background-color: var(--input-bg);
   font-size: 14px;
   color: var(--gray-dark);
 }
@@ -121,24 +128,24 @@ button {
   margin-top: 8px;
   border: none;
   border-radius: 5px;
-  background-color: #a85c69;
+  background-color: var(--accent);
   color: #fff;
   font-size: 15px;
   cursor: pointer;
 }
 
 button:hover {
-  background-color: #8f4a58;
+  background-color: var(--accent-hover);
 }
 
 button.secondary {
-  background-color: #ffffff;
-  border-color: #ecdcdc;
-  color: #3d3236;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-soft);
+  color: var(--text-main);
 }
 
 button.secondary:hover {
-  background-color: #f6e7e6;
+    background-color: var(--surface-muted);
 }
 
 .switch-link {
@@ -168,7 +175,7 @@ button.secondary:hover {
 }
 
 .message.success {
-  color: #3d6b3d;
+    color: var(--success-text);
 }
 
 .intro-buttons {

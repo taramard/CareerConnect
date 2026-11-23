@@ -1,19 +1,66 @@
+/* =========================================
+   CAREERCONNECT - GLOBAL THEME COLORS
+   ========================================= */
+
 :root {
-  --page-bg: #fbf6f4;
-  --card-bg: #ffffff;
+    /* Main surfaces */
+    --page-bg: #fbf6f4;
+    --card-bg: #ffffff;
+    --input-bg: #ffffff;
+    --surface-hover: #f5f5f5;
+    --surface-muted: #f6e7e6;
 
-  --accent: #a85c69;
-  --accent-hover: #8f4a58;
+    /* Text */
+    --text-main: #3d3236;
+    --text-muted: #75656a;
+    --text-link: #2557a7;
 
-  --text-main: #3d3236;
-  --text-muted: #75656a;
+    /* Borders */
+    --border-soft: #ecdcdc;
 
-  --border-soft: #ecdcdc;
+    /* Brand colors - preserve the existing rose */
+    --accent: #a85c69;
+    --accent-hover: #8f4a58;
 
-  --blush: #f6e7e6;
-  --sage: #e8f0ea;
+    /* Existing decorative colors */
+    --blush: #f6e7e6;
+    --sage: #e8f0ea;
+    --gold: #c9a27e;
 
-  --gold: #c9a27e;
+    /* Status colors */
+    --success-bg: #e6f4ea;
+    --success-text: #1a7f37;
+    --error: #b42318;
+}
+
+/* =========================================
+   DARK THEME
+   ========================================= */
+
+html[data-theme="dark"] {
+    --page-bg: #171719;
+    --card-bg: #242427;
+    --input-bg: #2c2c30;
+    --surface-hover: #35353a;
+    --surface-muted: #382b30;
+
+    --text-main: #f1eeee;
+    --text-muted: #b8adb1;
+    --text-link: #d4a3df;
+
+    --border-soft: #414146;
+
+    /* Keep the original rose accent */
+    --accent: #a85c69;
+    --accent-hover: #8f4a58;
+
+    --blush: #382b30;
+    --sage: #28332d;
+    --gold: #c9a27e;
+
+    --success-bg: #24382c;
+    --success-text: #a8d5b4;
+    --error: #ff8585;
 }
 
 body {
@@ -44,8 +91,10 @@ header a {
 }
 
 .logo {
-    font-size: 24px;
-    font-weight: bold;
+    font-family: "Lucida Handwriting", cursive;
+    font-size: 30px;
+    font-weight: normal;
+    color: var(--accent);
     text-decoration: none;
 }
 
@@ -222,7 +271,7 @@ footer{
 
 .search input,
 .search select {
-    background-color: #ffffff;
+    background-color: var(--input-bg);
     border: 1px solid var(--border-soft);
     color: var(--text-main);
     border-radius: 5px;
@@ -235,18 +284,47 @@ footer{
 }
 
 .job-card {
-  border: 1px solid #ecdcdc;
-  background-color: #ffffff;
-  border-radius: 12px;
-  padding: 16px;
-  margin: 12px 0;
-  background-color: #fff;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid var(--border-soft);
+    background-color: var(--card-bg);
+    color: var(--text-main);
+    border-radius: 12px;
+    padding: 16px;
+    margin: 12px 0;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Make My Applications use the same content width as the job search page */
+main:has(#application-results) {
+    width: 100%;
+    max-width: 960px;
+    box-sizing: border-box;
+    margin: 0 auto;
+}
+
+/* Display application cards at the full available content width */
+#application-results {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    gap: 12px;
+    box-sizing: border-box;
+}
+
+/* Match the width and basic spacing of the job search cards */
+#application-results .job-card {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 16px;
 }
 
 .job-card:hover {
-  border-color: #d8a9b1;
-  box-shadow: 0 3px 10px rgba(168, 92, 105, 0.10);
+    border-color: #d8a9b1;
+    box-shadow: 0 3px 10px rgba(168, 92, 105, 0.10);
 }
 
 .job-card h3 {
@@ -420,14 +498,14 @@ footer{
 .profile-linkedin { margin-top: 12px; }
 
 header nav a {
-  color: #3d3236;
+  color: var(--accent);
   text-decoration: none;
 }
 header nav a:hover {
   text-decoration: underline;
 }
 header nav a.logo {
-  color: #551a8b;
+  color: var(--accent);
 }
 
 header nav a#nav-logout,
@@ -726,4 +804,686 @@ footer {
   padding: 8px 18px;
   font-size: 15px;
   font-weight: 600;
+}
+
+/* ---------- Homepage feature boxes: hover and click ---------- */
+.features .feature-card {
+  cursor: pointer;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  background-color: var(--card-bg);
+  transition: transform 0.2s ease,
+              box-shadow 0.2s ease,
+              border-color 0.2s ease;
+}
+
+.features .feature-card:hover,
+.features .feature-card:focus-visible {
+  transform: translateY(-5px);
+  border-color: #d8a9b1;
+  box-shadow: 0 6px 16px rgba(168, 92, 105, 0.18);
+  outline: none;
+}
+
+.features .feature-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* ---------- Homepage all-jobs carousel ---------- */
+.home-jobs-section {
+  margin: 40px 0 24px;
+}
+
+.home-jobs-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.home-jobs-heading h2 {
+  margin: 0;
+  color: var(--text-main);
+}
+
+#home-job-count {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.view-all-jobs {
+  color: var(--accent);
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.job-carousel {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+  align-items: center;
+  gap: 12px;
+}
+
+.home-job-viewport {
+  min-width: 0;
+  overflow: hidden;
+}
+
+#home-job-track {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+#home-job-track::-webkit-scrollbar {
+  display: none;
+}
+
+#home-job-track .home-job-card {
+  box-sizing: border-box;
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 100%;
+  max-width: 100%;
+  margin: 0;
+  scroll-snap-align: start;
+}
+
+.carousel-arrow {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  border-radius: 50%;
+}
+
+.carousel-arrow:disabled {
+  opacity: 0.35;
+  cursor: not-allowed !important;
+  box-shadow: none;
+}
+
+.home-job-message {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 24px;
+  border: 1px dashed var(--border-soft);
+  border-radius: 12px;
+  background: var(--card-bg);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .job-carousel {
+    grid-template-columns: 32px minmax(0, 1fr) 32px;
+    gap: 6px;
+  }
+
+  .carousel-arrow {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+
+  .home-jobs-heading {
+    align-items: flex-start;
+  }
+}
+
+/* Keep footer and bottom decorations at the bottom */
+html,
+body {
+    min-height: 100%;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Allow main content to take up available space */
+main {
+    flex: 1;
+}
+
+/* Push footer to the bottom when content is short */
+footer {
+    margin-top: auto;
+}
+
+/* Welcome messages */
+.intro h1 {
+    color: var(--accent);
+}
+
+.intro p {
+    color: var(--text-muted);
+    font-size: 17px;
+}
+
+/* Welcome-back notification */
+.welcome-toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+
+    background-color: var(--accent);
+    color: white;
+
+    padding: 14px 28px;
+    border-radius: 12px;
+
+    font-size: 16px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+
+    animation: welcomeFadeIn 0.4s ease;
+}
+
+.welcome-toast-hide {
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+@keyframes welcomeFadeIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+/* =================================
+   CONSISTENT PAGE LAYOUTS
+================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+/* Standard page width */
+.page-container {
+    width: min(960px, calc(100% - 40px));
+    margin: 30px auto;
+}
+
+/* Larger forms */
+.form-container {
+    width: min(960px, calc(100% - 40px));
+    margin: 30px auto;
+}
+
+/* Compact forms */
+.compact-container {
+    width: min(960px, calc(100% - 40px));
+    margin: 30px auto;
+}
+
+/* Consistent content cards */
+.content-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 24px;
+}
+
+/* Consistent page headings */
+.page-container h1,
+.form-container h1 {
+    color: var(--accent);
+    margin-bottom: 20px;
+}
+
+/* Responsive layout */
+@media (max-width: 960px) {
+    .page-container,
+    .form-container,
+    .compact-container {
+        width: calc(100% - 40px);
+        margin: 30px auto;
+    }
+
+    .content-card {
+        padding: 18px;
+    }
+}
+
+/* Light/Dark Mode Toggle */
+.theme-toggle {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--border-soft);
+    background-color: var(--accent);
+    color: #ffffff;
+    font-size: 19px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.theme-toggle:hover {
+    transform: scale(1.08);
+    background-color: var(--accent-hover);
+}
+
+/* =========================================
+   GLOBAL FORM ELEMENT COLORS
+   ========================================= */
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+select,
+textarea {
+    background-color: var(--input-bg);
+    color: var(--text-main);
+    border-color: var(--border-soft);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--text-muted);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--accent);
+    outline-color: var(--accent);
+}
+
+/* =========================================
+   DARK MODE - SHARED COMPONENTS
+   ========================================= */
+
+html[data-theme="dark"] .job-card,
+html[data-theme="dark"] .resume-card,
+html[data-theme="dark"] .apply-box,
+html[data-theme="dark"] .applicant,
+html[data-theme="dark"] .resume-frame,
+html[data-theme="dark"] .resume-menu,
+html[data-theme="dark"] .visibility-menu,
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .features div,
+html[data-theme="dark"] #upload-section,
+html[data-theme="dark"] #resume-list-section,
+html[data-theme="dark"] #ai-feedback-section,
+html[data-theme="dark"] .stat-tile,
+html[data-theme="dark"] .dashboard-panel {
+    background-color: var(--card-bg);
+    color: var(--text-main);
+    border-color: var(--border-soft);
+}
+
+/* Search fields and form controls */
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+    background-color: var(--input-bg);
+    color: var(--text-main);
+    border-color: var(--border-soft);
+}
+
+/* Menus and dropdowns */
+html[data-theme="dark"] .resume-menu button:hover,
+html[data-theme="dark"] .visibility-menu li:hover {
+    background-color: var(--surface-hover);
+    color: var(--text-main);
+}
+
+/* General text */
+html[data-theme="dark"] .job-details,
+html[data-theme="dark"] .resume-card-info .resume-meta,
+html[data-theme="dark"] .resume-empty,
+html[data-theme="dark"] .applicants-empty,
+html[data-theme="dark"] .applicant-counter span {
+    color: var(--text-muted);
+}
+
+/* Profile page */
+html[data-theme="dark"] .profile-tabs {
+    border-bottom-color: var(--border-soft);
+}
+
+html[data-theme="dark"] .profile-tabs button {
+    color: var(--text-muted);
+}
+
+html[data-theme="dark"] .profile-tabs button.selected {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+}
+
+html[data-theme="dark"] .avatar {
+    box-shadow: 0 0 0 6px var(--border-soft);
+}
+
+html[data-theme="dark"] .resume-frame {
+    background-color: var(--card-bg);
+}
+
+/* Theme toggle in the shared header */
+.theme-toggle {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    padding: 0;
+    margin: 0 0 0 12px;
+    border-radius: 50%;
+    border: 1px solid var(--border-soft);
+    background-color: var(--accent);
+    color: #ffffff;
+    font-size: 19px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.theme-toggle:hover {
+    background-color: var(--accent-hover);
+}
+
+/* =========================================
+   DARK MODE COMPATIBILITY
+   These overrides make existing components use the global dark theme.
+   Existing light-mode colors and component-specific status colors are preserved.
+   ========================================= */
+
+html {
+    color-scheme: light;
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+html[data-theme="dark"] body {
+    background-color: var(--page-bg);
+    color: var(--text-main);
+}
+
+/* Shared page surfaces and cards */
+html[data-theme="dark"] .features div,
+html[data-theme="dark"] .feature-card,
+html[data-theme="dark"] .job-card,
+html[data-theme="dark"] .resume-card,
+html[data-theme="dark"] #upload-section,
+html[data-theme="dark"] #resume-list-section,
+html[data-theme="dark"] .apply-box,
+html[data-theme="dark"] .applicant,
+html[data-theme="dark"] .stat-tile,
+html[data-theme="dark"] .dashboard-panel,
+html[data-theme="dark"] .empty-state,
+html[data-theme="dark"] .home-job-message,
+html[data-theme="dark"] .content-card,
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .resume-frame {
+    background-color: var(--card-bg);
+    color: var(--text-main);
+    border-color: var(--border-soft);
+}
+
+/* Search bars, form fields, and dropdowns */
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+    background-color: var(--input-bg);
+    color: var(--text-main);
+    border-color: var(--border-soft);
+}
+
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+    color: var(--text-muted);
+}
+
+html[data-theme="dark"] input:disabled,
+html[data-theme="dark"] select:disabled,
+html[data-theme="dark"] textarea:disabled {
+    background-color: var(--surface-hover);
+    color: var(--text-muted);
+}
+
+html[data-theme="dark"] input[type="file"]::file-selector-button {
+    background-color: var(--accent);
+    color: #ffffff;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    padding: 6px 10px;
+}
+
+/* Text that previously used fixed dark gray colors */
+html[data-theme="dark"] .resume-card-info .resume-meta,
+html[data-theme="dark"] .resume-empty,
+html[data-theme="dark"] .job-details,
+html[data-theme="dark"] .applicant-counter span,
+html[data-theme="dark"] .applicants-empty,
+html[data-theme="dark"] #candidate-resume-section h3,
+html[data-theme="dark"] #about-section h3,
+html[data-theme="dark"] #about-section p,
+html[data-theme="dark"] .candidate-about,
+html[data-theme="dark"] .candidate-applied,
+html[data-theme="dark"] #invite-box {
+    color: var(--text-muted);
+}
+
+/* Links remain visible against dark surfaces */
+html[data-theme="dark"] .job-card h3 a,
+html[data-theme="dark"] .view-link,
+html[data-theme="dark"] .notification a,
+html[data-theme="dark"] .browse-link,
+html[data-theme="dark"] #candidate-resume-section a,
+html[data-theme="dark"] #candidate-linkedin {
+    color: var(--text-link);
+}
+
+/* Resume menus and other dropdown surfaces */
+html[data-theme="dark"] .resume-menu,
+html[data-theme="dark"] .visibility-menu {
+    background-color: var(--card-bg);
+    color: var(--text-main);
+    border-color: var(--border-soft);
+}
+
+html[data-theme="dark"] .resume-menu button,
+html[data-theme="dark"] .visibility-menu li {
+    color: var(--text-main);
+}
+
+html[data-theme="dark"] .resume-menu button:hover,
+html[data-theme="dark"] .visibility-menu li:hover {
+    background-color: var(--surface-hover);
+}
+
+/* Borders and separators */
+html[data-theme="dark"] .applicants,
+html[data-theme="dark"] .applicant-filters,
+html[data-theme="dark"] #candidate-resume-section,
+html[data-theme="dark"] #about-section,
+html[data-theme="dark"] .resume-frame {
+    border-color: var(--border-soft);
+}
+
+/* Notification surfaces */
+html[data-theme="dark"] .notification.unread {
+    background-color: var(--surface-muted);
+    border-left-color: var(--accent);
+}
+
+/* Dashboard chart tracks */
+html[data-theme="dark"] .status-bar-track {
+    background-color: var(--surface-hover);
+}
+
+/* Keep the theme toggle legible and consistent in either theme */
+.theme-toggle {
+    flex-shrink: 0;
+}
+
+.theme-toggle:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* Respect users who prefer reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Make both dashboards use the same content width as the main job listings */
+main:has(#dashboard-content),
+main:has(#job-results) {
+    width: 100%;
+    max-width: 960px;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+}
+
+/* Recruiter dashboard: make job posting cards fill the available width */
+#job-results {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    box-sizing: border-box;
+    gap: 12px;
+}
+
+#job-results .job-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+/* Seeker dashboard: make the statistics and panels consistent */
+#dashboard-content {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#dashboard-content .stat-tiles {
+    width: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+#dashboard-content .stat-tile,
+#dashboard-content .dashboard-panel {
+    box-sizing: border-box;
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    background: var(--card-bg);
+    color: var(--text-main);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#dashboard-content .stat-tile:hover,
+#dashboard-content .dashboard-panel:hover {
+    border-color: #d8a9b1;
+    box-shadow: 0 3px 10px rgba(168, 92, 105, 0.10);
+}
+
+#dashboard-content .dashboard-panel {
+    width: 100%;
+    padding: 16px;
+}
+
+@media (max-width: 650px) {
+    #dashboard-content .stat-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Make the Edit Profile form the same width as the main-page job cards */
+.card:has(#edit-form) {
+    width: 100%;
+    max-width: 960px;
+    margin: 24px auto;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+/* Make the form fields use the full card width */
+.card:has(#edit-form) #edit-form {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.card:has(#edit-form) .field {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.card:has(#edit-form) input,
+.card:has(#edit-form) textarea {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Make the job details page match the main job-card width */
+main:has(#job-detail) {
+    width: 100%;
+    max-width: 960px;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+}
+
+/* Make the job description and details fill the available width */
+#job-detail {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Make the Apply section the same width as the job description */
+#apply-area {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+#apply-area .apply-box {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Keep form elements within the Apply section */
+#apply-area input,
+#apply-area select,
+#apply-area textarea {
+    max-width: 100%;
+    box-sizing: border-box;
 }
