@@ -1,3 +1,8 @@
+// Restore the user's theme preference
+const savedTheme = localStorage.getItem('careerConnectTheme') || 'light';
+
+document.documentElement.setAttribute('data-theme', savedTheme);
+
 // Adila
 // Loads header.html into any page that has <div id="site-header"></div>
 
@@ -5,6 +10,39 @@ fetch('header.html')
   .then(response => response.text()) // Read as plain text
   .then(html => {
     document.getElementById('site-header').innerHTML = html;
+
+// Set up the light/dark theme toggle
+const themeToggle = document.getElementById('theme-toggle');
+
+function updateThemeToggle() {
+    const currentTheme =
+        document.documentElement.getAttribute('data-theme');
+
+    if (currentTheme === 'dark') {
+        themeToggle.textContent = '☀';
+        themeToggle.setAttribute('aria-label', 'Switch to light mode');
+        themeToggle.title = 'Switch to light mode';
+    } else {
+        themeToggle.textContent = '☾';
+        themeToggle.setAttribute('aria-label', 'Switch to dark mode');
+        themeToggle.title = 'Switch to dark mode';
+    }
+}
+
+updateThemeToggle();
+
+themeToggle.addEventListener('click', () => {
+    const currentTheme =
+        document.documentElement.getAttribute('data-theme');
+
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+    document.documentElement.setAttribute('data-theme', newTheme);
+
+    localStorage.setItem('careerConnectTheme', newTheme);
+
+    updateThemeToggle();
+});
 
     // Now the header exists on the page
 

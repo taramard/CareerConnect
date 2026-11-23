@@ -1,14 +1,14 @@
 /* ---------- Basics ---------- */
 :root {
-  --blue: #a85c69;
-  --text: #3d3236;
-  --muted: #75656a;
-  --border: #ecdcdc;
-  --avatar-bg: #f6e7e6;
-  --green-bg: #e8f0ea;
-  --green-border: #d2e2d6;
-  --green-text: #4d6855;
-  --gold: #c9a27e;
+    --blue: var(--accent);
+    --text: var(--text-main);
+    --muted: var(--text-muted);
+    --border: var(--border-soft);
+    --avatar-bg: var(--blush);
+
+    --green-bg: var(--sage);
+    --green-border: #d2e2d6;
+    --green-text: #4d6855;
 }
 
 * {
@@ -18,9 +18,9 @@
 }
 
 body {
-  font-family: "Noto Sans", "Segoe UI", Arial, sans-serif;
-  color: var(--text);
-  background: #fbf6f4;
+    font-family: "Noto Sans", "Segoe UI", Arial, sans-serif;
+    color: var(--text);
+    background: var(--page-bg);
 }
 
 a {
@@ -123,9 +123,9 @@ button {
   gap: 10px;
   padding: 12px 22px;
   border-radius: 999px;
-  background: #e8f0ea;
-  border-color: #d2e2d6;
-  color: #4d6855;
+  background: var(--sage);
+  border: 1px solid var(--green-border);
+  color: var(--green-text);
   font-size: 18px;
   font-weight: 600;
 }
@@ -145,10 +145,20 @@ button {
 }
 
 .visibility-menu {
-  position: absolute; top: calc(100% + 6px); left: 0; min-width: 100%;
-  margin: 0; padding: 4px 0; list-style: none; text-align: left;
-  background: #fff; border: 1px solid #ddd; border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0,0,0,.15); z-index: 10;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 100%;
+    margin: 0;
+    padding: 4px 0;
+    list-style: none;
+    text-align: left;
+    background: var(--card-bg);
+    color: var(--text-main);
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.15);
+    z-index: 10;
 }
 
 .visibility-menu li { 
@@ -157,8 +167,8 @@ button {
   white-space: nowrap; 
 }
 
-.visibility-menu li:hover { 
-  background: #f2f2f2; 
+.visibility-menu li:hover {
+    background: var(--surface-hover);
 }
 
 .visibility-menu li[aria-checked="true"] { 
@@ -167,9 +177,9 @@ button {
 
 /* Resume */
 #resume-form button[type="submit"] {
-  border: 1px solid #ecdcdc;
-  background-color: #ffffff;
-  color: #3d3236;
+  border: 1px solid var(--border-soft);
+  background-color: var(--card-bg);
+  color: var(--text-main);
   padding: 1px 6px;
   border-radius: 3px;
   font-size: 13px;
@@ -235,7 +245,7 @@ input[type="file"]::file-selector-button:hover,
 }
 
 #ai-feedback-btn {
-  background-color: #a85c69;
+  background-color: var(--accent);
   color: white;
   border: none;
   border-radius: 8px;
@@ -264,16 +274,18 @@ input[type="file"]::file-selector-button:hover,
   margin-bottom: -1px;
   font-size: 1.15rem;
   font-family: inherit;
-  color: #555;
+  color: var(--text-muted);
   cursor: pointer;
 }
 
-.profile-tabs button:hover { color: #000; }
+.profile-tabs button:hover { 
+  color: var(--text-main); 
+}
 
 .profile-tabs button.selected {
   font-weight: bold;
-  color: #551a8b;
-  border-bottom-color: #551a8b;
+  color: var(--accent);
+  border-bottom-color: var(--accent);
 }
 
 /* the Personal and Preferences tabs stay narrow and centered */
@@ -316,39 +328,147 @@ input[type="file"]::file-selector-button:hover,
 }
 
 /* ---------- Tighter layout (Adila, US-27) ---------- */
-.profile { padding: 36px 20px 60px; }
-.avatar { width: 120px; height: 120px; font-size: 38px; margin-bottom: 10px; }
-.photo-controls { margin: 0 0 18px; }
-.profile-name { font-size: 26px; }
-.profile-location { margin-top: 8px; font-size: 16px; }
-.profile-contact { margin-top: 4px; font-size: 15px; }
-.profile-linkedin { margin-top: 8px; font-size: 14px; }
-.profile-linkedin a { color: var(--blue); text-decoration: underline; }
-.visibility-pill { margin-top: 16px; padding: 9px 18px; font-size: 16px; }
-.profile-tabs { justify-content: center; max-width: 750px; margin: 28px auto 20px; }
-.profile-tabs button { font-size: 1.05rem; }
-#panel-personal #about-section { border-top: none; padding-top: 0; margin-top: 32px; }
+.profile { 
+  padding: 36px 20px 60px; 
+}
+
+.avatar { 
+  width: 120px;
+  height: 120px; 
+  font-size: 38px; 
+  margin-bottom: 10px; 
+}
+
+.photo-controls { 
+  margin: 0 0 18px; 
+}
+
+.profile-name { 
+  font-size: 26px; 
+}
+
+.profile-location { 
+  margin-top: 8px; 
+  font-size: 16px; 
+}
+
+.profile-contact { 
+  margin-top: 4px; 
+  font-size: 15px; 
+}
+
+.profile-linkedin { 
+  margin-top: 8px; 
+  font-size: 14px; 
+}
+
+.profile-linkedin a { 
+  color: var(--blue); 
+  text-decoration: underline; 
+}
+
+.visibility-pill { 
+  margin-top: 16px; 
+  padding: 9px 18px; 
+  font-size: 16px; 
+}
+
+.profile-tabs { 
+  justify-content: center; 
+  max-width: 750px; 
+  margin: 28px auto 20px; 
+}
+
+.profile-tabs button { 
+  font-size: 1.05rem; 
+}
+
+#panel-personal #about-section { 
+  border-top: none; 
+  padding-top: 0; 
+  margin-top: 32px; 
+}
 
 /* Smaller gap between "Change picture" and the name (Adila, US-27) */
-.photo-controls { margin: 0 0 4px; }
-.photo-message { margin: 2px 0 0; min-height: 0; }
-.profile-name { margin: 0; }
+.photo-controls { 
+  margin: 0 0 4px; 
+}
+
+.photo-message { 
+  margin: 2px 0 0; 
+  min-height: 0; 
+}
+
+.profile-name { 
+  margin: 0; 
+}
 
 /* Tabs at the top of the page, above the photo (Adila, US-27) */
 .profile-tabs { margin: 0 auto 32px; }
 
 /* My resumes and AI feedback are now two separate tabs (Adila, US-27) */
-#panel-resumes, #panel-ai { max-width: 750px; margin: 0 auto; }
+#panel-resumes, #panel-ai { 
+  max-width: 750px; 
+  margin: 0 auto; 
+}
+
 #panel-resumes #upload-section,
 #panel-resumes #resume-list-section,
-#panel-ai #ai-feedback-section { max-width: none; margin: 0 0 16px; }
+#panel-ai #ai-feedback-section { 
+  max-width: none; 
+  margin: 0 0 16px; 
+}
 
 /* Shorter line under the tabs (Adila, US-27) */
 .profile-tabs { max-width: 520px; }
 
 /* About me text: same size and gray as the contact lines (Adila, US-27) */
-#panel-personal #about-section p { font-size: 15px; line-height: 1.5; color: #5c4f53; }
-#panel-personal #about-section h3 { font-size: 13px; }
+#panel-personal #about-section p {
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text-main);
+}
+
+#panel-personal #about-section h3 { 
+  font-size: 13px; 
+}
 
 /* short explanation at the top of a tab (Adila, US-27) */
-.tab-intro { margin: 0 0 16px; font-size: 15px; line-height: 1.5; color: #5c4f53; text-align: left; }
+.tab-intro { 
+  margin: 0 0 16px;
+  font-size: 15px;
+  line-height: 
+  1.5; 
+  color: #5c4f53; 
+  text-align: left; 
+}
+
+/* =================================
+   STANDARDIZED PROFILE TAB WIDTHS
+   ================================= */
+
+#panel-personal,
+#panel-resumes,
+#panel-ai,
+#panel-preferences {
+    width: 100%;
+    max-width: 960px;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+}
+
+/* Keep the tabs navigation centered */
+.profile-tabs {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Keep resume sections inside their panel */
+#panel-resumes #upload-section,
+#panel-resumes #resume-list-section,
+#panel-ai #ai-feedback-section {
+    width: 100%;
+    max-width: none;
+    box-sizing: border-box;
+}
