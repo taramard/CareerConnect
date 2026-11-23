@@ -386,7 +386,9 @@ main:has(#application-results) {
 }
 
 .job-skills span {
-  background-color: #e4e2e0;
+  background-color: #ead2d8;
+  color: #783c4b;
+  border: 1px solid #d9b5bf;
   border-radius: 12px;
   padding: 3px 10px;
   font-size: 12px;
