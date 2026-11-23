@@ -129,8 +129,116 @@
     <div id="panel-preferences" class="tab-panel" role="tabpanel" aria-labelledby="tab-preferences" hidden>
       <section id="preferences-section">
         <h3>Job preferences</h3>
+        <p>Answer a few quick questions so we can recommend jobs that fit you.</p>
+
         <div id="preferences-form">
-          <p class="resume-empty">Job preferences are coming soon.</p>
+          <form id="job-preferences-form">
+
+            <!-- 1. Location -->
+            <fieldset>
+              <legend>1. Location</legend>
+              <label for="pref-city">Which city (or cities) do you want to work in?</label><br>
+              <input type="text" id="pref-city" name="city" placeholder="e.g. Montreal, Toronto" required>
+              <br><br>
+              <label>
+                <input type="checkbox" id="pref-remote" name="open_to_remote" value="yes">
+                I'm open to remote jobs
+              </label>
+            </fieldset>
+
+            <br>
+
+            <!-- 2. Salary -->
+            <fieldset>
+              <legend>2. Salary</legend>
+              <label for="pref-salary">What's the minimum salary you'd accept?</label><br>
+              <input type="number" id="pref-salary" name="min_salary" min="0" step="1000" placeholder="e.g. 50000" required>
+              <select id="pref-salary-period" name="salary_period">
+                <option value="year">per year</option>
+                <option value="month">per month</option>
+                <option value="hour">per hour</option>
+              </select>
+            </fieldset>
+
+            <br>
+
+            <!-- 3. Job type -->
+            <fieldset>
+              <legend>3. Job type</legend>
+              <p>What type of job are you looking for?</p>
+              <label><input type="radio" name="job_type" value="full-time" required> Full-time</label><br>
+              <label><input type="radio" name="job_type" value="part-time"> Part-time</label><br>
+              <label><input type="radio" name="job_type" value="internship"> Internship</label><br>
+              <label><input type="radio" name="job_type" value="co-op"> Co-op</label><br>
+              <label><input type="radio" name="job_type" value="contract"> Contract</label>
+            </fieldset>
+
+            <br>
+
+            <!-- 4. Interests -->
+            <fieldset>
+              <legend>4. Interests</legend>
+              <label for="pref-interests">Which industries or roles interest you most?</label><br>
+              <input type="text" id="pref-interests" name="interests" placeholder="e.g. software development, healthcare, data analysis" required>
+            </fieldset>
+
+            <br>
+
+            <!-- 5. Skills (pre-filled from the CV by the backend / profile.js) -->
+            <fieldset>
+              <legend>5. Skills</legend>
+              <label for="pref-skills">Which of your skills do you want to use most in your next job?</label><br>
+              <input type="text" id="pref-skills" name="skills" placeholder="Skills from your CV show up here, edit if needed" required>
+            </fieldset>
+
+            <br>
+
+            <!-- 6. Priorities -->
+            <fieldset>
+              <legend>6. Priorities</legend>
+              <p>Rank what matters most to you (1 = most important, 5 = least important). Use each number once.</p>
+
+              <label for="rank-salary">Salary</label>
+              <select id="rank-salary" name="rank_salary" required>
+                <option value="">--</option>
+                <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+              </select>
+              <br><br>
+
+              <label for="rank-location">Location</label>
+              <select id="rank-location" name="rank_location" required>
+                <option value="">--</option>
+                <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+              </select>
+              <br><br>
+
+              <label for="rank-interests">Interests</label>
+              <select id="rank-interests" name="rank_interests" required>
+                <option value="">--</option>
+                <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+              </select>
+              <br><br>
+
+              <label for="rank-growth">Growth</label>
+              <select id="rank-growth" name="rank_growth" required>
+                <option value="">--</option>
+                <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+              </select>
+              <br><br>
+
+              <label for="rank-balance">Work-life balance</label>
+              <select id="rank-balance" name="rank_balance" required>
+                <option value="">--</option>
+                <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+              </select>
+            </fieldset>
+
+            <br>
+
+            <button type="submit" id="preferences-save-btn">Save preferences</button>
+          </form>
+
+          <p id="preferences-status" role="status" aria-live="polite"></p>
         </div>
       </section>
     </div>
