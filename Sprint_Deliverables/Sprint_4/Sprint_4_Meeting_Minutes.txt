@@ -32,3 +32,34 @@ Next Meeting (during the lab time):
 - Review the Sprint 4 descriptions and identify the features/tasks that need to be worked on.
 - Divide the Sprint 4 tasks among group members if any additional tasks are added other than the current ones.
 - Establish priorities and finalize the work distribution for Sprint 4.
+
+---------------------------------------------------------------------------------------------------------------------------------------
+
+Monday the 23rd of November, 2026
+
+Meeting Run Time: 14h00 - 14h25  
+Attendance: Adila, Amreen, Donya,Elsa, Tara. (5/5)
+
+Goals:
+- Reviewing Sprint 4 Deliverables
+  = Going over the features implemented during Sprint 4.
+  = Identifying features that require improvements or further work.
+
+Decisions Made:
+- Reviewed Implemented Features:
+  = Went through the features completed during Sprint 4.
+  = Discussed which features need improvements and further development.
+- Sprint 4 Planning:
+  = Discussed the distribution of tasks left for Sprint 4.
+
+Work completed/to do:
+- Tara: Resume test, sprint planning finalization, static tool
+- Elsa: AI feature backend + explained to Donya during the meeting
+- Donya:  AI feature frontend, preference questions, profile unit test
+- Amreen: Frontend work: pushed the carousel on the main page, carousel for recommended jobs on the maain page based on AI preference questions
+- Adila: Job seeker profile front end: tabs + user profile picture
+
+Next Meeting (during lab time):
+** Ask the TA about the amount of Gen-AI features + Original feature.
+- Establish & finalize the work to be completed for Sprint 4.
+- Review the website
