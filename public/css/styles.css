@@ -1489,3 +1489,80 @@ main:has(#job-detail) {
     max-width: 100%;
     box-sizing: border-box;
 }
+
+/* ==========================================
+   RECRUITER PAGES - MATCH MAIN JOB CARD WIDTH
+   ========================================== */
+
+/* Keep recruiter page content aligned with the main job listings */
+body:has(#job-results) main,
+body:has(#applicants) main,
+body:has(#candidates) main,
+body:has(#edit-job-form) main,
+body:has(#post-job-form) main {
+    width: 100%;
+    max-width: 960px;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+}
+
+/* Post Job and Edit Job forms */
+.card:has(#edit-job-form),
+.card:has(#post-job-form) {
+    width: 100%;
+    max-width: 960px;
+    margin: 24px auto;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+/* Make form fields fill the available width */
+.card:has(#edit-job-form) form,
+.card:has(#post-job-form) form {
+    width: 100%;
+}
+
+.card:has(#edit-job-form) input,
+.card:has(#edit-job-form) textarea,
+.card:has(#post-job-form) input,
+.card:has(#post-job-form) textarea {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Applicants and Browse Candidates: one full-width card per row */
+.applicant-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    gap: 12px;
+    box-sizing: border-box;
+}
+
+.applicant-list .applicant {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* Applicant counters and filters use the full available width */
+.applicant-counters,
+.applicant-filters {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Candidate profile and resume sections */
+main.profile {
+    width: 100%;
+    max-width: 960px;
+    box-sizing: border-box;
+}
+
+#candidate-resume-section {
+    width: 100%;
+    max-width: 960px;
+    box-sizing: border-box;
+}
