@@ -2,7 +2,7 @@
 // Unit tests for the recruiter job features:
 //   - US-16: the recruiter dashboard list (GET /api/jobs/mine)
 //   - US-05: posting, editing and closing jobs (POST, PUT, PATCH /close); AT-05.1 to AT-05.4
-//   - US-22: archiving and restoring jobs (PATCH /close, PATCH /restore)
+//   - US-22: archiving and restoring jobs (PATCH /close, PATCH /restore) AT-22.1 to AT-22.4
 //
 // HOW TO RUN: open a terminal in the server folder and type: npm test
 // CI also runs this automatically on every push / pull request.
@@ -245,7 +245,7 @@ test('AT-22.3: PATCH /:id/restore by a job seeker is refused (403)', async () =>
   assert.strictEqual(res.status, 403);
 });
 
-test('PATCH /:id/restore for a job that does not exist is 404', async () => {
+test('AT-22.3: PATCH /:id/restore for a job that does not exist is 404', async () => {
   const res = await api('/99999/restore', { method: 'PATCH', token: alice.token });
   assert.strictEqual(res.status, 404);
 });
@@ -269,4 +269,28 @@ test('AT-22.1: an archived job stays in /mine as closed, a restored one as open'
   await api(`/${aliceJob.id}/restore`, { method: 'PATCH', token: alice.token });
   mine = await (await api('/mine', { token: alice.token })).json();
   assert.strictEqual(mine.jobs.find(job => job.id === aliceJob.id).status, 'open');
+});
+
+// Adila (US-22 finalization): archiving is refused for anyone who does not own the job.
+test('AT-22.3: PATCH /:id/close by another recruiter or a job seeker is refused (403)', async () => {
+  const job = createJob({
+    title: 'Owner Only', company: 'AliceCo', location: 'Montreal', recruiterId: alice.id
+  });
+  const byBob = await api(`/${job.id}/close`, { method: 'PATCH', token: bob.token });
+  assert.strictEqual(byBob.status, 403);
+  const bySam = await api(`/${job.id}/close`, { method: 'PATCH', token: sam.token });
+  assert.strictEqual(bySam.status, 403);
+});
+
+// Adila (US-22 finalization): an archived posting is hidden from the public search.
+test('AT-22.4: an archived posting does not appear in the public search', async () => {
+  const job = createJob({
+    title: 'Hidden Soon', company: 'AliceCo', location: 'Montreal', recruiterId: alice.id
+  });
+  let search = await (await api('/')).json();
+  assert.ok(search.jobs.some(j => j.id === job.id));     // visible while open
+
+  await api(`/${job.id}/close`, { method: 'PATCH', token: alice.token });
+  search = await (await api('/')).json();
+  assert.ok(!search.jobs.some(j => j.id === job.id));    // gone once archived
 });
