@@ -31,7 +31,9 @@ const queries = {
   // creates the profile row if the job seeker never saved a profile (every other column has a default)
   set: db.prepare(`
     INSERT INTO profiles (user_id, photo_file) VALUES (?, ?)
-    ON CONFLICT(user_id) DO UPDATE SET photo_file = excluded.photo_file`)
+    ON CONFLICT(user_id) DO UPDATE SET photo_file = excluded.photo_file`),
+  // Adila: removing the picture puts NULL back (the page shows the initials again)
+  clear: db.prepare('UPDATE profiles SET photo_file = NULL WHERE user_id = ?')
 };
 
 // name of the file of this user's picture, or null
@@ -44,8 +46,13 @@ function setPhotoFile(userId, file) {
   queries.set.run(userId, file);
 }
 
+// Adila: forgets the picture of this user (the caller deletes the file itself)
+function clearPhotoFile(userId) {
+  queries.clear.run(userId);
+}
+
 function photoContentType(file) {
   return PHOTO_TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream';
 }
 
-module.exports = { UPLOADS_DIR, MAX_PHOTO_SIZE, PHOTO_TYPES, sniffExtension, getPhotoFile, setPhotoFile, photoContentType };
+module.exports = { UPLOADS_DIR, MAX_PHOTO_SIZE, PHOTO_TYPES, sniffExtension, getPhotoFile, setPhotoFile, clearPhotoFile, photoContentType };
