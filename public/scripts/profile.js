@@ -63,12 +63,14 @@ function saveProfile(changes) {
 // ---------------- Profile picture (Adila, US-24) ----------------
 const photoFile = document.getElementById('photo-file');
 const photoMessage = document.getElementById('photo-message');
+const photoRemove = document.getElementById('photo-remove'); // Adila: "Remove picture" button
 let avatarInitials = '';
 
 // Shows the picture in the round avatar, or the initials when there is no picture.
 function showAvatar(hasPhoto, initials) {
   if (initials !== undefined) avatarInitials = initials;
   if (!avatarEl) return;
+  if (photoRemove) photoRemove.hidden = !hasPhoto; // only offered when there is a picture
   if (!hasPhoto) {
     avatarEl.textContent = avatarInitials;
     return;
@@ -104,6 +106,27 @@ photoFile.addEventListener('change', async () => {
   }
   photoFile.value = ''; // so choosing the same file again still works
 });
+
+// Adila: remove the picture, the initials come back
+if (photoRemove) {
+  photoRemove.addEventListener('click', async () => {
+    if (!confirm('Remove your profile picture?')) return;
+    photoMessage.textContent = 'Removing...';
+    try {
+      const response = await fetch(`${PROFILE_URL}/photo`, { method: 'DELETE', headers: authHeaders });
+      const data = await response.json();
+      if (!response.ok) {
+        photoMessage.textContent = data.error || 'Could not remove the picture.';
+      } else {
+        photoMessage.textContent = 'Picture removed.';
+        currentProfile.hasPhoto = false;
+        showAvatar(false);
+      }
+    } catch (error) {
+      photoMessage.textContent = 'Could not reach the server. Is it running?';
+    }
+  });
+}
 
 // ask the server for the profile, then put it on the page
 fetch(PROFILE_URL, { headers: authHeaders }) // Adila - added auth header

@@ -342,7 +342,7 @@ app.put('/api/profile/:userId', requireAuth, (req, res) => {
 });
 //=============================================================================
 // Adila - Profile picture (US-24)
-// POST uploads or replaces the picture, GET sends it. Only the owner can use
+// POST uploads or replaces the picture, GET sends it, DELETE removes it. Only the owner can use
 // these routes (recruiters see a candidate's picture in candidates.js).
 //=============================================================================
 const photoUpload = multer({
@@ -399,6 +399,19 @@ app.get('/api/profile/:userId/photo', requireAuth, (req, res) => {
   }, err => {
     if (err && !res.headersSent) res.status(404).json({ error: 'No profile picture.' });
   });
+});
+
+// Adila - DELETE removes the picture: the file is deleted and the page shows the initials again
+app.delete('/api/profile/:userId/photo', requireAuth, (req, res) => {
+  const user = findUserOr404(req, res);
+  if (!user) return;
+
+  const file = photos.getPhotoFile(user.id);
+  if (!file) return res.status(404).json({ error: 'No profile picture.' });
+
+  photos.clearPhotoFile(user.id);
+  fs.rmSync(path.join(photos.UPLOADS_DIR, file), { force: true });
+  res.json({ message: 'Profile picture removed.', hasPhoto: false });
 });
 
 //=============================================================================
