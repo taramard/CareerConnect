@@ -23,6 +23,14 @@ const queries = {
   alreadySent: db.prepare('SELECT 1 FROM notifications WHERE user_id = ? AND type = ? AND job_id = ?'),
 
   // Saved jobs
+  // Return saved jobs for the logged-in user, newest saved first.
+savedForUser: db.prepare(`
+  SELECT job_id AS jobId
+  FROM saved_jobs
+  WHERE user_id = ?
+  ORDER BY saved_at DESC, job_id DESC
+`),
+
   isSaved: db.prepare('SELECT 1 FROM saved_jobs WHERE user_id = ? AND job_id = ?'),
   save:    db.prepare('INSERT OR IGNORE INTO saved_jobs (user_id, job_id) VALUES (?, ?)'),
   unsave:  db.prepare('DELETE FROM saved_jobs WHERE user_id = ? AND job_id = ?'),
@@ -85,7 +93,7 @@ router.patch('/notifications/read', requireAuth, (req, res) => {
 
 // Saved jobs (job seekers) -----------------------------------------------------------------
 
-// Retrieve all saved jobs for the logged-in job seeker
+// Return the logged-in jobseeker's saved jobs, newest saved first.
 router.get('/saved-jobs', requireAuth, (req, res) => {
   if (req.user.accountType !== 'jobseeker') {
     return res.status(403).json({
@@ -93,15 +101,10 @@ router.get('/saved-jobs', requireAuth, (req, res) => {
     });
   }
 
-  const savedIds = db.prepare(`
-    SELECT job_id
-    FROM saved_jobs
-    WHERE user_id = ?
-    ORDER BY saved_at DESC
-  `).all(req.user.id);
+  const savedRows = queries.savedForUser.all(req.user.id);
 
-  const jobs = savedIds
-    .map(row => getJobById(row.job_id))
+  const jobs = savedRows
+    .map(row => getJobById(row.jobId))
     .filter(job => job && job.status !== 'closed');
 
   res.json({ count: jobs.length, jobs });

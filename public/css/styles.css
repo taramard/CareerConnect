@@ -1738,3 +1738,37 @@ body:has(#job-results) #result-count {
     border-color: #d8a9b1;
     box-shadow: 0 4px 12px rgba(168, 92, 105, 0.15);
 }
+
+/* ==========================================
+   SAVED JOBS - MATCH MAIN JOB CARD WIDTH
+   ========================================== */
+
+/* Match the main job listings content width */
+main:has(#saved-job-results) {
+    width: 100%;
+    max-width: 960px;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+}
+
+/* Display saved jobs in one full-width column */
+#saved-job-results {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    gap: 12px;
+    box-sizing: border-box;
+}
+
+/* Make saved job cards match the main job listing cards */
+#saved-job-results .job-card {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 16px;
+    box-sizing: border-box;
+}
