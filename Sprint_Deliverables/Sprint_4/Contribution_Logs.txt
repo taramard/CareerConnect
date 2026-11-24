@@ -2,6 +2,7 @@ Adila
 - US-27: Redesigned the job seeker profile page into tabs (Personal, My resumes, AI feedback, Preferences), with the profile photo and information in the Personal tab. Also removed "Hi, username" from the header and added the footer to the profile page.
 - US-04 (finalization): Wrote unit tests for uploading and managing resumes (resumes.test.js) and ran the acceptance tests AT-04.1 to AT-04.5.
 - US-05 (finalization): Added the AT IDs to the unit tests for posting and managing job listings and wrote extra tests for the missing cases (saved fields, required fields, deadline, access rights) and ran the acceptance tests AT-05.1 to AT-05.4.
+- US-23: finalized the About me description: added AT IDs AT-23.1 to AT-23.4 to the unit tests, added tests for the logged-out case and for clearing the description, and ran the acceptance tests manually.
 
 Amreen:
 
