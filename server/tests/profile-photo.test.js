@@ -197,7 +197,7 @@ test('US-24: a job seeker cannot use the candidate picture route (403)', async (
   assert.strictEqual(res.status, 403);
 });
 
-// ===== US-24: remove the picture ========================================
+// ===== AT-24.6: remove the picture ========================================
 
 function removePhoto(owner, { token = owner.token, email = owner.email } = {}) {
   return fetch(`${profileBase}/${encodeURIComponent(email)}/photo`, {
@@ -205,7 +205,7 @@ function removePhoto(owner, { token = owner.token, email = owner.email } = {}) {
   });
 }
 
-test('US-24: removing the picture brings the initials back and deletes the file', async () => {
+test('AT-24.6: removing the picture brings the initials back and deletes the file', async () => {
   const cal = makeUser('cal', 'jobseeker');
   assert.strictEqual((await upload(cal)).status, 200);
   const file = photoFileOf(cal);
@@ -220,7 +220,7 @@ test('US-24: removing the picture brings the initials back and deletes the file'
   assert.ok(!fs.existsSync(path.join(UPLOADS_DIR, file)));
 });
 
-test('US-24: a picture can be uploaded again after it was removed', async () => {
+test('AT-24.6: a picture can be uploaded again after it was removed', async () => {
   const dee = makeUser('dee', 'jobseeker');
   await upload(dee);
   await removePhoto(dee);
@@ -228,12 +228,12 @@ test('US-24: a picture can be uploaded again after it was removed', async () => 
   assert.strictEqual(await hasPhoto(dee), true);
 });
 
-test('US-24: removing when there is no picture is 404', async () => {
+test('AT-24.6: removing when there is no picture is 404', async () => {
   const eve = makeUser('eve', 'jobseeker');
   assert.strictEqual((await removePhoto(eve)).status, 404);
 });
 
-test('US-24: another user cannot remove my picture (403) and it is still there', async () => {
+test('AT-24.6: another user cannot remove my picture (403) and it is still there', async () => {
   const fay = makeUser('fay', 'jobseeker');
   const gus = makeUser('gus', 'jobseeker');
   await upload(fay);
@@ -241,7 +241,7 @@ test('US-24: another user cannot remove my picture (403) and it is still there',
   assert.strictEqual(await hasPhoto(fay), true);
 });
 
-test('US-24: removing the picture while logged out is refused (401)', async () => {
+test('AT-24.6: removing the picture while logged out is refused (401)', async () => {
   const hal = makeUser('hal', 'jobseeker');
   await upload(hal);
   assert.strictEqual((await removePhoto(hal, { token: 'nope' })).status, 401);
