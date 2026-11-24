@@ -1,7 +1,7 @@
 // recruiter-jobs.test.js (Adila)
 // Unit tests for the recruiter job features:
 //   - US-16: the recruiter dashboard list (GET /api/jobs/mine)
-//   - US-05: posting, editing and closing jobs (POST, PUT, PATCH /close)
+//   - US-05: posting, editing and closing jobs (POST, PUT, PATCH /close); AT-05.1 to AT-05.4
 //   - US-22: archiving and restoring jobs (PATCH /close, PATCH /restore)
 //
 // HOW TO RUN: open a terminal in the server folder and type: npm test
@@ -76,17 +76,17 @@ createJob({
 
 // ===== US-16: recruiter dashboard list (GET /api/jobs/mine) =============
 
-test('US-16: GET /mine without a token is refused (401)', async () => {
+test('GET /mine without a token is refused (401)', async () => {
   const res = await api('/mine');
   assert.strictEqual(res.status, 401);
 });
 
-test('US-16: GET /mine as a job seeker is refused (403)', async () => {
+test('GET /mine as a job seeker is refused (403)', async () => {
   const res = await api('/mine', { token: sam.token });
   assert.strictEqual(res.status, 403);
 });
 
-test("US-16: GET /mine returns only the logged-in recruiter's jobs", async () => {
+test("GET /mine returns only the logged-in recruiter's jobs", async () => {
   const res = await api('/mine', { token: alice.token });
   const data = await res.json();
   assert.strictEqual(res.status, 200);
@@ -96,7 +96,7 @@ test("US-16: GET /mine returns only the logged-in recruiter's jobs", async () =>
 
 // ===== US-05: create, edit and close jobs ===============================
 
-test('US-05: POST / without a title is rejected (400)', async () => {
+test('AT-05.4: POST / without a title is rejected (400)', async () => {
   // Title, company and location are required.
   const res = await api('/', {
     method: 'POST', token: alice.token,
@@ -105,7 +105,7 @@ test('US-05: POST / without a title is rejected (400)', async () => {
   assert.strictEqual(res.status, 400);
 });
 
-test('US-05: POST / creates a job owned by the recruiter, with salary', async () => {
+test('AT-05.1: POST / creates a job owned by the recruiter, with salary', async () => {
   const res = await api('/', {
     method: 'POST', token: alice.token,
     body: { title: 'Designer', company: 'AliceCo', location: 'Montreal', salary: '$25/hour' }
@@ -116,7 +116,7 @@ test('US-05: POST / creates a job owned by the recruiter, with salary', async ()
   assert.strictEqual(data.job.salary, '$25/hour');
 });
 
-test('US-05: POST / as a job seeker is refused (403)', async () => {
+test('AT-05.1: POST / as a job seeker is refused (403)', async () => {
   const res = await api('/', {
     method: 'POST', token: sam.token,
     body: { title: 'X', company: 'Y', location: 'Z' }
@@ -124,7 +124,7 @@ test('US-05: POST / as a job seeker is refused (403)', async () => {
   assert.strictEqual(res.status, 403);
 });
 
-test('US-05: PUT /:id by the owner updates the job', async () => {
+test('AT-05.2: PUT /:id by the owner updates the job', async () => {
   const res = await api(`/${aliceJob.id}`, {
     method: 'PUT', token: alice.token,
     body: { title: 'Alice Senior Dev', company: 'AliceCo', location: 'Montreal' }
@@ -134,7 +134,7 @@ test('US-05: PUT /:id by the owner updates the job', async () => {
   assert.strictEqual(data.job.title, 'Alice Senior Dev');
 });
 
-test('US-05: PUT /:id by another recruiter is refused (403)', async () => {
+test('AT-05.2: PUT /:id by another recruiter is refused (403)', async () => {
   // Bob must not be able to edit Alice's job.
   const res = await api(`/${aliceJob.id}`, {
     method: 'PUT', token: bob.token,
@@ -143,12 +143,85 @@ test('US-05: PUT /:id by another recruiter is refused (403)', async () => {
   assert.strictEqual(res.status, 403);
 });
 
-test('US-05: PATCH /:id/close by another recruiter is refused (403)', async () => {
+test('AT-05.2: PATCH /:id/close by another recruiter is refused (403)', async () => {
   const res = await api(`/${aliceJob.id}/close`, { method: 'PATCH', token: bob.token });
   assert.strictEqual(res.status, 403);
 });
 
-test('US-05: a closed job no longer appears in search results', async () => {
+// Adila (US-05 finalization): the posting keeps every field the form sends.
+test('AT-05.1: POST / saves title, company, location, description, type, salary and deadline', async () => {
+  const res = await api('/', {
+    method: 'POST', token: alice.token,
+    body: {
+      title: 'Full Posting', company: 'AliceCo', location: 'Montreal',
+      description: 'Build and test web pages.', type: 'Internship',
+      salary: '$20/hour', deadline: '2027-01-31'
+    }
+  });
+  const data = await res.json();
+  assert.strictEqual(res.status, 201);
+  assert.strictEqual(data.job.description, 'Build and test web pages.');
+  assert.strictEqual(data.job.type, 'Internship');
+  assert.strictEqual(data.job.salary, '$20/hour');
+  assert.strictEqual(data.job.deadline, '2027-01-31');
+});
+
+test('AT-05.1: POST / without a token is refused (401)', async () => {
+  const res = await api('/', { method: 'POST', body: { title: 'X', company: 'Y', location: 'Z' } });
+  assert.strictEqual(res.status, 401);
+});
+
+test('AT-05.1: a salary range is optional', async () => {
+  const res = await api('/', {
+    method: 'POST', token: alice.token,
+    body: { title: 'No Salary', company: 'AliceCo', location: 'Montreal' }
+  });
+  assert.strictEqual(res.status, 201);
+});
+
+test('AT-05.4: POST / without a company or a location is rejected (400)', async () => {
+  const noCompany = await api('/', {
+    method: 'POST', token: alice.token, body: { title: 'X', location: 'Montreal' }
+  });
+  assert.strictEqual(noCompany.status, 400);
+  const noLocation = await api('/', {
+    method: 'POST', token: alice.token, body: { title: 'X', company: 'AliceCo' }
+  });
+  assert.strictEqual(noLocation.status, 400);
+});
+
+test('AT-05.4: POST / with a deadline that is not a date is rejected (400)', async () => {
+  const res = await api('/', {
+    method: 'POST', token: alice.token,
+    body: { title: 'X', company: 'AliceCo', location: 'Montreal', deadline: 'next friday' }
+  });
+  assert.strictEqual(res.status, 400);
+});
+
+test('AT-05.4: PUT /:id without a title is rejected (400)', async () => {
+  const res = await api(`/${aliceJob.id}`, {
+    method: 'PUT', token: alice.token, body: { company: 'AliceCo', location: 'Montreal' }
+  });
+  assert.strictEqual(res.status, 400);
+});
+
+test('AT-05.2: PUT /:id for a job that does not exist is 404', async () => {
+  const res = await api('/99999', {
+    method: 'PUT', token: alice.token,
+    body: { title: 'X', company: 'AliceCo', location: 'Montreal' }
+  });
+  assert.strictEqual(res.status, 404);
+});
+
+test('AT-05.2: PUT /:id as a job seeker is refused (403)', async () => {
+  const res = await api(`/${aliceJob.id}`, {
+    method: 'PUT', token: sam.token,
+    body: { title: 'X', company: 'Y', location: 'Z' }
+  });
+  assert.strictEqual(res.status, 403);
+});
+
+test('AT-05.3: a closed job no longer appears in search results', async () => {
   // Alice closes her own job...
   const closeRes = await api(`/${aliceJob.id}/close`, { method: 'PATCH', token: alice.token });
   assert.strictEqual(closeRes.status, 200);
@@ -172,7 +245,7 @@ test('AT-22.3: PATCH /:id/restore by a job seeker is refused (403)', async () =>
   assert.strictEqual(res.status, 403);
 });
 
-test('US-22: PATCH /:id/restore for a job that does not exist is 404', async () => {
+test('PATCH /:id/restore for a job that does not exist is 404', async () => {
   const res = await api('/99999/restore', { method: 'PATCH', token: alice.token });
   assert.strictEqual(res.status, 404);
 });
