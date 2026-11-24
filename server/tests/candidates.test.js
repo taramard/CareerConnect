@@ -94,8 +94,8 @@ const noProfileSeeker = makeUser('newbie', 'jobseeker'); // never saved a profil
 
 // ===== TESTS ============================================================
 
-// "Employers can find you": any recruiter can open it and sees the profile info
-test('US-11: a profile set to "employers" opens for any recruiter, with its info', async () => {
+// AT-11.1: "Employers can find you": any recruiter can open it and sees the profile info
+test('AT-11.1 a profile set to "employers" opens for any recruiter, with its info', async () => {
   const res = await api(`/${openSeeker.id}`, { token: bob.token });
   assert.strictEqual(res.status, 200);
   const { candidate } = await res.json();
@@ -144,8 +144,8 @@ test('AT-11.6 an applied-only profile is refused for other recruiters (403)', as
   assert.strictEqual(res.status, 403);
 });
 
-// Opened from an applicant card: shows the resume they applied with, not the default one
-test('US-11: with ?application= the profile shows the resume they applied with', async () => {
+// AT-11.3: opened from an applicant card: shows the resume they applied with, not the default one
+test('AT-11.3 with ?application= the profile shows the resume they applied with', async () => {
   const application = db.prepare('SELECT id FROM applications WHERE user_id = ?').get(appliedSeeker.id);
   const res = await api(`/${appliedSeeker.id}?application=${application.id}`, { token: alice.token });
   assert.strictEqual(res.status, 200);
@@ -163,14 +163,14 @@ test('US-11: ?application= of another recruiter is ignored', async () => {
 });
 
 // Resume preview (shown inside the page)
-test('US-11: the resume preview sends the PDF to show inline', async () => {
+test('AT-11.3 the resume preview sends the PDF to show inline', async () => {
   const res = await api(`/${openSeeker.id}/resume/view`, { token: bob.token });
   assert.strictEqual(res.status, 200);
   assert.strictEqual(res.headers.get('content-type'), 'application/pdf');
   assert.ok(res.headers.get('content-disposition').startsWith('inline'));
 });
 
-test('US-11: the resume preview with ?application= sends the file they applied with', async () => {
+test('AT-11.3 the resume preview with ?application= sends the file they applied with', async () => {
   const application = db.prepare('SELECT id FROM applications WHERE user_id = ?').get(appliedSeeker.id);
   const res = await api(`/${appliedSeeker.id}/resume/view?application=${application.id}`, { token: alice.token });
   assert.strictEqual(res.status, 200);
