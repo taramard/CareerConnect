@@ -1566,3 +1566,37 @@ main.profile {
     max-width: 960px;
     box-sizing: border-box;
 }
+
+/* ==========================================
+   NOTIFICATIONS - MATCH MAIN JOB CARD WIDTH
+   ========================================== */
+
+/* Match the main job listings content width */
+main:has(#notification-list) {
+    width: 100%;
+    max-width: 960px;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+}
+
+/* Display notifications in one full-width column */
+#notification-list {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    gap: 12px;
+    box-sizing: border-box;
+}
+
+/* Make each notification the same width as a main-page job card */
+#notification-list .job-card {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 16px;
+    box-sizing: border-box;
+}
