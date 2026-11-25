@@ -4,6 +4,7 @@ Adila
 - US-04 (finalization): Wrote unit tests for uploading and managing resumes (resumes.test.js) and ran the acceptance tests AT-04.1 to AT-04.5.
 - US-05 (finalization): Added the AT IDs to the unit tests for posting and managing job listings and wrote extra tests for the missing cases (saved fields, required fields, deadline, access rights) and ran the acceptance tests AT-05.1 to AT-05.4.
 - US-11 (finalization): Added the acceptance test IDs (AT-11.1 to AT-11.12) to the unit tests for viewing candidate profiles and the applicant counters, and created the missing acceptance tests AT-11.1 and AT-11.3.
+- US-16: finalized the recruiter dashboard: added the AT IDs AT-16.1 to AT-16.3 to the unit tests, added a test for the Edit/Archive buttons data, and ran the acceptance tests manually.
 - US-26: finalized the keyword filter: added the AT IDs AT-26.1 to AT-26.6 to the unit tests, added tests for capital letters and "applied only" profiles, created the AT-26.6 issue (PDF and DOCX resumes), and ran the acceptance tests manually.
 
 Amreen:
