@@ -1,8 +1,14 @@
 Adila
+- US-24: Added profile pictures for job seekers: upload (PNG, JPG or WebP, max 2 MB), replace, and remove a picture, with the initials avatar shown when there is none. Recruiters can see the picture of a candidate whose profile is open. Wrote the unit tests and ran the acceptance tests AT-24.1 to AT-24.5.
 - US-27: Redesigned the job seeker profile page into tabs (Personal, My resumes, AI feedback, Preferences), with the profile photo and information in the Personal tab. Also removed "Hi, username" from the header and added the footer to the profile page.
 - US-04 (finalization): Wrote unit tests for uploading and managing resumes (resumes.test.js) and ran the acceptance tests AT-04.1 to AT-04.5.
 - US-05 (finalization): Added the AT IDs to the unit tests for posting and managing job listings and wrote extra tests for the missing cases (saved fields, required fields, deadline, access rights) and ran the acceptance tests AT-05.1 to AT-05.4.
+- US-11 (finalization): Added the acceptance test IDs (AT-11.1 to AT-11.12) to the unit tests for viewing candidate profiles and the applicant counters, and created the missing acceptance tests AT-11.1 and AT-11.3.
+- US-16: finalized the recruiter dashboard: added the AT IDs AT-16.1 to AT-16.3 to the unit tests, added a test for the Edit/Archive buttons data, and ran the acceptance tests manually.
+- US-22: finalized archive and restore: added AT-22.4 (archived posting hidden from the public search) with a unit test, completed AT-22.3 for archiving, created the AT-22.4 issue, and ran the acceptance tests AT-22.1 to AT-22.4 manually.
+- US-23: finalized the About me description: added AT IDs AT-23.1 to AT-23.4 to the unit tests, added tests for the logged-out case and for clearing the description, and ran the acceptance tests manually.
 - US-25: finalized browsing and inviting candidates: added the AT IDs AT-25.1 to AT-25.8 to the unit tests in candidates, invitations and invitation-answers, and ran the acceptance tests manually.
+- US-26: finalized the keyword filter: added the AT IDs AT-26.1 to AT-26.6 to the unit tests, added tests for capital letters and "applied only" profiles, created the AT-26.6 issue (PDF and DOCX resumes), and ran the acceptance tests manually.
 
 Amreen:
 
