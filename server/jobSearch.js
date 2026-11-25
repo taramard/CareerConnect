@@ -140,7 +140,8 @@ function containsText(job, text) {
 function matchesLocation(job, locationQuery) {
   const city = normalize(locationQuery).split(',').map(part => part.trim()).find(Boolean) || '';
   if (!city) return true;
-  return normalize(job.location).includes(city);
+  // Match from the start of a word, so "ON" finds "Toronto, ON" but not "Montréal".
+  return ` ${normalize(job.location)}`.replace(/[^a-z0-9]+/g, ' ').includes(` ${city.replace(/[^a-z0-9]+/g, ' ')}`);
 }
 
 // For the dropdown filters (category, job type): the job must match exactly.
