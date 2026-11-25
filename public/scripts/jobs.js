@@ -12,6 +12,7 @@ const resultCount = document.getElementById('result-count');
 const resultsBox = document.getElementById('job-results');
 const salaryMinInput = document.getElementById('salaryMin');
 const salaryMaxInput = document.getElementById('salaryMax');
+const salaryUnitSelect = document.getElementById('salaryUnit');
 const activeFiltersBox = document.getElementById('active-filters');
 const resetButton = document.getElementById('reset-filters');
 
@@ -30,6 +31,18 @@ keywordsInput.value = searchKeywords;
 locationInput.value = searchLocation;
 salaryMinInput.value = searchSalaryMin;
 salaryMaxInput.value = searchSalaryMax;
+salaryUnitSelect.value = params.get('salaryUnit') === 'hour' ? 'hour' : 'year';
+const searchSalaryUnit = salaryUnitSelect.value; // the unit of the current results
+
+// Hourly wages can have cents; yearly salaries are whole numbers.
+function updateSalaryInputs() {
+  const hourly = salaryUnitSelect.value === 'hour';
+  [salaryMinInput, salaryMaxInput].forEach(input => { input.step = hourly ? '0.01' : '1'; });
+  salaryMinInput.placeholder = hourly ? 'Min wage' : 'Min salary';
+  salaryMaxInput.placeholder = hourly ? 'Max wage' : 'Max salary';
+}
+salaryUnitSelect.addEventListener('change', updateSalaryInputs);
+updateSalaryInputs();
 
 // Stops the search if the minimum salary is higher than the maximum.
 searchForm.addEventListener('submit', (event) => {
@@ -90,13 +103,14 @@ resetButton.addEventListener('click', () => {
 // Shows one chip per filter that is really applied; clicking a chip clears that filter.
 // The dropdowns are read directly, because an unknown URL value is not applied.
 function showActiveFilters() {
+  const salaryText = value => (value.trim() ? `$${value}/${searchSalaryUnit}` : '');
   const filters = [
     ['keywords', 'Keywords', searchKeywords],
     ['location', 'Location', searchLocation],
     ['category', 'Category', categorySelect.value],
     ['type', 'Job type', typeSelect.value],
-    ['salaryMin', 'Min salary', searchSalaryMin],
-    ['salaryMax', 'Max salary', searchSalaryMax]
+    ['salaryMin', 'Min salary', salaryText(searchSalaryMin)],
+    ['salaryMax', 'Max salary', salaryText(searchSalaryMax)]
   ];
 
   activeFiltersBox.innerHTML = '';
@@ -181,7 +195,8 @@ async function loadJobs() {
       category: categorySelect.value,
       type: typeSelect.value,
       salaryMin: searchSalaryMin,
-      salaryMax: searchSalaryMax
+      salaryMax: searchSalaryMax,
+      salaryUnit: searchSalaryUnit
     });
     response = await fetch(`/api/jobs?${query}`);
   } catch (error) {

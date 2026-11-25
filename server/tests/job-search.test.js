@@ -153,6 +153,17 @@ test('AT-06.1: salary limits are inclusive', () =>
 test('AT-06.1: hourly pay is compared as a yearly salary ($25/hour = $52,000)', () =>
   expectTitles({ salaryMin: '52000', salaryMax: '52000' }, ['Chef']));
 
+test('AT-06.1: hourly wage filter finds hourly jobs and converts yearly salaries', async () => {
+  await expectTitles({ salaryMin: '25', salaryMax: '25', salaryUnit: 'hour' }, ['Chef']);
+  await expectTitles({ salaryMin: '45', salaryUnit: 'hour' }, ['Backend Developer']); // $93,600 a year
+});
+
+test('AT-06.1: hourly wage filter accepts cents', () =>
+  expectTitles({ salaryMax: '25.50', salaryUnit: 'hour' }, ['Chef']));
+
+test('AT-06.1: hourly wage filter combines with the other filters', () =>
+  expectTitles({ ...COMBINED, salaryMin: '35', salaryUnit: 'hour' }, ['Frontend Developer']));
+
 test('AT-06.1: /filters merges job types that differ only by capitals', async () => {
   const body = await (await fetch(`${base}/filters`)).json();
   assert.deepStrictEqual(body.types, ['Contract', 'Full-time', 'Part-time']);
@@ -184,6 +195,11 @@ test('AT-06.2: an unknown location returns an empty list', () =>
 test('AT-06.2: a salary that is not a number is rejected (400)', async () => {
   await expectError({ salaryMin: 'abc' }, /whole number/);
   await expectError({ salaryMax: 'abc' }, /whole number/);
+});
+
+test('AT-06.2: an invalid hourly wage is rejected (400)', async () => {
+  await expectError({ salaryMin: 'abc', salaryUnit: 'hour' }, /Hourly wage/);
+  await expectError({ salaryMin: '30', salaryMax: '20', salaryUnit: 'hour' }, /cannot be higher/);
 });
 
 test('AT-06.2: a negative salary is rejected (400)', () =>

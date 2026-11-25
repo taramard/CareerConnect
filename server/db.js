@@ -370,5 +370,5 @@ module.exports = {
   listResumes, getResume, addResume, renameResume, setDefaultResume, deleteResume,
   // jobs
   getAllJobs, getJobById, createJob, updateJob, closeJob, reopenJob, getJobsByRecruiter,
-  parseSalary
+  parseSalary, HOURS_PER_YEAR
 };

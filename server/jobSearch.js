@@ -4,7 +4,7 @@
 // Jobs live in the "jobs" and "job_skills" tables of the SQLite database (see db.js).
 
 const express = require('express');
-const { getAllJobs, getJobById, getJobsByRecruiter, createJob, updateJob, closeJob, reopenJob } = require('./db'); // SQLite database
+const { getAllJobs, getJobById, getJobsByRecruiter, createJob, updateJob, closeJob, reopenJob, HOURS_PER_YEAR } = require('./db'); // SQLite database
 // Adila - verifies the request actually comes from a logged-in user before
 // handing back a recruiter's own job postings (see server/auth.js).
 const { requireAuth } = require('./auth');
@@ -162,25 +162,32 @@ function matchesSalary(job, min, max) {
   return true;
 }
 
-function readSalaryParam(value) {
+// Reads a salary from the URL as a yearly number. Hourly wages may have cents and are
+// converted with the same hours per year that parseSalary uses.
+function readSalaryParam(value, hourly) {
   const clean = String(value || '').replace(/[$,\s]/g, '');
   if (!clean) return null;
+  if (hourly) return /^\d+(\.\d{1,2})?$/.test(clean) ? Math.round(Number(clean) * HOURS_PER_YEAR) : NaN;
   return /^\d+$/.test(clean) ? Number(clean) : NaN;
 }
 
 // --- ROUTES ----------------------------------------------------------------
 
 // GET /api/jobs?keywords=web dev&location=Montreal&category=Technology&type=Full-time&salaryMin=50000&salaryMax=80000
+// Add &salaryUnit=hour to give salaryMin/salaryMax as hourly wages (salaryMin=25).
 router.get('/', (req, res) => {
   const keywords = req.query.keywords || '';
   const location = req.query.location || '';
   const category = req.query.category || '';
   const type = req.query.type || '';
-  const salaryMin = readSalaryParam(req.query.salaryMin);
-  const salaryMax = readSalaryParam(req.query.salaryMax);
+  const hourly = req.query.salaryUnit === 'hour';
+  const salaryMin = readSalaryParam(req.query.salaryMin, hourly);
+  const salaryMax = readSalaryParam(req.query.salaryMax, hourly);
 
   if (Number.isNaN(salaryMin) || Number.isNaN(salaryMax)) {
-    return res.status(400).json({ error: 'Salary must be a whole number, like 50000.' });
+    return res.status(400).json({
+      error: hourly ? 'Hourly wage must be a number, like 25 or 25.50.' : 'Salary must be a whole number, like 50000.'
+    });
   }
   if (salaryMin !== null && salaryMax !== null && salaryMin > salaryMax) {
     return res.status(400).json({ error: 'Minimum salary cannot be higher than maximum salary.' });
