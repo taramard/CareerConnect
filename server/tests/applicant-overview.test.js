@@ -1,6 +1,7 @@
 // applicant-overview.test.js (Adila)
 // Unit tests for US-11: the applicant counters and status lists a recruiter
 // sees for one of their job postings (GET /api/applications/job/:jobId).
+// AT-11.7 to AT-11.12 (the other AT-11.x are in candidates.test.js).
 //
 // HOW TO RUN: open a terminal in the server folder and type: npm test
 
@@ -65,8 +66,8 @@ const applicantIds = statuses.map((status, i) => {
 
 // ===== TESTS ============================================================
 
-// AT-11.1: the counters show the total and the number for each status
-test('AT-11.1 counters show the total and each status', async () => {
+// AT-11.7: the counters show the total and the number for each status
+test('AT-11.7 counters show the total and each status', async () => {
   const res = await api(`/job/${aliceJob.id}`, { token: alice.token });
   assert.strictEqual(res.status, 200);
   const data = await res.json();
@@ -81,8 +82,8 @@ test('AT-11.1 counters show the total and each status', async () => {
   assert.strictEqual(data.applications.length, 5);
 });
 
-// AT-11.2: a job with no applicants has all counters at zero
-test('AT-11.2 job with no applicants has zero counters', async () => {
+// AT-11.8: a job with no applicants has all counters at zero
+test('AT-11.8 job with no applicants has zero counters', async () => {
   const res = await api(`/job/${emptyJob.id}`, { token: alice.token });
   assert.strictEqual(res.status, 200);
   const data = await res.json();
@@ -91,8 +92,8 @@ test('AT-11.2 job with no applicants has zero counters', async () => {
   assert.deepStrictEqual(data.applications, []);
 });
 
-// AT-11.3: every application carries its status, so the page can filter by status
-test('AT-11.3 each application has a status for the filter', async () => {
+// AT-11.9: every application carries its status, so the page can filter by status
+test('AT-11.9 each application has a status for the filter', async () => {
   const res = await api(`/job/${aliceJob.id}`, { token: alice.token });
   const data = await res.json();
   const interview = data.applications.filter(a => a.status === 'Interview');
@@ -100,8 +101,8 @@ test('AT-11.3 each application has a status for the filter', async () => {
   assert.deepStrictEqual(data.statuses, ['Applied', 'Under Review', 'Interview', 'Offered', 'Rejected']);
 });
 
-// AT-11.4: changing a status updates the counters
-test('AT-11.4 changing a status updates the counters', async () => {
+// AT-11.10: changing a status updates the counters
+test('AT-11.10 changing a status updates the counters', async () => {
   const patch = await api(`/${applicantIds[0]}`, {
     method: 'PATCH', token: alice.token, body: { status: 'Under Review' }
   });
@@ -114,14 +115,14 @@ test('AT-11.4 changing a status updates the counters', async () => {
   assert.strictEqual(data.counts.total, 5);
 });
 
-// AT-11.5: another recruiter cannot see these applicants
-test('AT-11.5 another recruiter cannot see the applicants', async () => {
+// AT-11.11: another recruiter cannot see these applicants
+test('AT-11.11 another recruiter cannot see the applicants', async () => {
   const res = await api(`/job/${aliceJob.id}`, { token: bob.token });
   assert.strictEqual(res.status, 403);
 });
 
-// AT-11.6: not logged in -> rejected
-test('AT-11.6 logged-out visitor cannot see the applicants', async () => {
+// AT-11.12: not logged in -> rejected
+test('AT-11.12 logged-out visitor cannot see the applicants', async () => {
   const res = await api(`/job/${aliceJob.id}`);
   assert.strictEqual(res.status, 401);
 });
