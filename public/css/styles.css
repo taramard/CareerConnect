@@ -117,6 +117,33 @@ header a {
     font-size: 16px;
 }
 
+/* Job search: active filter chips and the reset button */
+.filter-bar,
+#active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.filter-bar button {
+    padding: 6px 12px;
+    font-size: 14px;
+}
+
+.filter-bar .filter-chip {
+    background-color: var(--surface-muted);
+    color: var(--text-main);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+.filter-bar .filter-chip:hover {
+    border-color: var(--accent);
+}
+
 .intro {
     text-align: center;
     margin-top: 32px;

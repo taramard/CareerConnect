@@ -12,6 +12,8 @@ const resultCount = document.getElementById('result-count');
 const resultsBox = document.getElementById('job-results');
 const salaryMinInput = document.getElementById('salaryMin');
 const salaryMaxInput = document.getElementById('salaryMax');
+const activeFiltersBox = document.getElementById('active-filters');
+const resetButton = document.getElementById('reset-filters');
 
 // Read ?keywords=...&location=...&category=...&type=... from the address bar.
 // (Named search... because "location" is a reserved browser name.)
@@ -71,6 +73,43 @@ async function loadFilters() {
   }
   selectIfExists(categorySelect, searchCategory);
   selectIfExists(typeSelect, searchType);
+}
+
+// Clears one filter: removes it from the URL and reloads with the others kept.
+function clearFilter(name) {
+  const next = new URLSearchParams(window.location.search);
+  next.delete(name);
+  window.location.search = next.toString();
+}
+
+// Clears every filter (type="reset" would only restore the values the page loaded with).
+resetButton.addEventListener('click', () => {
+  window.location.href = 'jobs.html';
+});
+
+// Shows one chip per filter that is really applied; clicking a chip clears that filter.
+// The dropdowns are read directly, because an unknown URL value is not applied.
+function showActiveFilters() {
+  const filters = [
+    ['keywords', 'Keywords', searchKeywords],
+    ['location', 'Location', searchLocation],
+    ['category', 'Category', categorySelect.value],
+    ['type', 'Job type', typeSelect.value],
+    ['salaryMin', 'Min salary', searchSalaryMin],
+    ['salaryMax', 'Max salary', searchSalaryMax]
+  ];
+
+  activeFiltersBox.innerHTML = '';
+  filters.forEach(([name, label, value]) => {
+    if (!value.trim()) return;
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'filter-chip';
+    chip.textContent = `${label}: ${value} \u00d7`;
+    chip.setAttribute('aria-label', `Clear filter ${label}: ${value}`);
+    chip.addEventListener('click', () => clearFilter(name));
+    activeFiltersBox.appendChild(chip);
+  });
 }
 
 // Small helper: a <span> badge such as "Full-time".
@@ -175,4 +214,7 @@ async function loadJobs() {
 }
 
 // Fill the dropdowns first (so the chosen filters are applied), then search.
-loadFilters().then(loadJobs);
+loadFilters().then(() => {
+  showActiveFilters();
+  loadJobs();
+});

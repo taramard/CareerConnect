@@ -26,7 +26,11 @@
       <button type="submit">Find jobs</button>
     </form>
 
-    <p><a href="jobs.html">Clear search and filters</a></p>
+    <!-- One chip per active filter (filled in by jobs.js), then a button that clears everything -->
+    <div class="filter-bar">
+      <div id="active-filters"></div>
+      <button type="button" id="reset-filters">Reset all filters</button>
+    </div>
 
     <p id="result-count"></p>
     <div id="job-results"></div>
