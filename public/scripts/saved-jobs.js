@@ -1,6 +1,6 @@
 // Retrieves and displays the saved jobs belonging to the logged-in jobseeker.
 
-const savedJobCount = document.getElementById('saved-job-count');
+const savedJobCount = document.getElementById('saved-job-message');
 const savedJobResults = document.getElementById('saved-job-results');
 
 function showSavedJobsMessage(message, includeBrowseLink = false) {
@@ -101,18 +101,21 @@ async function loadSavedJobs() {
       return;
     }
 
-    savedJobCount.textContent = jobs.length === 1
-      ? '1 saved job'
-      : `${jobs.length} saved jobs`;
+    if (savedJobCount) {
+      savedJobCount.textContent = jobs.length === 1
+        ? '1 saved job'
+        : `${jobs.length} saved jobs`;
+    }
 
     savedJobResults.replaceChildren();
     jobs.forEach((job) => {
       savedJobResults.appendChild(createSavedJobCard(job));
     });
   } catch (error) {
+    console.error('Saved Jobs loading error:', error);
     if (savedJobCount) savedJobCount.textContent = '';
-    showSavedJobsMessage('Could not connect to the server. Please try again.');
-  }
+    showSavedJobsMessage('Could not load saved jobs. Check the browser console.');
+}
 }
 
 loadSavedJobs();

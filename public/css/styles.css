@@ -1099,7 +1099,10 @@ footer {
 .theme-toggle {
     width: 36px;
     height: 36px;
+    min-width: 36px;
     padding: 0;
+    margin: 0 0 0 12px;
+    flex-shrink: 0;
     border-radius: 50%;
     border: 1px solid var(--border-soft);
     background-color: var(--accent);
@@ -1212,26 +1215,7 @@ html[data-theme="dark"] .resume-frame {
 }
 
 /* Theme toggle in the shared header */
-.theme-toggle {
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
-    padding: 0;
-    margin: 0 0 0 12px;
-    border-radius: 50%;
-    border: 1px solid var(--border-soft);
-    background-color: var(--accent);
-    color: #ffffff;
-    font-size: 19px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-}
-
-.theme-toggle:hover {
-    background-color: var(--accent-hover);
-}
+/* Its shared-header sizing and spacing are consolidated into the first .theme-toggle rule above. */
 
 /* =========================================
    DARK MODE COMPATIBILITY
@@ -1274,13 +1258,7 @@ html[data-theme="dark"] .resume-frame {
 }
 
 /* Search bars, form fields, and dropdowns */
-html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-html[data-theme="dark"] select,
-html[data-theme="dark"] textarea {
-    background-color: var(--input-bg);
-    color: var(--text-main);
-    border-color: var(--border-soft);
-}
+/* The shared dark-mode input, select, and textarea colors are defined in the DARK MODE - SHARED COMPONENTS section above. */
 
 html[data-theme="dark"] input::placeholder,
 html[data-theme="dark"] textarea::placeholder {
@@ -1340,11 +1318,6 @@ html[data-theme="dark"] .visibility-menu li {
     color: var(--text-main);
 }
 
-html[data-theme="dark"] .resume-menu button:hover,
-html[data-theme="dark"] .visibility-menu li:hover {
-    background-color: var(--surface-hover);
-}
-
 /* Borders and separators */
 html[data-theme="dark"] .applicants,
 html[data-theme="dark"] .applicant-filters,
@@ -1366,10 +1339,6 @@ html[data-theme="dark"] .status-bar-track {
 }
 
 /* Keep the theme toggle legible and consistent in either theme */
-.theme-toggle {
-    flex-shrink: 0;
-}
-
 .theme-toggle:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
@@ -1514,5 +1483,319 @@ main:has(#job-detail) {
 #apply-area select,
 #apply-area textarea {
     max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* ==========================================
+   RECRUITER PAGES - MATCH MAIN JOB CARD WIDTH
+   ========================================== */
+
+/* Keep recruiter page content aligned with the main job listings */
+body:has(#job-results) main,
+body:has(#applicants) main,
+body:has(#candidates) main,
+body:has(#edit-job-form) main,
+body:has(#post-job-form) main {
+    width: 100%;
+    max-width: 960px;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+}
+
+/* Post Job and Edit Job forms */
+.card:has(#edit-job-form),
+.card:has(#post-job-form) {
+    width: 100%;
+    max-width: 960px;
+    margin: 24px auto;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+/* Make form fields fill the available width */
+.card:has(#edit-job-form) form,
+.card:has(#post-job-form) form {
+    width: 100%;
+}
+
+.card:has(#edit-job-form) input,
+.card:has(#edit-job-form) textarea,
+.card:has(#post-job-form) input,
+.card:has(#post-job-form) textarea {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Applicants and Browse Candidates: one full-width card per row */
+.applicant-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    gap: 12px;
+    box-sizing: border-box;
+}
+
+.applicant-list .applicant {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* Applicant counters and filters use the full available width */
+.applicant-counters,
+.applicant-filters {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Candidate profile and resume sections */
+main.profile {
+    width: 100%;
+    max-width: 960px;
+    box-sizing: border-box;
+}
+
+#candidate-resume-section {
+    width: 100%;
+    max-width: 960px;
+    box-sizing: border-box;
+}
+
+/* ==========================================
+   NOTIFICATIONS - MATCH MAIN JOB CARD WIDTH
+   ========================================== */
+
+/* Match the main job listings content width */
+main:has(#notification-list) {
+    width: 100%;
+    max-width: 960px;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+}
+
+/* Display notifications in one full-width column */
+#notification-list {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    gap: 12px;
+    box-sizing: border-box;
+}
+
+/* Make each notification the same width as a main-page job card */
+#notification-list .job-card {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 16px;
+    box-sizing: border-box;
+}
+
+/* ==========================================
+   RECRUITER DASHBOARD - MATCH JOB SEEKER DASHBOARD
+   CSS ONLY - PRESERVE EXISTING CONTENT
+   ========================================== */
+
+/* Match the job seeker dashboard's page alignment */
+body:has(#job-results) main {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+/* Match the spacing of the job seeker dashboard sections */
+body:has(#job-results) main > h1 {
+    margin-bottom: 16px;
+}
+
+body:has(#job-results) main > p {
+    margin-top: 12px;
+    margin-bottom: 16px;
+}
+
+/* Match the job seeker dashboard's card layout */
+#job-results {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 12px;
+    margin: 16px 0;
+    box-sizing: border-box;
+}
+
+#job-results .job-card {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 16px;
+    box-sizing: border-box;
+    background: var(--card-bg);
+    border: 1px solid var(--border-soft);
+    border-radius: 12px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+#job-results .job-card:hover {
+    border-color: #d8a9b1;
+    box-shadow: 0 3px 10px rgba(168, 92, 105, 0.10);
+}
+
+/* Match the dashboard panels' appearance */
+#view-toggle {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 16px 0;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+/* Remove the original purple tab styling */
+#view-toggle button {
+    background: transparent;
+    color: var(--text-muted);
+    border: none;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    padding: 8px 12px;
+    margin-bottom: -11px;
+    font-size: 1rem;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+#view-toggle button:hover {
+    color: var(--accent);
+    background: transparent;
+}
+
+#view-toggle button.selected {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+    font-weight: bold;
+}
+
+/* Match the job seeker dashboard's result spacing */
+body:has(#job-results) #result-count {
+    margin: 16px 0;
+    color: var(--text-muted);
+}
+
+/* Keep recruiter dashboard content responsive */
+@media (max-width: 650px) {
+    body:has(#job-results) main {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    #job-results .job-card {
+        padding: 14px;
+    }
+}
+
+/* ==========================================
+   APPLICANT STATISTICS - MATCH SEEKER DASHBOARD HOVER
+   ========================================== */
+
+/* Smooth hover animation for applicant statistic tiles */
+.applicant-counters > *,
+.applicant-stats > *,
+.stat-tiles > * {
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+    cursor: default;
+}
+
+/* Rose border and subtle lift on hover */
+.applicant-counters > *:hover,
+.applicant-stats > *:hover,
+.stat-tiles > *:hover {
+    transform: translateY(-3px);
+    border-color: #d8a9b1;
+    box-shadow: 0 4px 12px rgba(168, 92, 105, 0.15);
+}
+
+/* ==========================================
+   BROWSE CANDIDATES - MATCH DASHBOARD HOVER
+   ========================================== */
+
+/* Smooth hover animation for candidate cards */
+.candidate-card,
+.candidate-list .job-card,
+#candidate-results .job-card {
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+/* Lift and rose highlight on hover */
+.candidate-card:hover,
+.candidate-list .job-card:hover,
+#candidate-results .job-card:hover {
+    transform: translateY(-3px);
+    border-color: #d8a9b1;
+    box-shadow: 0 4px 12px rgba(168, 92, 105, 0.15);
+}
+
+/* ==========================================
+   APPLICANT AND CANDIDATE CARDS - HOVER EFFECT
+   ========================================== */
+
+.applicant {
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+/* Match the job seeker dashboard's rose hover effect */
+.applicant:hover {
+    transform: translateY(-3px);
+    border-color: #d8a9b1;
+    box-shadow: 0 4px 12px rgba(168, 92, 105, 0.15);
+}
+
+/* ==========================================
+   SAVED JOBS - MATCH MAIN JOB CARD WIDTH
+   ========================================== */
+
+/* Match the main job listings content width */
+main:has(#saved-job-results) {
+    width: 100%;
+    max-width: 960px;
+    margin-left: auto;
+    margin-right: auto;
+    box-sizing: border-box;
+}
+
+/* Display saved jobs in one full-width column */
+#saved-job-results {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    gap: 12px;
+    box-sizing: border-box;
+}
+
+/* Make saved job cards match the main job listing cards */
+#saved-job-results .job-card {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 16px;
     box-sizing: border-box;
 }
