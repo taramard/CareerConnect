@@ -64,7 +64,7 @@ test('AT-23.1: PUT saves the description (trimmed) and GET still shows it', asyn
   assert.strictEqual((await getRes.json()).description, 'I love web dev');
 });
 
-test('US-23: saving without a description keeps the one already saved', async () => {
+test('AT-23.1: saving without a description keeps the one already saved', async () => {
   // e.g. changing visibility from the dropdown must not wipe the description
   const res = await save(jane, { visibility: 'hidden' });
   const data = await res.json();
@@ -95,4 +95,20 @@ test("AT-23.4: updating another user's profile is refused (403) and changes noth
 
   const data = await (await api(jane.email, { token: jane.token })).json();
   assert.notStrictEqual(data.description, 'hacked');
+});
+
+// Adila (US-23 finalization): a logged-out visitor cannot edit a description.
+test('AT-23.4: updating a profile without a token is refused (401)', async () => {
+  const res = await api(jane.email, {
+    method: 'PUT', body: { fullName: 'Nobody', description: 'no token' }
+  });
+  assert.strictEqual(res.status, 401);
+});
+
+// Adila (US-23 finalization): clearing the text brings the placeholder back.
+test('AT-23.3: a description with only spaces is saved as empty (placeholder shown)', async () => {
+  await save(sam, { description: 'Hello' });
+  const res = await save(sam, { description: '   ' });
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual((await res.json()).description, '');
 });
