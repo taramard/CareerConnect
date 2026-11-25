@@ -115,7 +115,7 @@ test('AT-25.6: accepting creates an application with status Interview and tells 
   assert.ok(notifications[0].message.startsWith('Olivia Open accepted your invitation to interview for Marketing Lead.'));
 });
 
-test('US-25: accepting when they already applied only moves the application to Interview', async () => {
+test('AT-25.6: accepting when they already applied only moves the application to Interview', async () => {
   db.prepare('INSERT INTO applications (job_id, user_id, resume_name, resume_file) VALUES (?, ?, ?, ?)')
     .run(jobB.id, applied.id, 'applied-cv.pdf', resumeFile);
   const invitationId = makeInvitation(jobB.id, applied.id, alice.id);
@@ -128,7 +128,7 @@ test('US-25: accepting when they already applied only moves the application to I
   assert.strictEqual(applications[0].status, 'Interview');
 });
 
-test("US-25: GET /mine lists the job seeker's invitations with their status", async () => {
+test("AT-25.3: GET /mine lists the job seeker's invitations with their status", async () => {
   const res = await call('GET', '/mine', { token: olivia.token });
   assert.strictEqual(res.status, 200);
   const { invitations } = await res.json();
@@ -197,7 +197,7 @@ test('AT-25.8: an unknown invitation is 404 and a bad id is 400', async () => {
   assert.strictEqual((await call('POST', '/abc/decline', { token: olivia.token })).status, 400);
 });
 
-test('US-25: accepting is refused when the job is closed or the resume is missing', async () => {
+test('AT-25.6: accepting is refused when the job is closed or the resume is missing', async () => {
   const closedInvitation = makeInvitation(closedJob.id, olivia.id, alice.id);
   assert.strictEqual((await call('POST', `/${closedInvitation}/accept`, { token: olivia.token })).status, 400);
   assert.strictEqual(statusOf(closedInvitation), 'pending');
