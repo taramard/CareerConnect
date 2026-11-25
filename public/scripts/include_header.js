@@ -68,6 +68,7 @@ themeToggle.addEventListener('click', () => {
       }
            // Job seeker check - ELSA
       if (currentUser.accountType === 'jobseeker') {
+        document.getElementById('nav-jobs-link').style.display = '';
         document.getElementById('nav-applications-link').style.display = '';
         document.getElementById('nav-seeker-dashboard-link').style.display = ''; //Amreen
       }
