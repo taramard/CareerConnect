@@ -113,9 +113,9 @@ async function loadCandidate() {
         const viewQuery = c.resume.applicationId ? `?application=${c.resume.applicationId}` : '';
         wrapper.textContent = 'Loading preview...';
         fetch(`/api/candidates/${encodeURIComponent(candidateId)}/resume/view${viewQuery}`, { headers: authHeaders })
-          .then(response => {
-            if (!response.ok) throw new Error('preview failed');
-            return response.blob();
+          .then(previewResponse => {
+            if (!previewResponse.ok) throw new Error('preview failed');
+            return previewResponse.blob();
           })
           .then(blob => {
             wrapper.textContent = '';

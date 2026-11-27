@@ -32,8 +32,8 @@ function makeUser(username, accountType) {
   return { id: user.id, token: signToken(user) };
 }
 
-function api(path, { token } = {}) {
-  return fetch(base + path, {
+function api(urlPath, { token } = {}) {
+  return fetch(base + urlPath, {
     headers: token ? { Authorization: `Bearer ${token}` } : {}
   });
 }

@@ -17,8 +17,8 @@ form.addEventListener('submit', async (event) => {
     const password = document.getElementById('password').value;
     const confirmPassword = document.getElementById('confirmPassword').value;
 
-    // Username and Password requirements
-    const usernamePattern = /^[a-zA-Z0-9]+$/;
+    // Password requirements
+    // Adila: removed the unused usernamePattern (the field is a full name, so spaces must be allowed)
     const passwordPattern = /^(?=.*[a-zA-Z])(?=.*\d)[a-zA-Z0-9]{4,}$/;
 
     // Set account type!!
