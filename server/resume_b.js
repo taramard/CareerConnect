@@ -14,7 +14,7 @@ const crypto = require('crypto');
 
 // Functions to comunicate with DB - ELSA
 const {
-  db, getUserByEmail, getUserById, listResumes, getResume, addResume,
+  db, getUserByEmail, listResumes, getResume, addResume,
   renameResume, setDefaultResume, deleteResume, setCompanyName, setUsername, toPublicUser
 } = require('./db'); // SQLite database
 const { requireAuth } = require('./auth'); // verifies who's actually logged in
@@ -203,7 +203,8 @@ app.delete('/resume/:userId/:resumeId', requireAuth, (req, res) => {
   });
 });
 
-// Basic error handler so Multer errors (bad file type, too large) come back as JSON.
+// Adila: Express needs all 4 parameters to treat this as an error handler, so "next" stays even though it is unused.
+// eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   res.status(400).json({ error: err.message });
 });
