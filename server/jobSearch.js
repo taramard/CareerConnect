@@ -4,7 +4,7 @@
 // Jobs live in the "jobs" and "job_skills" tables of the SQLite database (see db.js).
 
 const express = require('express');
-const { getAllJobs, getJobById, getJobsByRecruiter, createJob, updateJob, closeJob, reopenJob } = require('./db'); // SQLite database
+const { getAllJobs, getJobById, getJobsByRecruiter, createJob, updateJob, closeJob, reopenJob, HOURS_PER_YEAR } = require('./db'); // SQLite database
 // Adila - verifies the request actually comes from a logged-in user before
 // handing back a recruiter's own job postings (see server/auth.js).
 const { requireAuth } = require('./auth');
@@ -97,10 +97,15 @@ function expandQuery(words) {
   return terms;
 }
 
-// Does this term appear in the text? Prefix match so "develop" finds "developer".
-// Very short terms ("c", "qa") must match a whole word to avoid noise.
-function termMatches(term, fieldWords) {
-  return fieldWords.some(w => (term.length < 3 ? w === term : w.startsWith(term)));
+// Does this term appear in the text?
+// Words the user typed match anywhere in a word ("evelop" finds "developer").
+// Word-bank extras only match the start, and very short terms ("c", "qa") must
+// match a whole word to avoid noise.
+function termMatches(term, fieldWords, typedByUser) {
+  return fieldWords.some(w => {
+    if (term.length < 3) return w === term;
+    return typedByUser ? w.includes(term) : w.startsWith(term);
+  });
 }
 
 // How much each part of a job listing is worth when it matches.
@@ -117,7 +122,7 @@ function scoreJob(job, terms) {
   let score = 0;
   terms.forEach((termWeight, term) => {
     for (const field in FIELD_WEIGHTS) {
-      if (termMatches(term, fields[field])) {
+      if (termMatches(term, fields[field], termWeight === 1)) {
         score += FIELD_WEIGHTS[field] * termWeight;
       }
     }
@@ -125,11 +130,18 @@ function scoreJob(job, terms) {
   return score;
 }
 
-// "Montréal, QC" -> "montreal". Only the city part is used for matching.
+// Used when every typed word was ignored by tokenize ("work", "!!!").
+function containsText(job, text) {
+  return [job.title, job.company, job.description]
+    .some(field => normalize(field).includes(text));
+}
+
+// "Montréal, QC" -> "montreal". Only the first non-empty part is used for matching.
 function matchesLocation(job, locationQuery) {
-  const city = normalize(locationQuery).split(',')[0].trim();
+  const city = normalize(locationQuery).split(',').map(part => part.trim()).find(Boolean) || '';
   if (!city) return true;
-  return normalize(job.location).includes(city);
+  // Match from the start of a word, so "ON" finds "Toronto, ON" but not "Montréal".
+  return ` ${normalize(job.location)}`.replace(/[^a-z0-9]+/g, ' ').includes(` ${city.replace(/[^a-z0-9]+/g, ' ')}`);
 }
 
 // For the dropdown filters (category, job type): the job must match exactly.
@@ -150,31 +162,39 @@ function matchesSalary(job, min, max) {
   return true;
 }
 
-function readSalaryParam(value) {
+// Reads a salary from the URL as a yearly number. Hourly wages may have cents and are
+// converted with the same hours per year that parseSalary uses.
+function readSalaryParam(value, hourly) {
   const clean = String(value || '').replace(/[$,\s]/g, '');
   if (!clean) return null;
+  if (hourly) return /^\d+(\.\d{1,2})?$/.test(clean) ? Math.round(Number(clean) * HOURS_PER_YEAR) : NaN;
   return /^\d+$/.test(clean) ? Number(clean) : NaN;
 }
 
 // --- ROUTES ----------------------------------------------------------------
 
 // GET /api/jobs?keywords=web dev&location=Montreal&category=Technology&type=Full-time&salaryMin=50000&salaryMax=80000
+// Add &salaryUnit=hour to give salaryMin/salaryMax as hourly wages (salaryMin=25).
 router.get('/', (req, res) => {
   const keywords = req.query.keywords || '';
   const location = req.query.location || '';
   const category = req.query.category || '';
   const type = req.query.type || '';
-  const salaryMin = readSalaryParam(req.query.salaryMin);
-  const salaryMax = readSalaryParam(req.query.salaryMax);
+  const hourly = req.query.salaryUnit === 'hour';
+  const salaryMin = readSalaryParam(req.query.salaryMin, hourly);
+  const salaryMax = readSalaryParam(req.query.salaryMax, hourly);
 
   if (Number.isNaN(salaryMin) || Number.isNaN(salaryMax)) {
-    return res.status(400).json({ error: 'Salary must be a whole number, like 50000.' });
+    return res.status(400).json({
+      error: hourly ? 'Hourly wage must be a number, like 25 or 25.50.' : 'Salary must be a whole number, like 50000.'
+    });
   }
   if (salaryMin !== null && salaryMax !== null && salaryMin > salaryMax) {
     return res.status(400).json({ error: 'Minimum salary cannot be higher than maximum salary.' });
   }
 
   const terms = expandQuery(tokenize(keywords));
+  const plainText = normalize(keywords).trim();
 
   // Filters first: location, category, job type and salary (a job must pass ALL of them)
   let results = readJobs()
@@ -191,7 +211,10 @@ router.get('/', (req, res) => {
       .filter(job => job.score > 0)
       .sort((a, b) => b.score - a.score || b.postedAt.localeCompare(a.postedAt));
   } else {
-    // No keywords: show everything that passed the filters, newest first.
+    // No scored words: use plain text if something was typed, newest first.
+    if (plainText) {
+      results = results.filter(job => containsText(job, plainText));
+    }
     results.sort((a, b) => b.postedAt.localeCompare(a.postedAt));
   }
 
@@ -325,9 +348,19 @@ router.patch('/:id/restore', requireAuth, (req, res) => {
 // Built from the jobs in the database, so new categories appear automatically.
 // (Must stay ABOVE the "/:id" route, or "filters" would be treated as an id.)
 router.get('/filters', (req, res) => {
-  const jobs = readJobs();
-  const unique = (field) =>
-    [...new Set(jobs.map(job => job[field]).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const jobs = readJobs().filter(job => job.status !== 'closed');
+  // "full-time" and "Full-time" are one option, shown with a capital first letter.
+  const unique = (field) => {
+    const options = new Map();
+    jobs.forEach(job => {
+      const value = String(job[field] || '').trim();
+      const key = normalize(value);
+      if (key && !options.has(key)) {
+        options.set(key, value[0].toUpperCase() + value.slice(1));
+      }
+    });
+    return [...options.values()].sort((a, b) => a.localeCompare(b));
+  };
 
   res.json({ categories: unique('category'), types: unique('type') });
 });

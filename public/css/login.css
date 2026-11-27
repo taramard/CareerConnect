@@ -83,7 +83,8 @@ label {
 
 input[type="email"],
 input[type="password"],
-input[type="text"] {
+input[type="text"],
+.field select {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--gray-border);
@@ -94,7 +95,8 @@ input[type="text"] {
   font-size: 15px;
 }
 
-input:focus {
+input:focus,
+.field select:focus {
   outline: none;
   border-color: var(--accent);
 }

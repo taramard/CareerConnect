@@ -89,21 +89,25 @@ db.exec(`
 // Turns salary text into yearly numbers for the salary filter.
 // Anything without a number: min: null, max: null 
 const HOURS_PER_YEAR = 2080;
+// Hourly pay: "hour"/"hourly", or h, hr, hrs on their own ("$25/h", "25$/hr", "25 hrs").
+// "h" next to other letters ("health") does not count.
+const HOURLY_PATTERN = /hour|(?:^|[^a-z])h(?:rs?)?\b/i;
 function parseSalary(text) {
   const numbers = (String(text || '').match(/\d[\d,]*(\.\d+)?/g) || [])
     .map(n => Number(n.replace(/,/g, '')));
   if (numbers.length === 0) return { min: null, max: null };
 
-  const perYear = /hour|hr/i.test(text) ? HOURS_PER_YEAR : 1;
+  const perYear = HOURLY_PATTERN.test(text) ? HOURS_PER_YEAR : 1;
   const yearly = numbers.map(n => Math.round(n * perYear));
   return { min: Math.min(...yearly), max: Math.max(...yearly) };
 }
 
-// Fills in salary_min/salary_max for jobs that have salary text but no numbers yet. (jobs saved before the salary filter existed)
+// Works out salary_min/salary_max again for every job with salary text, so jobs saved before
+// the salary filter existed, or before parseSalary understood a format ("25$/h"), are correct.
 const setSalaryRange = db.prepare('UPDATE jobs SET salary_min = ?, salary_max = ? WHERE id = ?');
-for (const row of db.prepare('SELECT id, salary FROM jobs WHERE salary IS NOT NULL AND salary_min IS NULL').all()) {
+for (const row of db.prepare('SELECT id, salary, salary_min, salary_max FROM jobs WHERE salary IS NOT NULL').all()) {
   const { min, max } = parseSalary(row.salary);
-  setSalaryRange.run(min, max, row.id);
+  if (min !== row.salary_min || max !== row.salary_max) setSalaryRange.run(min, max, row.id);
 }
 
 /*
@@ -370,5 +374,5 @@ module.exports = {
   listResumes, getResume, addResume, renameResume, setDefaultResume, deleteResume,
   // jobs
   getAllJobs, getJobById, createJob, updateJob, closeJob, reopenJob, getJobsByRecruiter,
-  parseSalary
+  parseSalary, HOURS_PER_YEAR
 };

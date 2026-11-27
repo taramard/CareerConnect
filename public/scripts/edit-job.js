@@ -39,6 +39,18 @@ const categoryInput = document.getElementById('category');
 const descriptionInput = document.getElementById('description');
 const skillsInput = document.getElementById('skills');
 
+// Selects the job's type, ignoring capitals ("full-time" selects "Full-time").
+// A type from before the dropdown existed is added as an option so it isn't lost.
+function selectJobType(type) {
+  const wanted = (type || '').trim();
+  let match = [...typeInput.options].find(option => option.value.toLowerCase() === wanted.toLowerCase());
+  if (!match) {
+    match = new Option(wanted, wanted);
+    typeInput.add(match);
+  }
+  typeInput.value = match.value;
+}
+
 // Loads the job's current info and fills in the form.
 async function loadJob() {
   try {
@@ -58,7 +70,7 @@ async function loadJob() {
     locationInput.value = job.location || '';
     salaryInput.value = job.salary || '';
     deadlineInput.value = job.deadline || '';
-    typeInput.value = job.type || '';
+    selectJobType(job.type);
     categoryInput.value = job.category || '';
     descriptionInput.value = job.description || '';
     skillsInput.value = (job.skills || []).join(', ');
