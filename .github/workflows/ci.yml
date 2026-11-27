@@ -24,6 +24,21 @@ jobs:
       - name: Install server dependencies
         working-directory: server
         run: npm ci
+      
+      - name: Static analysis (ESLint)
+        run: |
+          mkdir -p static-analysis
+          STATUS=0
+          server/node_modules/.bin/eslint . --format stylish --output-file static-analysis/eslint-report.txt || STATUS=$?
+          cat static-analysis/eslint-report.txt
+          exit $STATUS
+
+      - name: Save the ESLint report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eslint-report
+          path: static-analysis/eslint-report.txt
 
       - name: Syntax-check all backend JS files
         working-directory: server
