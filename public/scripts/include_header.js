@@ -65,10 +65,10 @@ themeToggle.addEventListener('click', () => {
         document.getElementById('site-logo').href = 'recruiter-dashboard.html';
         document.getElementById('nav-profile-link').href = 'recruiter-profile.html';
         document.getElementById('nav-dashboard-link').style.display = '';
+        document.getElementById('nav-search').style.display = 'none'; // job search is for job seekers
       }
            // Job seeker check - ELSA
       if (currentUser.accountType === 'jobseeker') {
-        document.getElementById('nav-jobs-link').style.display = '';
         document.getElementById('nav-applications-link').style.display = '';
         document.getElementById('nav-seeker-dashboard-link').style.display = ''; //Amreen
       }

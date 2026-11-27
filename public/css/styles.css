@@ -117,6 +117,23 @@ header a {
     font-size: 16px;
 }
 
+/* Job search: min salary, max salary and per year / per hour on one line */
+.search .salary-range {
+    display: flex;
+    gap: 8px;
+    flex: 2 1 340px;
+}
+
+.search .salary-range input {
+    flex: 1;
+    min-width: 0;
+}
+
+.search .salary-range select {
+    flex: 0 0 auto;
+    min-width: 0;
+}
+
 /* Job search: active filter chips and the reset button */
 .filter-bar,
 #active-filters {
@@ -1118,6 +1135,42 @@ footer {
 .theme-toggle:hover {
     transform: scale(1.08);
     background-color: var(--accent-hover);
+}
+
+/* Header: search button next to the theme toggle, in the same round style */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.header-actions .theme-toggle {
+    margin: 0;
+}
+
+header .header-search {
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid var(--border-soft);
+    background-color: var(--accent);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+header .header-search:hover {
+    transform: scale(1.08);
+    background-color: var(--accent-hover);
+}
+
+header .header-search:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }
 
 /* =========================================

@@ -8,7 +8,6 @@
 
   <!-- Shown when nobody is logged in. -->
   <nav id="nav-logged-out">
-    <a href="jobs.html">Find jobs</a>
     <a href="login.html">Log in</a>
     <a href="signup.html">Sign up</a>
   </nav>
@@ -19,10 +18,6 @@
     <a href="recruiter-dashboard.html"
        id="nav-dashboard-link"
        style="display: none;">Dashboard</a>
-
-    <a href="jobs.html"
-       id="nav-jobs-link"
-       style="display: none;">Find jobs</a>
 
     <a href="applications.html"
        id="nav-applications-link"
@@ -51,12 +46,22 @@
 
     <a href="#" id="nav-logout">Log out</a>
   </nav>
-  <button
-    type="button"
-    id="theme-toggle"
-    class="theme-toggle"
-    aria-label="Switch to dark mode"
-    title="Switch theme">
-    ☾
-  </button>
+  <!-- Search (hidden for recruiters by include_header.js) and the light/dark toggle -->
+  <div class="header-actions">
+    <a href="jobs.html"
+       id="nav-search"
+       class="header-search"
+       aria-label="Search jobs"
+       title="Search jobs">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+    </a>
+    <button
+      type="button"
+      id="theme-toggle"
+      class="theme-toggle"
+      aria-label="Switch to dark mode"
+      title="Switch theme">
+      ☾
+    </button>
+  </div>
 </header>

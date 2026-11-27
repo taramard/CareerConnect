@@ -11,7 +11,7 @@ process.env.DB_FILE = ':memory:';
 const test = require('node:test');
 const assert = require('node:assert');
 const express = require('express');
-const { createUser, getUserByEmail, createJob, closeJob, reopenJob } = require('../db');
+const { createUser, getUserByEmail, createJob, closeJob, reopenJob, parseSalary } = require('../db');
 const { signToken } = require('../auth');
 const jobsRouter = require('../jobSearch');
 
@@ -156,6 +156,23 @@ test('AT-06.1: hourly pay is compared as a yearly salary ($25/hour = $52,000)', 
 test('AT-06.1: hourly wage filter finds hourly jobs and converts yearly salaries', async () => {
   await expectTitles({ salaryMin: '25', salaryMax: '25', salaryUnit: 'hour' }, ['Chef']);
   await expectTitles({ salaryMin: '45', salaryUnit: 'hour' }, ['Backend Developer']); // $93,600 a year
+});
+
+test('AT-06.1: hourly pay is understood in its usual short forms', () => {
+  for (const text of ['$25/hour', '$25 hourly', '25$/h', '$25/H', '$25/hr', '25 hrs', '$25 per h']) {
+    assert.deepStrictEqual(parseSalary(text), { min: 52000, max: 52000 }, text);
+  }
+  assert.deepStrictEqual(parseSalary('$60,000 with health benefits'), { min: 60000, max: 60000 });
+});
+
+test('AT-06.1: a "25$/h" job does not appear under a lower maximum wage', async () => {
+  const job = addJob({ title: 'Barista', company: 'Beans', location: 'Regina, SK', salary: '25$/h' });
+  try {
+    await expectTitles({ salaryMax: '21', salaryUnit: 'hour' }, []);
+    await expectTitles({ salaryMin: '25', salaryMax: '25', salaryUnit: 'hour' }, ['Chef', 'Barista']);
+  } finally {
+    closeJob(job.id);
+  }
 });
 
 test('AT-06.1: hourly wage filter accepts cents', () =>
