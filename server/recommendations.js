@@ -120,6 +120,7 @@ function checkAnswer(answer, jobs) {
   for (const item of list) {
     const job = jobs.find(j => j.id === Number(item.job_id));
     const score = Math.round(Number(item.match_score));
+    if (!item || typeof item !== 'object') continue; // New, Not a recommendation
     if (!job) continue; // Job wasn't sent (made up by AI)
     if (results.some(r => r.jobId === job.id)) continue; // Already added
     if (!(score >= 1 && score <= 10)) continue; // Invalid score
@@ -150,7 +151,14 @@ router.get('/recommendations', requireAuth, async (req, res) => {
   // Preferences and resume variables
   const preferences = getPreferences(req.user.id);
   const resume = queries.resumeOf.get(req.user.id);
-  const resumeText = resume ? (await ensureResumeText(resume.id)).slice(0, MAX_RESUME_CHARS) : '';
+  let resumeText = ''; // New for corrupt files try catch
+  if (resume) {
+    try {
+      resumeText = String((await ensureResumeText(resume.id)) || '').slice(0, MAX_RESUME_CHARS);
+    } catch (error) {
+      console.error('Resume text failed:', error.message); 
+    }
+  }  
   const basedOn = { preferences: Boolean(preferences), resume: resumeText.trim() !== '' };
 
   // Needs either preferences or a resume to send to ai
@@ -159,11 +167,17 @@ router.get('/recommendations', requireAuth, async (req, res) => {
   }
 
   // Jobs with skills (searches through DB)
+  const strip = s => String(s || '').replace(/[<>]/g, ''); // New, chops <> up to prevent injection
   const jobs = queries.jobsToSend.all(req.user.id, MAX_JOBS).map(job => ({
     ...job,
-    skills: queries.skillsOf.all(job.id).map(row => row.skill),
-    description: String(job.description || '').slice(0, MAX_DESCRIPTION_CHARS)
+    title: strip(job.title), // To prevent from working for other fields
+    company: strip(job.company),
+    location: strip(job.location),
+    category: strip(job.category),
+    skills: queries.skillsOf.all(job.id).map(row => strip(row.skill)), // Same as before onwards
+    description: strip(job.description).slice(0, MAX_DESCRIPTION_CHARS)
   }));
+  
   if (jobs.length === 0) {
     return res.json({ recommendations: [], basedOn, message: 'There are no open jobs to recommend right now.' });
   }
