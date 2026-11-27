@@ -9,7 +9,6 @@ const avatarEl = document.getElementById('avatar');
 const nameEl = document.getElementById('profile-name');
 const locationEl = document.getElementById('profile-location');
 const contactEl = document.getElementById('profile-contact');
-const phoneEl = document.getElementById('profile-phone');
 const linkedinEl = document.getElementById('profile-linkedin');
 
 
