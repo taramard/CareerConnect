@@ -47,7 +47,7 @@ def get_recommendations(preferences, resume_text, jobs):
         ],
         response_format={"type": "json_object"},
         temperature=0.2,
-        max_tokens=3000; #New, max tokens, large replies are around 2000-4000. Can be modified!!!!!
+        max_tokens=3000 #New, max tokens, large replies are around 2000-4000. Can be modified!!!!!
     )
     try:
         return json.loads(response.choices[0].message.content)
