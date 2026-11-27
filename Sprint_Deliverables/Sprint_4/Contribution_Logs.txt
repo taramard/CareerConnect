@@ -19,3 +19,4 @@ Elsa:
 
 
 Tara:
+- US-06 (finalization): Fixed the gaps in job search and filtering, added clearing and resetting of filters and an hourly wage filter, and made job type a dropdown on the job posting forms. Wrote unit tests for job search (job-search.test.js) and the acceptance test issues AT-06.3 and AT-06.4. Ran the acceptance tets AT-06.1 to AT-06.4.
