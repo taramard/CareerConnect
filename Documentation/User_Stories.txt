@@ -143,15 +143,24 @@ Privacy options for users who want restricted access to their profile.
 Recruiters can request the information which will notify the applicant.
 
 **US-12: Applying to a job listing**
-As a job seeker, I want to apply to a job posting that I am interested in.
+As a job seeker, I want to apply to a job posting I am interested in so that the recruiter receives my application and I can be considered.
 Acceptance Criteria
--User Selects a job posting
--Job posting includes Description of the position, requirements, etc
--At the bottom of the Job posting the job seeker can apply when applying, the job seeker confirms their information
--Notify Job position of new application
+-The job seeker can open a posting from the job listings and see its details (description, requirements, etc).
+-An Apply section is shown at the bottom of an open posting.
+-Before submitting, the job seeker reviews and confirms their profile information (name, email and resume). Submit only works once they tick the confirm box.
+-A job seeker without a resume cannot apply, and is sent to their profile to upload one.
+-When the application is submitted, the recruiter who owns the posting is notified.
+-A closed or deleted posting, or one whose deadline has passed, cannot be applied to. It can still be applied to on its deadline day.
+-A job seeker cannot apply twice to the same posting.
+-Only logged-in job seekers can apply (recruiters and logged-out visitors cannot).
 Tasks
 12.1 implement Apply Section for each job posting
 12.2 Implement Confirmation of information from job seekers profile
+12.F1 Review the feature against every acceptance criterion and fix any gaps
+12.F2 Complete the integration checklist
+12.F3 Write unit tests (server/tests/apply.test.js, AT-12.1 to AT-12.6)
+12.F4 Run every acceptance test manually on main
+12.F5 Update the documentation
 
 **US-13: Review/Manage applicants for job postings**
 As a recruiter, I want to view the list of applicants for each of my job postings and update their application status to track candidates through my hiring process.

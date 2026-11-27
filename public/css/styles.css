@@ -465,6 +465,10 @@ main:has(#application-results) {
   background-color: #fafafa;
 }
 .apply-box.success { border-color: #b7dfc3; background-color: #e6f4ea; }
+/* Tara (US-12): confirm checkbox and the link to edit the profile */
+.apply-box .apply-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.apply-box .apply-confirm label { display: inline-flex; align-items: center; gap: 6px; }
+.apply-box button:disabled { opacity: 0.6; cursor: not-allowed; }
 .apply-box select, .apply-box button { padding: 8px; font-size: 15px; margin: 6px 6px 6px 0; }
 .message.error { color: #b42318; }
 
