@@ -94,7 +94,7 @@ test('applying sends the recruiter a new applicant notification', async () => {
   assert.strictEqual(res.status, 201);
  
   const { notifications } = await notificationsOf(elsa);
-  const n = notifications.find(n => n.type === 'new_applicant' && n.jobId === devJob.id);
+  const n = notifications.find(item => item.type === 'new_applicant' && item.jobId === devJob.id);
   assert.ok(n, 'recruiter should have a new_applicant notification');
   assert.match(n.message, /Annika applied to Web Dev/);
 });

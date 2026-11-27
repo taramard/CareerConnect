@@ -9,6 +9,7 @@ Adila
 - US-23: finalized the About me description: added AT IDs AT-23.1 to AT-23.4 to the unit tests, added tests for the logged-out case and for clearing the description, and ran the acceptance tests manually.
 - US-25: finalized browsing and inviting candidates: added the AT IDs AT-25.1 to AT-25.8 to the unit tests in candidates, invitations and invitation-answers, and ran the acceptance tests manually.
 - US-26: finalized the keyword filter: added the AT IDs AT-26.1 to AT-26.6 to the unit tests, added tests for capital letters and "applied only" profiles, created the AT-26.6 issue (PDF and DOCX resumes), and ran the acceptance tests manually.
+- Static analysis: added ESLint to the project and to the CI pipeline, analysed the code (7 warnings found), fixed or documented every issue with linked commits, and wrote the Sprint 4 static analysis report.
 
 Amreen:
 

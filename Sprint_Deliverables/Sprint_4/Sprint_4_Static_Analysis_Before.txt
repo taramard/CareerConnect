@@ -1,0 +1,22 @@
+
+public/scripts/candidate-profile.js
+  116:17  warning  'response' is already declared in the upper scope on line 56 column 11  no-shadow
+
+public/scripts/profile.js
+  12:7  warning  'phoneEl' is assigned a value but never used  no-unused-vars
+
+public/scripts/signup.js
+  21:11  warning  'usernamePattern' is assigned a value but never used  no-unused-vars
+
+server/resume_b.js
+   17:23  warning  'getUserById' is assigned a value but never used  no-unused-vars
+  207:25  warning  'next' is defined but never used                  no-unused-vars
+
+server/tests/candidates.test.js
+  35:14  warning  'path' is already declared in the upper scope on line 16 column 7  no-shadow
+
+server/tests/notifications.test.js
+  97:32  warning  'n' is already declared in the upper scope on line 97 column 9  no-shadow
+
+✖ 7 problems (0 errors, 7 warnings)
+
