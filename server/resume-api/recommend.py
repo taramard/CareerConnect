@@ -31,11 +31,12 @@ Respond ONLY with JSON in this shape:
 # Communicates with the ai based on inputs
 def get_recommendations(preferences, resume_text, jobs):
     user_msg = ""
-    if preferences: 
-        user_msg += f"<preferences>\n{json.dumps(preferences)}\n</preferences>\n"
+    if preferences: #New, Updated to protect against injection
+        prefs = json.dumps(preferences).replace("<", "").replace(">", "")  # No tags in the preferences to be safe
+        user_msg += f"<preferences>\n{prefs}\n</preferences>\n"
     if resume_text:
+        resume_text = resume_text.replace("<", "").replace(">", "")  # No tags in the resume
         user_msg += f"<resume>\n{resume_text}\n</resume>\n"
-    user_msg += f"<jobs>\n{json.dumps(jobs)}\n</jobs>"
 
     # Creates a response completion
     response = client.chat.completions.create(
@@ -46,8 +47,9 @@ def get_recommendations(preferences, resume_text, jobs):
         ],
         response_format={"type": "json_object"},
         temperature=0.2,
+        max_tokens=3000; #New, max tokens, large replies are around 2000-4000. Can be modified!!!!!
     )
     try:
         return json.loads(response.choices[0].message.content)
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, TypeError): #New, to catch type error
         raise RuntimeError("The AI reply was not valid JSON")
