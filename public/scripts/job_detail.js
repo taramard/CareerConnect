@@ -86,6 +86,14 @@ function showApplyMessage(html) {
   applyArea.innerHTML = `<p>${html}</p>`; // message in html
 }
 
+// Tara (US-12): today's date (Year-Month-Day) in the user's time zone.
+// toISOString() gives the UTC date, which is already tomorrow in the evening in Montreal.
+function localToday() {
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
 // Show the form to apply to the job
 async function showApplySection(job) {
   const user = JSON.parse(localStorage.getItem('currentUser'));
@@ -95,7 +103,7 @@ async function showApplySection(job) {
   if (user.accountType !== 'jobseeker') return; // recruiters don't apply!
   showSaveButton(job, user); // ELSA - Save job (for deadline reminders)
   if (job.status === 'closed') return showApplyMessage('This job is closed and no longer accepts applications.');
-  if (job.deadline && job.deadline < new Date().toISOString().slice(0, 10)) {
+  if (job.deadline && job.deadline < localToday()) {
     return showApplyMessage('The deadline for this job has passed.');
   }
   
@@ -115,7 +123,7 @@ async function showApplySection(job) {
       `http://localhost:3001/resumes/${encodeURIComponent(user.email)}`, { headers })).json();
     const resumes = resumeData.resumes || [];
     if (resumes.length === 0) {
-      return showApplyMessage('You need a resume to apply. Upload one on your profile.');
+      return showApplyMessage('You need a resume to apply. <a href="profile.html">Upload one on your profile</a>, then come back to this job.');
     }
 
     // Default resume selected first
@@ -135,7 +143,13 @@ function showApplyForm(job, user, resumes) { // Inner html for apply form
       <p><b>Name:</b> <span id="apply-name"></span><br><b>Email:</b> <span id="apply-email"></span></p>
       <label for="apply-resume"><b>Resume:</b></label>
       <select id="apply-resume"></select>
-      <button type="submit">Submit application</button>
+      <!-- Tara (US-12): the job seeker confirms their information before submitting -->
+      <p class="apply-confirm">
+        <label><input type="checkbox" id="apply-confirm" required>
+          My name, email and resume are correct.</label>
+        <a href="profile.html">Edit my profile</a>
+      </p>
+      <button type="submit" id="apply-submit" disabled>Submit application</button>
       <p id="apply-message"></p>
     </form>`;
 
@@ -153,10 +167,28 @@ function showApplyForm(job, user, resumes) { // Inner html for apply form
     select.appendChild(option); // Each resume as option
   });
 
+  // Tara (US-12): Submit only works once the information is confirmed
+  const confirmBox = document.getElementById('apply-confirm');
+  const submitButton = document.getElementById('apply-submit');
+  let sending = false;
+  confirmBox.addEventListener('change', () => {
+    submitButton.disabled = !confirmBox.checked || sending;
+  });
+
   // Submits application to server to store in DB
   document.getElementById('apply-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     const message = document.getElementById('apply-message');
+    if (!confirmBox.checked) {
+      message.textContent = 'Please confirm that your information is correct.';
+      message.className = 'message error';
+      return;
+    }
+    // Tara (US-12): stops a double-click from sending it twice
+    if (sending) return;
+    sending = true;
+    submitButton.disabled = true;
+    message.textContent = '';
     
     try {
       const response = await fetch('/api/applications', {
@@ -169,6 +201,8 @@ function showApplyForm(job, user, resumes) { // Inner html for apply form
       if (!response.ok) {
         message.textContent = data.error || 'Could not submit your application.';
         message.className = 'message error';
+        sending = false;
+        submitButton.disabled = false;
         return;
       }
 
@@ -183,6 +217,8 @@ function showApplyForm(job, user, resumes) { // Inner html for apply form
     } catch (error) {
       message.textContent = 'Could not reach the server.';
       message.className = 'message error';
+      sending = false;
+      submitButton.disabled = false;
     }
   });
 }
