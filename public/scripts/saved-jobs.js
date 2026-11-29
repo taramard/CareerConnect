@@ -1,3 +1,4 @@
+/* global addSaveButton */ // defined in save-button.js (loaded before this file)
 // Retrieves and displays the saved jobs belonging to the logged-in jobseeker.
 
 const savedJobCount = document.getElementById('saved-job-message');

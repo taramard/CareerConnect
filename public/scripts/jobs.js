@@ -1,3 +1,4 @@
+/* global addSaveButton */ // defined in save-button.js (loaded before this file)
 // jobs.js (AMREEN)
 // This file runs on "jobs.html".
 // It reads the search + filters from the URL, asks the server for matching jobs,

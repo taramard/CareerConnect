@@ -1,3 +1,4 @@
+/* exported addSaveButton */ // used by jobs.js, home-jobs.js and saved-jobs.js
 // save-button.js (Adila)
 // ONE shared bookmark button, used on the job list (jobs.html) and the home "All Jobs" carousel.
 // It only shows for logged-in job seekers (visitors and recruiters see nothing).

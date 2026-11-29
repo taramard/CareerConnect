@@ -1,3 +1,4 @@
+/* global addSaveButton */ // defined in save-button.js (loaded before this file)
 // Loads open job postings into the homepage's one-job-at-a-time carousel.
 
 const homeJobTrack = document.getElementById('home-job-track');
