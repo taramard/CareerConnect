@@ -23,18 +23,39 @@ const TYPE_LABELS = {
   expiring:      'Posting expiring'
 };
 
-// Builds one notification: type, time, message, and a link to the job
+// A small icon for each type of notification (drawn with a few SVG lines)
+const TYPE_ICONS = {
+  status_update: '<path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>',
+  interview:     '<rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path>',
+  deadline:      '<circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path>',
+  new_applicant: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M19 8v6M22 11h-6"></path>',
+  expiring:      '<path d="M5 22h14M5 2h14M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2"></path>'
+};
+
+// Builds one notification: icon, type, time, message, and a link to the job
 function buildNotification(notification) {
   const item = document.createElement('article');
   item.className = 'job-card notification' + (notification.isRead ? '' : ' unread');
   item.innerHTML = `
-    <p class="job-details"><b class="notification-type"></b> | <span class="notification-time"></span></p>
-    <p class="notification-message"></p>
-    <a class="notification-link">View job</a>`;
+    <span class="notification-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
+    </span>
+    <div class="notification-body">
+      <div class="notification-head">
+        <b class="notification-type"></b>
+        <span class="notification-new">New</span>
+        <span class="notification-time"></span>
+      </div>
+      <p class="notification-message"></p>
+      <a class="notification-link">View job</a>
+    </div>`;
+
+  // The icon only uses our own fixed SVG strings
+  item.querySelector('svg').innerHTML = TYPE_ICONS[notification.type] || TYPE_ICONS.status_update;
 
   // Fill in with textContent so job text can't inject HTML
-  item.querySelector('.notification-type').textContent =
-    (notification.isRead ? '' : 'NEW - ') + (TYPE_LABELS[notification.type] || notification.type);
+  item.querySelector('.notification-type').textContent = TYPE_LABELS[notification.type] || notification.type;
+  if (notification.isRead) item.querySelector('.notification-new').remove();
   // createdAt is saved in UTC, show it in the user's own time
   item.querySelector('.notification-time').textContent =
     new Date(notification.createdAt.replace(' ', 'T') + 'Z').toLocaleString();
@@ -78,7 +99,7 @@ function addInvitationAnswer(item, notification) {
 
   const box = document.createElement('p');
   box.className = 'invitation-answer';
-  item.appendChild(box);
+  (item.querySelector('.notification-body') || item).appendChild(box);
 
   if (invitation.status !== 'pending') {
     box.textContent = invitation.status === 'accepted' ? 'You accepted this invitation.' : 'You declined this invitation.';

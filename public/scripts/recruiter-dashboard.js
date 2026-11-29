@@ -60,6 +60,7 @@ function buildJobCard(job) {
 
   const editBtn = document.createElement('button');
   editBtn.type = 'button';
+  editBtn.className = 'btn btn-outline-action';
   editBtn.textContent = 'Edit';
   // Adila - goes to the edit form, which loads this job's current info and
   // saves changes via PUT /api/jobs/:id (US-05, 5.2b + 5.6).
@@ -71,6 +72,7 @@ function buildJobCard(job) {
   // Active jobs get an Archive button, archived jobs get a Restore button.
   const statusBtn = document.createElement('button');
   statusBtn.type = 'button';
+  statusBtn.className = 'btn btn-quiet-action';
   statusBtn.textContent = isClosed ? 'Restore' : 'Archive';
   statusBtn.addEventListener('click', async () => {
     const confirmed = isClosed
@@ -100,6 +102,7 @@ function buildJobCard(job) {
   // which has the counters, status tabs and the applicant list for this job.
   const applicantsBtn = document.createElement('button');
   applicantsBtn.type = 'button';
+  applicantsBtn.className = 'btn btn-primary';
   applicantsBtn.textContent = 'View applicants';
   applicantsBtn.addEventListener('click', () => {
     window.location.href = `job-applicants.html?id=${job.id}`;

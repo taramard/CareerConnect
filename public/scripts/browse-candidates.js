@@ -56,22 +56,31 @@ function buildCandidateCard(candidate) {
   const card = document.createElement('div');
   card.className = 'applicant';
   card.innerHTML = `
-    <b class="candidate-name"></b><br>
-    <span class="candidate-location"></span>
-    <p class="candidate-about"></p>
-    <a class="view-profile">View profile</a>`;
+    <div class="applicant-avatar" aria-hidden="true"></div>
+    <div class="applicant-main">
+      <div class="applicant-head">
+        <b class="candidate-name"></b>
+      </div>
+      <span class="candidate-location"></span>
+      <p class="candidate-about"></p>
+    </div>
+    <div class="applicant-actions">
+      <a class="btn btn-outline-action view-profile">View profile</a>
+    </div>`;
 
   card.querySelector('.candidate-name').textContent = candidate.fullName;
-  card.querySelector('.candidate-location').textContent = candidate.location;
-  card.querySelector('.candidate-about').textContent = shorten(candidate.description, 140);
+  card.querySelector('.applicant-avatar').textContent = (candidate.fullName || '?')
+    .split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
+  card.querySelector('.candidate-location').textContent = candidate.location || '';
+  card.querySelector('.candidate-about').textContent = shorten(candidate.description || '', 140);
   const profileLink = card.querySelector('.view-profile');
   profileLink.href = `candidate-profile.html?id=${candidate.id}&job=${encodeURIComponent(jobId)}`;
   // only candidates who applied to this job get this line
   if (candidate.applied) {
     const note = document.createElement('span');
-    note.className = 'candidate-applied';
+    note.className = 'applicant-status-badge candidate-applied';
     note.textContent = 'Already applied to this job';
-    card.insertBefore(note, profileLink);
+    card.querySelector('.applicant-head').appendChild(note);
   }
   return card;
 }

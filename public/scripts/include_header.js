@@ -2,6 +2,8 @@
 const savedTheme = localStorage.getItem('careerConnectTheme') || 'light';
 
 document.documentElement.setAttribute('data-theme', savedTheme);
+// Bootstrap has its own dark mode attribute; keep it in step with ours
+document.documentElement.setAttribute('data-bs-theme', savedTheme);
 
 // Adila
 // Loads header.html into any page that has <div id="site-header"></div>
@@ -38,6 +40,7 @@ themeToggle.addEventListener('click', () => {
     const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
 
     document.documentElement.setAttribute('data-theme', newTheme);
+    document.documentElement.setAttribute('data-bs-theme', newTheme);
 
     localStorage.setItem('careerConnectTheme', newTheme);
 
@@ -45,6 +48,12 @@ themeToggle.addEventListener('click', () => {
 });
 
     // Now the header exists on the page
+
+    // Highlight the link of the page we are on
+    const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('#main-nav .nav-link').forEach((link) => {
+      if (link.getAttribute('href') === currentPage) link.classList.add('active');
+    });
 
     // Check if someone's logged in
     const currentUserRaw = localStorage.getItem('currentUser');
@@ -57,12 +66,9 @@ themeToggle.addEventListener('click', () => {
       // Someone is logged in: show the logged-in nav, hide the other.
       const currentUser = JSON.parse(currentUserRaw);
 
-      // Adila - recruiters get sent to their dashboard when they click the
-      // logo, since index.html is the jobseeker homepage and isn't relevant
-      // to them (US-16). "My Profile" points them to their own profile page
-      // instead of the jobseeker one with the resume upload section (US-17).
+      // Adila - recruiters have a different "My Profile" page (US-17) and no job search.
+      // The logo takes everybody to the homepage (recruiters have their own cards there).
       if (currentUser.accountType === 'recruiter') {
-        document.getElementById('site-logo').href = 'recruiter-dashboard.html';
         document.getElementById('nav-profile-link').href = 'recruiter-profile.html';
         document.getElementById('nav-dashboard-link').style.display = '';
         document.getElementById('nav-search').style.display = 'none'; // job search is for job seekers
@@ -70,6 +76,10 @@ themeToggle.addEventListener('click', () => {
            // Job seeker check - ELSA
       if (currentUser.accountType === 'jobseeker') {
         document.getElementById('nav-applications-link').style.display = '';
+        document.getElementById('nav-saved-link').style.display = ''; // Adila: saved jobs are one click away
+        // Adila: the account menu lists the profile tabs instead of one "My profile" link
+        document.getElementById('nav-profile-item').style.display = 'none';
+        document.querySelectorAll('.nav-profile-tab').forEach((item) => { item.style.display = ''; });
         document.getElementById('nav-seeker-dashboard-link').style.display = ''; //Amreen
       }
 
@@ -96,8 +106,9 @@ if (welcomeTitle && welcomeText) {
   welcomeTitle.textContent =
     `Welcome back, ${currentUser.username || 'User'}!`;
 
-  welcomeText.textContent =
-    'We are happy to have you back. Ready to explore new opportunities?';
+  welcomeText.textContent = currentUser.accountType === 'recruiter'
+    ? 'Post jobs, find candidates and follow your applicants.'
+    : 'We are happy to have you back. Ready to explore new opportunities?';
 }
 
 // Show a welcome-back notification after logging in
@@ -132,3 +143,4 @@ if (sessionStorage.getItem('showWelcomeBack') === 'true') {
       loggedInNav.style.display = 'none';
     }
   });
+  

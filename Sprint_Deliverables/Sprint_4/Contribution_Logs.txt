@@ -10,6 +10,7 @@ Adila
 - US-25: finalized browsing and inviting candidates: added the AT IDs AT-25.1 to AT-25.8 to the unit tests in candidates, invitations and invitation-answers, and ran the acceptance tests manually.
 - US-26: finalized the keyword filter: added the AT IDs AT-26.1 to AT-26.6 to the unit tests, added tests for capital letters and "applied only" profiles, created the AT-26.6 issue (PDF and DOCX resumes), and ran the acceptance tests manually.
 - Static analysis: added ESLint to the project and to the CI pipeline, analysed the code (7 warnings found), fixed or documented every issue with linked commits, and wrote the Sprint 4 static analysis report.
+- UI redesign: Redesigned the whole site with Bootstrap 5 and a new blue theme (css/theme.css), after the TA said it looked too simple. Rebuilt the header (Bootstrap navbar, Saved Jobs link, account menu with the profile tabs and Log out) and the pages for job seekers (home, login, sign up, job details, job search with 12 jobs per page, profile with its tabs, edit profile, notifications, dashboard, applications, saved jobs) and for recruiters (profile, dashboard, post and edit job, applicants, browse candidates, candidate profile). Added a bookmark button to save jobs from the job list and the home page (save-button.js). All element ids and the existing logic were kept, so the unit tests did not change.
 
 Amreen:
 

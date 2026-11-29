@@ -33,7 +33,7 @@ form.addEventListener('submit', async (event) => {
 
     // Validate password strength before contacting the server
     if (!passwordPattern.test(password)) {
-    messageBox.textContent = 'Password must be at least 4 characters, with at least 1 letter and 1 digit.';
+    messageBox.textContent = 'Password must be at least 4 characters, letters and numbers only, with at least 1 letter and 1 digit.';
     messageBox.className = 'message error';
     return;
     }

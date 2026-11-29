@@ -161,7 +161,7 @@ async function loadInvitation() {
     } else {
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'btn';
+      button.className = 'btn btn-primary';
       button.textContent = 'Invite to interview';
       button.addEventListener('click', () => sendInvitation(button, box));
       box.appendChild(button);

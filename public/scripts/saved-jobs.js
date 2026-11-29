@@ -40,6 +40,17 @@ function createSavedJobCard(job) {
   company.className = 'job-company';
   company.textContent = `${job.company || 'Company not listed'} - ${job.location || 'Location not listed'}`;
 
+  // Type and category badges (same look as the job list)
+  const badges = document.createElement('div');
+  badges.className = 'job-badges';
+  [['type', job.type], ['category', job.category]].forEach(([kind, text]) => {
+    if (!text) return;
+    const badge = document.createElement('span');
+    badge.className = 'job-badge ' + kind;
+    badge.textContent = text;
+    badges.appendChild(badge);
+  });
+
   const details = document.createElement('p');
   details.className = 'job-details';
   details.textContent = `${job.salary || 'Salary not listed'} | Posted ${job.postedAt || 'date not listed'}`;
@@ -49,7 +60,9 @@ function createSavedJobCard(job) {
   viewLink.href = detailsUrl;
   viewLink.textContent = 'View details';
 
-  card.append(title, company, details, viewLink);
+  card.append(title, company, badges, details, viewLink);
+  // Bookmark in the corner (filled = saved; click to remove). Same button as the job list.
+  addSaveButton(card, job.id);
   return card;
 }
 

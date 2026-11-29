@@ -5,6 +5,25 @@ const homeJobCount = document.getElementById('home-job-count');
 const previousJobButton = document.getElementById('jobs-prev');
 const nextJobButton = document.getElementById('jobs-next');
 
+// Recruiters see their own active postings here instead of every job on the site.
+let homeUser = null;
+try {
+  homeUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+} catch (error) {
+  homeUser = null;
+}
+const isRecruiterHome = homeUser?.accountType === 'recruiter';
+
+if (isRecruiterHome) {
+  const title = document.getElementById('all-jobs-title');
+  const link = document.getElementById('all-jobs-link');
+  if (title) title.textContent = 'Your active postings';
+  if (link) {
+    link.textContent = 'Manage postings';
+    link.href = 'recruiter-dashboard.html';
+  }
+}
+
 function createHomeJobCard(job) {
   const card = document.createElement('article');
   card.className = 'job-card home-job-card';
@@ -56,10 +75,12 @@ function createHomeJobCard(job) {
 
   const viewLink = document.createElement('a');
   viewLink.className = 'view-link';
-  viewLink.href = detailsUrl;
-  viewLink.textContent = 'View details';
+  viewLink.href = isRecruiterHome ? 'job-applicants.html?id=' + encodeURIComponent(job.id) : detailsUrl;
+  viewLink.textContent = isRecruiterHome ? 'View applicants' : 'View details';
 
   card.append(title, company, badges, details, description, skills, viewLink);
+  // Bookmark in the top-right corner (job seekers only, from save-button.js)
+  if (!isRecruiterHome) addSaveButton(card, job.id);
   return card;
 }
 
@@ -88,7 +109,9 @@ async function loadHomeJobs() {
   if (!homeJobTrack) return;
 
   try {
-    const response = await fetch('/api/jobs');
+    const response = isRecruiterHome
+      ? await fetch('/api/jobs/mine', { headers: { Authorization: `Bearer ${homeUser.token}` } })
+      : await fetch('/api/jobs');
     const data = await response.json();
 
     if (!response.ok) {
@@ -96,7 +119,8 @@ async function loadHomeJobs() {
       return;
     }
 
-    const jobs = Array.isArray(data.jobs) ? data.jobs : [];
+    let jobs = Array.isArray(data.jobs) ? data.jobs : [];
+    if (isRecruiterHome) jobs = jobs.filter((job) => job.status !== 'closed'); // archived postings stay on the dashboard
 
     // The API already sorts newest first. The ID is used as a tie-breaker
     // when two postings have the same posted date.
@@ -106,7 +130,9 @@ async function loadHomeJobs() {
     });
 
     if (jobs.length === 0) {
-      showCarouselMessage('There are no open job postings right now. Please check again later.');
+      showCarouselMessage(isRecruiterHome
+        ? "You don't have any active job postings yet. Use \"Post a job\" to create your first one."
+        : 'There are no open job postings right now. Please check again later.');
       return;
     }
 
@@ -115,7 +141,9 @@ async function loadHomeJobs() {
       homeJobTrack.appendChild(createHomeJobCard(job));
     });
 
-    homeJobCount.textContent = jobs.length === 1 ? '1 open job' : `${jobs.length} open jobs`;
+    homeJobCount.textContent = isRecruiterHome
+      ? (jobs.length === 1 ? '1 active posting' : `${jobs.length} active postings`)
+      : (jobs.length === 1 ? '1 open job' : `${jobs.length} open jobs`);
     updateCarouselButtons();
   } catch (error) {
     showCarouselMessage('Could not connect to the server. Please make sure CareerConnect is running.');
