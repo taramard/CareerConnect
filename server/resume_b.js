@@ -422,6 +422,10 @@ app.get('/api/recruiter-profile/:userId', requireAuth, (req, res) => {
   if (req.user.email !== req.params.userId) {
     return res.status(403).json({ error: "You don't have access to this profile." });
   }
+  // Only recruiters have a recruiter profile (job seekers use /api/profile)
+  if (req.user.accountType !== 'recruiter') {
+    return res.status(403).json({ error: 'Only recruiters have a recruiter profile.' });
+  }
   const user = getUserByEmail(req.params.userId);
   if (!user) {
     return res.status(404).json({ error: 'User not found.' });
@@ -433,12 +437,21 @@ app.put('/api/recruiter-profile/:userId', requireAuth, (req, res) => {
   if (req.user.email !== req.params.userId) {
     return res.status(403).json({ error: "You don't have access to this profile." });
   }
+  if (req.user.accountType !== 'recruiter') {
+    return res.status(403).json({ error: 'Only recruiters have a recruiter profile.' });
+  }
   let user = getUserByEmail(req.params.userId);
   if (!user) {
     return res.status(404).json({ error: 'User not found.' });
   }
 
-  const { companyName, username } = req.body;
+  const { companyName, username } = req.body || {};
+
+  // the values must be text (otherwise .trim() would crash the request)
+  if ((username !== undefined && typeof username !== 'string') ||
+      (companyName !== undefined && typeof companyName !== 'string')) {
+    return res.status(400).json({ error: 'Username and company name must be text.' });
+  }
 
   if (username !== undefined) {
     if (!username.trim()) {
