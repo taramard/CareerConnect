@@ -118,21 +118,22 @@ function buildCounters(counts, statuses) {
 // Filter bar (status + date range + clear) for this job's applicants.
 // Written by Tara (US-18) for the dashboard, moved to this page.
 // onChange is called whenever a filter changes, to reload the list.
+// Tara (US-18): each label is linked to its box (for/id), so clicking it or a screen reader finds the box.
 function buildApplicantFilters(onChange) {
   const bar = document.createElement('div');
   bar.className = 'applicant-filters';
   bar.innerHTML = `
     <div class="filter-field">
-      <label class="form-label">Status</label>
-      <select class="form-select filter-status"><option value="">All statuses</option></select>
+      <label class="form-label" for="filter-status">Status</label>
+      <select class="form-select filter-status" id="filter-status"><option value="">All statuses</option></select>
     </div>
     <div class="filter-field">
-      <label class="form-label">From</label>
-      <input type="date" class="form-control filter-from">
+      <label class="form-label" for="filter-from">From</label>
+      <input type="date" class="form-control filter-from" id="filter-from">
     </div>
     <div class="filter-field">
-      <label class="form-label">To</label>
-      <input type="date" class="form-control filter-to">
+      <label class="form-label" for="filter-to">To</label>
+      <input type="date" class="form-control filter-to" id="filter-to">
     </div>
     <button type="button" class="btn btn-quiet-action filter-clear">Clear filters</button>`;
 

@@ -122,12 +122,19 @@ router.get('/job/:jobId', (req, res) => {
   // Tara (US-18): optional filters ?status=Interview&from=2026-11-01&to=2026-11-30
   const { status, from, to } = req.query;
   const DATE_FORMAT = /^\d{4}-\d{2}-\d{2}$/; // same YYYY-MM-DD format as applied_at
+  // Tara (US-18): the date must also exist ("2026-02-31" or "2026-13-45" have the right
+  // format but are not real dates). A real date reads back the same once turned into a Date.
+  const isRealDate = text => {
+    if (!DATE_FORMAT.test(text)) return false;
+    const date = new Date(`${text}T00:00:00Z`);
+    return !isNaN(date) && date.toISOString().slice(0, 10) === text;
+  };
 
   if (status && !STATUSES.includes(status)) {
     return res.status(400).json({ error: 'Status must be one of: ' + STATUSES.join(', ') });
   }
-  if ((from && !DATE_FORMAT.test(from)) || (to && !DATE_FORMAT.test(to))) {
-    return res.status(400).json({ error: 'Dates must be in YYYY-MM-DD format.' });
+  if ((from && !isRealDate(from)) || (to && !isRealDate(to))) {
+    return res.status(400).json({ error: 'Dates must be real dates in YYYY-MM-DD format.' });
   }
   if (from && to && from > to) {
     return res.status(400).json({ error: 'The "from" date must be before the "to" date.' });
