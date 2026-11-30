@@ -1,0 +1,10 @@
+================================================
+Task ID/Title:
+Purpose of AI Use:
+Chat Link or Prompt/Response:
+AI-Suggested Content:
+Validation:
+Decision: Accepted / Modified before use / Rejected
+Reflection:
+Responsible Person:
+================================================
