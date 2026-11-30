@@ -62,3 +62,23 @@ form.addEventListener('submit', async (event) => {
     messageBox.className = 'message error';
   }
 });
+
+// pre-fill the company with the one saved in the recruiter profile
+// (still editable; if the profile has no company or the call fails, the field stays empty)
+async function prefillCompany() {
+  const companyInput = document.getElementById('company');
+  try {
+    const response = await fetch(`http://localhost:3001/api/recruiter-profile/${currentUser.email}`, {
+      headers: authHeaders
+    });
+    if (!response.ok) return;
+    const data = await response.json();
+    if (data.companyName && !companyInput.value) {
+      companyInput.value = data.companyName;
+    }
+  } catch (error) {
+    // not important: the recruiter can still type the company
+  }
+}
+
+prefillCompany();

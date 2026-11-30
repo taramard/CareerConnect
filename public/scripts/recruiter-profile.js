@@ -83,10 +83,12 @@ saveUsernameBtn.addEventListener('click', async () => {
     nameEl.textContent = data.username;
     setAvatar(data.username);
 
-    // keep localStorage in sync, then reload so the header (and every
-    // other "Hi, {username}" on the page) picks up the new value too
+    // keep localStorage in sync, then reload so the header 
     currentUser.username = data.username;
     localStorage.setItem('currentUser', JSON.stringify(currentUser));
+    
+    // keep the message for after the reload (the reload updates the header)
+    sessionStorage.setItem('usernameSaved', '1');
     window.location.reload();
     
   } catch (error) {
@@ -115,5 +117,11 @@ saveCompanyBtn.addEventListener('click', async () => {
     companyMessageEl.textContent = 'Could not reach the server. Is it running?';
   }
 });
+
+// show the confirmation that was kept before the reload
+if (sessionStorage.getItem('usernameSaved')) {
+  sessionStorage.removeItem('usernameSaved');
+  usernameMessageEl.textContent = 'Username saved.';
+}
 
 loadProfile();
