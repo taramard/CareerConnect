@@ -108,6 +108,7 @@ test('AT-03.2 saving with an empty name is refused (400) with a clear error', as
 
 test('AT-03.2 a LinkedIn value that is not a web link is refused (400)', async () => {
   const u = makeUser('badlink', 'jobseeker');
+  // eslint-disable-next-line no-script-url -- test data on purpose: the server must refuse it
   const res = await save(u, validProfile({ linkedin: 'javascript:alert(1)' }));
   assert.strictEqual(res.status, 400);
 });
