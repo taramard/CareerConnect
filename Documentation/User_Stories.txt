@@ -209,6 +209,23 @@ Tasks:
 15.4 Add a link from each job posting to the recruiter's company profile.
 15.5 Handle the case where no company description has been provided yet.
 
+**US-18: Filter applications received on a posting**
+As a recruiter, I want to filter the applications on my posting by status and date so that I can quickly find the candidates I need to review.
+Acceptance criteria:
+-The recruiter can filter applications by status (Applied, Under Review, Interview, Offered, Rejected). Any other status is refused.
+-The recruiter can filter applications by a date range (From, To, or both). Both end dates are included. A badly written date, a date that does not exist (e.g. 2026-02-31) or a backwards range is refused.
+-Filters can be combined, and "Clear filters" resets them all. The counters always count every applicant, even when the list is filtered. The filters stay after changing an applicant's status.
+-When no application matches, the message "No applications match these filters." is shown. A posting with no applicants shows "No one has applied to this job yet." and hides the filter bar.
+-Only the recruiter who owns the posting can use the filters (other users get 403, logged-out visitors get 401).
+Tasks:
+18.1 Add ?status=&from=&to= filters to GET /api/applications/job/:jobId.
+18.2 Build the filter bar (status dropdown, From/To date pickers, Clear filters) on the applicants page.
+18.F1 Review the feature against every acceptance criterion and fix any gaps
+18.F2 Complete the integration checklist
+18.F3 Write unit tests (server/tests/applicant-overview.test.js, AT-18.1 to AT-18.4)
+18.F4 Run every acceptance test manually on main
+18.F5 Update the documentation
+
 ================================================
 3. JUSTIFICATION FOR AI-GENERATED SELECTIONS
 ================================================
