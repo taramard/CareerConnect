@@ -186,3 +186,66 @@ Validation: Compared everything with the convention file. I found that the AI ha
 Decision: Modified before use. Removed the invented task bodies and filled in the real issue numbers.
 Reflection: Useful for the wording, but the convention file is the authority, so I always check the AI's text against it.
 Responsible Person: Adila Bugra
+
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Sprint 4
+
+================================================
+Task ID/Title: [US-24] Profile pictures for job seekers
+Purpose of AI Use: Coding. I needed job seekers to upload, replace and remove a profile picture, and recruiters to see the picture of a candidate whose profile is open.
+Chat Link or Prompt/Response: https://claude.ai/code/session_013PoNQeuQyivj7hYAbnSErr
+AI-Suggested Content: Upload of PNG, JPG or WebP pictures (max 2 MB), replacing the picture, the initials avatar when there is none, a route for recruiters to see the picture of a candidate whose profile is open, and the unit tests for the acceptance tests.
+Validation: I ran every acceptance test by hand and found no bug. Unit tests pass. After that, Amreen noticed that a picture could only be changed, not removed.
+Decision: Modified before use. I added a button to remove the picture (with its unit tests, AT-24.6) after Amreen's remark.
+Reflection: The AI covered adding and replacing a picture but not removing it, and a teammate found it. Now I check the whole life of a feature (add, change, remove) against the criteria, not only the cases that the AI proposes.
+Responsible Person: Adila Bugra
+
+================================================
+Task ID/Title: [US-27] Job seeker profile page in tabs
+Purpose of AI Use: Design and coding. I wanted the profile page split into tabs, but I was not sure which design I wanted.
+Chat Link or Prompt/Response: https://claude.ai/code/session_013PoNQeuQyivj7hYAbnSErr
+AI-Suggested Content: Several design options for the page, then the chosen version: four tabs (Personal, My resumes, AI feedback, Preferences), the profile photo and information in the Personal tab, "Hi, username" removed from the header, and the footer added to the profile page.
+Validation: I compared the versions in the browser and chose the one I liked best, then checked that every tab works.
+Decision: Accepted. I chose one of the proposed versions without changing its design.
+Reflection: I was confused about what I wanted at first, and seeing a few finished versions helped me decide. It saved me a lot of time compared with designing the page myself.
+Responsible Person: Adila Bugra
+
+================================================
+Task ID/Title: Finalization of US-04, US-05, US-11, US-16, US-22, US-23, US-25 and US-26 (AT IDs in unit tests)
+Purpose of AI Use: Testing. Before each pull request I needed to check that every acceptance criterion had a unit test with its AT ID and that nothing was forgotten.
+Chat Link or Prompt/Response: https://claude.ai/code/session_013PoNQeuQyivj7hYAbnSErr
+AI-Suggested Content: The AT IDs in the test names (AT-04.1 to AT-04.5, AT-05.1 to AT-05.4, AT-11.1 to AT-11.12, AT-16.1 to AT-16.3, AT-22.4, AT-23.1 to AT-23.4, AT-25.1 to AT-25.8, AT-26.1 to AT-26.6), more precise test titles, and extra tests for the edge cases that were missing: resumes.test.js (US-04), saved fields, required fields, deadline and access rights (US-05), the Edit and Archive buttons data (US-16), archived posting hidden from search (US-22), logged-out and clearing the description (US-23), capital letters and "applied only" profiles (US-26).
+Validation: I read the new tests, ran npm test (all pass) and ran each acceptance test by hand on the latest main. I also used the AI to confirm that I had tested and validated everything before opening each pull request.
+Decision: Accepted. I used the suggested edge cases and the clearer test titles.
+Reflection: The AI was most useful for finding the edge cases I had not thought of and for making the test titles say exactly what they check. The checklist before each pull request helped me not forget anything.
+Responsible Person: Adila Bugra
+
+================================================
+Task ID/Title: Static analysis: ESLint in the project and in the CI, and the Sprint 4 report
+Purpose of AI Use: Coding and documentation. I needed a static analysis tool that runs in the CI, and a report of the results.
+Chat Link or Prompt/Response: https://claude.ai/code/session_013PoNQeuQyivj7hYAbnSErr
+AI-Suggested Content: ESLint with a flat config, an ESLint step in the CI pipeline, the analysis of the code (7 warnings found), a fix or a documented reason for every warning with linked commits, and the Sprint 4 static analysis report (before and after).
+Validation: The CI runs ESLint on every pull request. Later, ESLint reported "no-undef" for addSaveButton because it checks each script separately, so I added global and exported comments in the four files that share that function, and the CI passed again.
+Decision: Modified before use. Every warning was either fixed or documented with a linked commit.
+Reflection: Static analysis found real problems, and I learned that ESLint treats each script file separately, so functions shared between scripts need a comment to declare them.
+Responsible Person: Adila Bugra
+
+================================================
+Task ID/Title: [US-17] Finalize, integrate & test: Recruiter profile page
+Purpose of AI Use: Coding and testing. I needed to check the recruiter profile against the acceptance criteria, fix the gaps and write the unit tests with the AT IDs.
+Chat Link or Prompt/Response: https://claude.ai/code/session_013PoNQeuQyivj7hYAbnSErr
+AI-Suggested Content: A role check on GET and PUT /api/recruiter-profile/:userId (a job seeker gets 403), a 400 when the username or the company name is not text, a new test file recruiter-profile.test.js with 15 tests named AT-17.1 to AT-17.4, a "Username saved." message on the recruiter profile page, and the company name pre-filled (still editable) on the Post a job form.
+Validation: Unit tests: the 15 AT-17 tests pass and the whole suite passes (300 tests, 0 fail). The first run had 15 failures in the resume feedback and AI recommendation tests because the Python virtual environment was not activated, which is not related to US-17. After activating it, all tests passed. By hand: logged in as a second recruiter and used the browser console to read and change the first recruiter's profile (both answered 403 and the company name stayed the same). I also found that the "Username saved." message was never visible because the page reloaded right away, so the message is now kept until after the reload.
+Decision: Modified before use. I changed how the saved message is shown, and I checked that the post-job.js change only fills the field and does not change what is sent to the server.
+Reflection: Useful for finding the missing role check, which I would not have noticed from the page alone, and for the tests. The AI's first advice about the Python tests pointed to the wrong folder, so I had to check my own folders myself.
+Responsible Person: Adila Bugra
+
+================================================
+Task ID/Title: UI redesign of the whole site with Bootstrap 5 and a new blue theme
+Purpose of AI Use: Coding and design. The TA said the site looked too simple and not professional, so I needed to redo the look of all the pages.
+Chat Link or Prompt/Response: https://claude.ai/code/session_013PoNQeuQyivj7hYAbnSErr
+AI-Suggested Content: Bootstrap 5.3.3 with a shared theme file (css/theme.css with colour variables), a new header (navbar, Saved Jobs link, account menu with the profile tabs and Log out), a footer, and new pages for job seekers (home, login, sign up, job details, job search with 12 jobs per page, profile with its tabs, edit profile, notifications, dashboard, applications, saved jobs) and for recruiters (profile, dashboard, post and edit job, applicants, browse candidates, candidate profile). A bookmark button to save jobs from the list and the home page (save-button.js). All element ids and the existing logic were kept.
+Validation: I checked every page in the browser, and the unit tests did not change and still pass. Problems found and fixed: the Applicants title was too big (now "Applicants - job title"), the space in the header between My Dashboard and the notification icon was uneven because hidden links left empty list items (fixed in theme.css), and CI failed with ESLint no-undef for addSaveButton (fixed with global and exported comments in the four files). When Amreen tried it, her server was not restarted and showed a "<!DOCTYPE" error, which went away after restarting it.
+Decision: Modified before use. I changed the title size, the header spacing and the ESLint comments, and I deleted the helper scripts (add-bootstrap.js and recolor.js) used to convert the pages, because they are not part of the project.
+Reflection: It saved a lot of time on 20+ pages, but the AI misunderstood which header gap I meant twice, so I now send a screenshot with the exact spot. I also kept all the ids and logic so my teammates' JavaScript and tests still work, and I told them about the small icon and count edits in their files.
+Responsible Person: Adila Bugra
