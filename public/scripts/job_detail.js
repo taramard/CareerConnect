@@ -37,20 +37,39 @@ function showJob(job) {
     badges.appendChild(badge);
   }
 
-  const skills = makeElement('div', undefined, 'job-skills');
-  (job.skills || []).forEach(skill => skills.appendChild(makeElement('span', skill)));
+  // Title row: the save icon (showSaveButton) is added next to the title for job seekers
+  const titleRow = makeElement('div', undefined, 'job-title-row');
+  titleRow.appendChild(makeElement('h1', job.title));
 
   detailBox.append(
-    makeElement('h1', job.title),
+    titleRow,
     makeElement('p', `${job.company} - ${job.location}`, 'job-company'),
     badges,
-    makeElement('p', `${job.salary || 'Salary not listed'} | Posted ${job.postedAt}` +
-          (job.deadline ? ` | Apply by ${job.deadline}` : ''), 'job-details'), // Elsa - deadline
-    makeElement('h3', 'About this job'),
-    makeElement('div', job.description || 'No description provided.', 'job-description'),
-    makeElement('h3', 'Skills'),
-    skills
+    makeElement('h2', 'About this job', 'job-section-title'),
+    makeElement('div', job.description || 'No description provided.', 'job-description')
   );
+
+  // The Skills section is only shown when the job has skills
+  const skillList = job.skills || [];
+  if (skillList.length > 0) {
+    const skills = makeElement('div', undefined, 'job-skills');
+    skillList.forEach(skill => skills.appendChild(makeElement('span', skill)));
+    detailBox.append(makeElement('h2', 'Skills', 'job-section-title'), skills);
+  }
+
+  // Overview card (right column): salary, posted date and deadline
+  const facts = document.getElementById('job-facts');
+  const rows = [['Salary', job.salary || 'Not listed'], ['Posted', job.postedAt]];
+  if (job.deadline) rows.push(['Apply by', job.deadline]); // Elsa - deadline
+  const list = makeElement('dl', undefined, 'job-facts-list');
+  rows.forEach(([label, value]) => {
+    const row = makeElement('div');
+    row.append(makeElement('dt', label), makeElement('dd', value));
+    list.appendChild(row);
+  });
+  facts.append(makeElement('h2', 'Overview', 'job-side-title'), list);
+
+  document.getElementById('job-layout').hidden = false;
 }
 
 async function loadJob() {
@@ -83,7 +102,15 @@ const applyArea = document.getElementById('apply-area');
 
 // Show a message if not logged in
 function showApplyMessage(html) {
-  applyArea.innerHTML = `<p>${html}</p>`; // message in html
+  applyArea.innerHTML = `<div class="apply-box"><p class="mb-0">${html}</p></div>`; // message in html
+}
+
+// Tara (US-12): today's date (Year-Month-Day) in the user's time zone.
+// toISOString() gives the UTC date, which is already tomorrow in the evening in Montreal.
+function localToday() {
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
 // Show the form to apply to the job
@@ -95,7 +122,7 @@ async function showApplySection(job) {
   if (user.accountType !== 'jobseeker') return; // recruiters don't apply!
   showSaveButton(job, user); // ELSA - Save job (for deadline reminders)
   if (job.status === 'closed') return showApplyMessage('This job is closed and no longer accepts applications.');
-  if (job.deadline && job.deadline < new Date().toISOString().slice(0, 10)) {
+  if (job.deadline && job.deadline < localToday()) {
     return showApplyMessage('The deadline for this job has passed.');
   }
   
@@ -115,7 +142,7 @@ async function showApplySection(job) {
       `http://localhost:3001/resumes/${encodeURIComponent(user.email)}`, { headers })).json();
     const resumes = resumeData.resumes || [];
     if (resumes.length === 0) {
-      return showApplyMessage('You need a resume to apply. Upload one on your profile.');
+      return showApplyMessage('You need a resume to apply. <a href="profile.html">Upload one on your profile</a>, then come back to this job.');
     }
 
     // Default resume selected first
@@ -128,15 +155,21 @@ async function showApplySection(job) {
 
 // Show the form to apply to the job
 function showApplyForm(job, user, resumes) { // Inner html for apply form
-  applyArea.innerHTML = ` 
+  applyArea.innerHTML = `
     <form id="apply-form" class="apply-box">
-      <h3>Apply to this job</h3>
+      <h2 class="job-side-title">Apply to this job</h2>
       <p><span id="apply-company"></span> will receive:</p>
-      <p><b>Name:</b> <span id="apply-name"></span><br><b>Email:</b> <span id="apply-email"></span></p>
-      <label for="apply-resume"><b>Resume:</b></label>
-      <select id="apply-resume"></select>
-      <button type="submit">Submit application</button>
-      <p id="apply-message"></p>
+      <p class="apply-info"><b>Name:</b> <span id="apply-name"></span><br><b>Email:</b> <span id="apply-email"></span></p>
+      <label for="apply-resume" class="form-label"><b>Resume</b></label>
+      <select id="apply-resume" class="form-select mb-3"></select>
+      <!-- Tara (US-12): the job seeker confirms their information before submitting -->
+      <div class="apply-confirm form-check">
+        <input type="checkbox" id="apply-confirm" class="form-check-input" required>
+        <label for="apply-confirm" class="form-check-label">My name, email and resume are correct.</label>
+      </div>
+      <p class="mb-3"><a href="profile.html">Edit my profile</a></p>
+      <button type="submit" id="apply-submit" class="btn btn-primary w-100" disabled>Submit application</button>
+      <p id="apply-message" class="mt-2 mb-0"></p>
     </form>`;
 
   // User form information
@@ -153,10 +186,28 @@ function showApplyForm(job, user, resumes) { // Inner html for apply form
     select.appendChild(option); // Each resume as option
   });
 
+  // Tara (US-12): Submit only works once the information is confirmed
+  const confirmBox = document.getElementById('apply-confirm');
+  const submitButton = document.getElementById('apply-submit');
+  let sending = false;
+  confirmBox.addEventListener('change', () => {
+    submitButton.disabled = !confirmBox.checked || sending;
+  });
+
   // Submits application to server to store in DB
   document.getElementById('apply-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     const message = document.getElementById('apply-message');
+    if (!confirmBox.checked) {
+      message.textContent = 'Please confirm that your information is correct.';
+      message.className = 'message error';
+      return;
+    }
+    // Tara (US-12): stops a double-click from sending it twice
+    if (sending) return;
+    sending = true;
+    submitButton.disabled = true;
+    message.textContent = '';
     
     try {
       const response = await fetch('/api/applications', {
@@ -169,6 +220,8 @@ function showApplyForm(job, user, resumes) { // Inner html for apply form
       if (!response.ok) {
         message.textContent = data.error || 'Could not submit your application.';
         message.className = 'message error';
+        sending = false;
+        submitButton.disabled = false;
         return;
       }
 
@@ -183,6 +236,8 @@ function showApplyForm(job, user, resumes) { // Inner html for apply form
     } catch (error) {
       message.textContent = 'Could not reach the server.';
       message.className = 'message error';
+      sending = false;
+      submitButton.disabled = false;
     }
   });
 }
@@ -191,21 +246,35 @@ function showApplyForm(job, user, resumes) { // Inner html for apply form
 // job seekers save a job to get a reminder before its deadline (notifications)
 // The button switches between save and saved
 
+const BOOKMARK_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"></path></svg>';
+
 async function showSaveButton(job, user) {
   const headers = { Authorization: `Bearer ${user.token}` };
   const button = document.createElement('button');
   button.id = 'save-job-btn';
   button.type = 'button';
-  detailBox.appendChild(button);
+  button.className = 'save-icon-btn';
+  button.innerHTML = BOOKMARK_SVG;
+  const error = makeElement('span', undefined, 'save-error');
+  error.setAttribute('role', 'alert');
+
+  // The icon sits next to the title (the same job-title-row that showJob made)
+  const titleRow = detailBox.querySelector('.job-title-row');
+  (titleRow || detailBox).append(button, error);
 
   let saved = false;
   function showState() {
-    button.textContent = saved ? 'Saved (click to unsave)' : 'Save job';
+    const label = saved ? 'Saved. Click to remove from your saved jobs' : 'Save this job';
+    button.classList.toggle('saved', saved);
+    button.setAttribute('aria-pressed', String(saved));
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    error.textContent = '';
   }
 
   try {
     saved = (await (await fetch(`/api/saved-jobs/${job.id}`, { headers })).json()).saved;
-  } catch (error) { /* leave as "Save job" */ }
+  } catch (err) { /* leave as "not saved" */ }
   showState();
 
   button.addEventListener('click', async () => {
@@ -215,8 +284,8 @@ async function showSaveButton(job, user) {
       if (!response.ok) throw new Error(data.error);
       saved = data.saved;
       showState();
-    } catch (error) {
-      button.textContent = error.message || 'Could not save. Is the server running?';
+    } catch (err) {
+      error.textContent = err.message || 'Could not save. Is the server running?';
     }
   });
 }

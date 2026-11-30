@@ -104,7 +104,7 @@ function buildCounters(counts, statuses) {
   bar.className = 'applicant-counters';
   ['Total', ...statuses].forEach(label => {
     const tile = document.createElement('div');
-    tile.className = 'applicant-counter';
+    tile.className = 'applicant-counter' + (label === 'Total' ? ' is-total' : '');
     const number = document.createElement('strong');
     number.textContent = counts[label === 'Total' ? 'total' : label];
     const name = document.createElement('span');
@@ -122,10 +122,19 @@ function buildApplicantFilters(onChange) {
   const bar = document.createElement('div');
   bar.className = 'applicant-filters';
   bar.innerHTML = `
-    <label>Status <select class="filter-status"><option value="">All statuses</option></select></label>
-    <label>From <input type="date" class="filter-from"></label>
-    <label>To <input type="date" class="filter-to"></label>
-    <button type="button" class="filter-clear">Clear filters</button>`;
+    <div class="filter-field">
+      <label class="form-label">Status</label>
+      <select class="form-select filter-status"><option value="">All statuses</option></select>
+    </div>
+    <div class="filter-field">
+      <label class="form-label">From</label>
+      <input type="date" class="form-control filter-from">
+    </div>
+    <div class="filter-field">
+      <label class="form-label">To</label>
+      <input type="date" class="form-control filter-to">
+    </div>
+    <button type="button" class="btn btn-quiet-action filter-clear">Clear filters</button>`;
 
   const status = bar.querySelector('.filter-status');
   const from = bar.querySelector('.filter-from');
@@ -165,13 +174,33 @@ function buildApplicantRow(app, statuses, onStatusChanged) {
   const row = document.createElement('div');
   row.className = 'applicant';
   row.innerHTML = `
-    <b class="applicant-name"></b> - <a class="applicant-email"></a><br>
-    Resume: <a class="applicant-resume" target="_blank"></a> | Applied <span class="applicant-date"></span><br>
-    Status: <select></select> <span class="save-note"></span><br>
-    <a class="view-profile">View profile</a>`;
+    <div class="applicant-avatar" aria-hidden="true"></div>
+    <div class="applicant-main">
+      <div class="applicant-head">
+        <b class="applicant-name"></b>
+        <span class="applicant-status-badge"></span>
+      </div>
+      <a class="applicant-email"></a>
+      <div class="applicant-meta">
+        <span>Resume: <a class="applicant-resume" target="_blank"></a></span>
+        <span>Applied <span class="applicant-date"></span></span>
+      </div>
+    </div>
+    <div class="applicant-actions">
+      <label class="applicant-status-label">Status
+        <select class="form-select form-select-sm"></select>
+      </label>
+      <span class="save-note"></span>
+      <a class="btn btn-outline-action view-profile">View profile</a>
+    </div>`;
 
   // Fill in the applicant info
   row.querySelector('.applicant-name').textContent = app.applicantName;
+  row.querySelector('.applicant-avatar').textContent = (app.applicantName || '?')
+    .split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || '?';
+  const badge = row.querySelector('.applicant-status-badge');
+  badge.textContent = app.status;
+  badge.dataset.status = app.status;
   const email = row.querySelector('.applicant-email');
   email.textContent = app.applicantEmail;
   email.href = `mailto:${app.applicantEmail}`;
@@ -199,6 +228,8 @@ function buildApplicantRow(app, statuses, onStatusChanged) {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
       app.status = data.application.status;
+      badge.textContent = app.status;
+      badge.dataset.status = app.status;
       note.textContent = 'Saved';
       if (onStatusChanged) onStatusChanged(); // refresh counters and tab list
     } catch (error) {

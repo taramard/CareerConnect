@@ -4,58 +4,131 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CareerConnect</title>
+    <!-- Adila: Bootstrap 5 first, then our own CSS so it can restyle Bootstrap -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
   </head>
   <body>
 
     <div id="site-header"></div>
 
     <main>
-      <!-- INTRODUCTION -->
-      <section class="intro">
+      <!-- INTRODUCTION + SEARCH BAR -->
+      <section class="hero">
         <h1 id="home-welcome-title">Welcome to CareerConnect!</h1>
-       <p id="home-welcome-text">
-       Discover new opportunities, explore exciting careers, and find your next job with us.
-      </p>
-    </section>
+        <p class="lead" id="home-welcome-text">
+          Discover new opportunities, explore exciting careers, and find your next job with us.
+        </p>
 
-      <!-- SEARCH BAR -->
-      <form class="search" action="jobs.html" method="get">
-        <input type="text" name="keywords" placeholder="Job title, keywords, or company"
-               aria-label="Job title, keywords, or company">
-        <input type="text" name="location" placeholder="City or province" aria-label="City or province">
-        <button type="submit">Find jobs</button>
-      </form>
+        <form id="hero-search" class="hero-search row g-2 align-items-center" action="jobs.html" method="get">
+          <div class="col-md-5">
+            <input type="text" class="form-control" name="keywords" placeholder="Job title, keywords, or company"
+                   aria-label="Job title, keywords, or company">
+          </div>
+          <div class="col-md-4">
+            <input type="text" class="form-control" name="location" placeholder="City or province"
+                   aria-label="City or province">
+          </div>
+          <div class="col-md-3 d-grid">
+            <button type="submit" class="btn btn-primary">Find jobs</button>
+          </div>
+        </form>
+      </section>
 
-      <!-- FEATURE BOXES: THESE REMAIN VISIBLE ON THE HOMEPAGE -->
-      <section class="features" aria-label="CareerConnect features">
-        <div class="feature-card" id="feature-profile" role="link" tabindex="0"
-             aria-label="Manage your profile">
-          <h3>Manage your profile</h3>
-          <p>Create a profile and upload your resume.</p>
+      <!-- SHORTCUT CARDS. The links of the first group are changed by home-shortcuts.js:
+           visitors who are not logged in are sent to the login page instead. -->
+      <section class="feature-grid row g-3" id="cards-seeker" aria-label="Shortcuts">
+        <div class="col-md-4">
+          <a class="feature-card" id="feature-ai" href="profile.html#ai">
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 14l2 2 4-4"></path></svg></span>
+            <h3>Get AI resume feedback</h3>
+            <p>Upload your resume and get a score with tips to make it stronger.</p>
+          </a>
         </div>
-
-        <div class="feature-card" id="feature-applications" role="link" tabindex="0"
-             aria-label="Track your applications">
-          <h3>Track your applications</h3>
-          <p>See the status of each application: Applied, Interview, Offered, or Rejected.</p>
+        <div class="col-md-4">
+          <a class="feature-card" id="feature-preferences" href="profile.html#preferences">
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"></path><path d="M19 17l.7 1.8L21.5 19.5l-1.8.7L19 22l-.7-1.8-1.8-.7 1.8-.7z"></path></svg></span>
+            <h3>Set your job preferences</h3>
+            <p>Tell us what you are looking for to get jobs recommended by AI.</p>
+          </a>
         </div>
-
-        <div class="feature-card" id="feature-saved" role="link" tabindex="0"
-             aria-label="Save jobs">
-          <h3>Save jobs</h3>
-          <p>Keep the jobs you are interested in so you can come back to them.</p>
+        <div class="col-md-4">
+          <a class="feature-card" id="feature-saved" href="saved-jobs.html">
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"></path></svg></span>
+            <h3>Save jobs</h3>
+            <p>Keep the jobs you are interested in so you can come back to them.</p>
+          </a>
         </div>
       </section>
+
+      <!-- Shortcut cards for recruiters (shown instead of the group above) -->
+      <section class="feature-grid row g-3" id="cards-recruiter" aria-label="Recruiter shortcuts" hidden>
+        <div class="col-md-4">
+          <a class="feature-card" id="feature-post" href="post-job.html">
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg></span>
+            <h3>Post a job</h3>
+            <p>Create a new job posting in a few minutes.</p>
+          </a>
+        </div>
+        <div class="col-md-4">
+          <a class="feature-card" id="feature-manage" href="recruiter-dashboard.html">
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"></path><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"></path></svg></span>
+            <h3>Manage your postings</h3>
+            <p>Review applicants and browse matching candidates for each posting.</p>
+          </a>
+        </div>
+
+        <div class="col-md-4">
+          <a class="feature-card" id="feature-recruiter-profile" href="recruiter-profile.html">
+            <span class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4 4-7 8-7s8 3 8 7"></path></svg></span>
+            <h3>Your recruiter profile</h3>
+            <p>Keep your name and company details up to date.</p>
+          </a>
+        </div>
+      </section>
+
+      <!-- HOW IT WORKS: only for visitors who are not logged in (home-shortcuts.js hides it otherwise) -->
+      <section class="steps" id="steps-section" aria-labelledby="steps-title">
+        <h2 class="section-title" id="steps-title">How it works</h2>
+        <p class="section-subtitle">From your first resume to your next offer, in three steps.</p>
+        <div class="row g-4">
+          <div class="col-md-4 step">
+            <a class="step-link" href="signup.html">
+              <div class="step-number">01</div>
+              <h3>Build your profile</h3>
+              <p>Upload your resume and get AI feedback to make it stronger.</p>
+            </a>
+          </div>
+          <div class="col-md-4 step">
+            <a class="step-link" href="#hero-search">
+              <div class="step-number">02</div>
+              <h3>Search and apply</h3>
+              <p>Filter jobs by keyword, location, job type and salary, then apply in a click.</p>
+            </a>
+          </div>
+          <div class="col-md-4 step">
+            <a class="step-link" href="login.html">
+              <div class="step-number">03</div>
+              <h3>Follow your applications</h3>
+              <p>See every status change and get a notification when a recruiter replies.</p>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Donya: the "Recommended for you" carousel goes here (between the cards and All Jobs).
+           It can reuse the carousel look of All Jobs below (.home-jobs-section, .job-carousel, .carousel-arrow). -->
 
       <!-- ALL JOBS CAROUSEL -->
       <section class="home-jobs-section" id="all-jobs-section">
         <div class="home-jobs-heading">
           <div>
-            <h2>All Jobs</h2>
+            <h2 id="all-jobs-title">All Jobs</h2>
             <p id="home-job-count" aria-live="polite">Loading jobs...</p>
           </div>
-          <a href="jobs.html" class="view-all-jobs">View all jobs</a>
+          <a href="jobs.html" class="view-all-jobs" id="all-jobs-link">View all jobs</a>
         </div>
 
         <div class="job-carousel">
@@ -79,6 +152,7 @@
 
     <script src="scripts/include_header.js"></script>
     <script src="scripts/home-shortcuts.js"></script>
+    <script src="scripts/save-button.js"></script>
     <script src="scripts/home-jobs.js"></script>
   </body>
 </html>

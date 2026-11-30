@@ -14,6 +14,15 @@ const UPLOADS_DIR = path.join(__dirname, 'uploads');
 // Application statuses (5 possible values that recruiter can change)
 const STATUSES = ['Applied', 'Under Review', 'Interview', 'Offered', 'Rejected'];
 
+// Tara (US-12): today's date (Year-Month-Day) in the server's own time zone.
+// toISOString() gives the UTC date, which in Montreal is already tomorrow after 7 or 8 pm,
+// so a job due "today" was blocked a few hours early.
+function localToday() {
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
 // SQL call to get application info from DB
 const SELECT_APPLICATION = `
   SELECT a.id, a.status, a.applied_at AS appliedAt, a.resume_name AS resumeName, a.resume_file AS resumeFile,
@@ -60,8 +69,7 @@ router.post('/', (req, res) => {
   if (job.status === 'closed') return res.status(400).json({ error: 'This job is closed' });
 
   // Elsa (NEW)- Make sure the deadline hasn't passed
-  const today = new Date().toISOString().slice(0, 10); // Year-Month-Day
-  if (job.deadline && job.deadline < today) {
+  if (job.deadline && job.deadline < localToday()) {
     return res.status(400).json({ error: 'The deadline for this job has passed.' });
   }
   
@@ -74,9 +82,16 @@ router.post('/', (req, res) => {
   const resume = getResume(req.user.id, Number(req.body.resumeId));
   if (!resume) return res.status(404).json({ error: 'Resume not found' });
 
-  // Copy the resume file (given new name)
-  const copyName = 'application-' + Date.now() + path.extname(resume.storedName);
-  fs.copyFileSync(path.join(UPLOADS_DIR, resume.storedName), path.join(UPLOADS_DIR, copyName));
+  // Tara (US-12): the resume's file must still be in the uploads folder, otherwise copying it
+  // crashed the server (500) and the page wrongly said it could not reach the server
+  const resumePath = path.join(UPLOADS_DIR, resume.storedName);
+  if (!fs.existsSync(resumePath)) {
+    return res.status(404).json({ error: 'The file for this resume is missing. Please upload it again on your profile.' });
+  }
+
+  // Copy the resume file (given new name; the random part keeps two copies made in the same millisecond apart)
+  const copyName = `application-${Date.now()}-${Math.random().toString(36).slice(2, 8)}${path.extname(resume.storedName)}`;
+  fs.copyFileSync(resumePath, path.join(UPLOADS_DIR, copyName));
 
   // INSERTS APPLICATION INTO DB
   const id = queries.insert.run(job.id, req.user.id, resume.originalName, copyName).lastInsertRowid;

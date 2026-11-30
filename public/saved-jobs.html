@@ -4,15 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>My Saved Jobs - CareerConnect</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
 </head>
 <body>
 
     <div id="site-header"></div>
 
-    <main>
-        <h1>My Saved Jobs</h1>
-        <p>Jobs you have saved for later.</p>
+    <main class="saved-page">
+        <h1 class="page-title">Saved Jobs</h1>
+        <p class="page-subtitle">Jobs you have saved for later.</p>
 
         <p id="saved-job-message">Loading saved jobs...</p>
         <div id="saved-job-results"></div>
@@ -23,6 +26,7 @@
     </footer>
 
     <script src="scripts/include_header.js"></script>
+    <script src="scripts/save-button.js"></script>
     <script src="scripts/saved-jobs.js"></script>
 
 </body>
