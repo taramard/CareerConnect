@@ -19,7 +19,7 @@ const MAX_RESUME_CHARS = 6000; // Shortens resume for the ai
 const MAX_DESCRIPTION_CHARS = 300; // Shortens job descriptions for the ai
 
 // Quiz options
-const JOB_TYPES = ['Full-time', 'Part-time', 'Internship', 'Contract'];
+const JOB_TYPES = ['Full-time', 'Part-time', 'Internship', 'Co-op' , 'Contract'];
 const MAX_CHOICES = 5; // Max 5 titles and 5 locations
 
 const AI_ERROR = "We couldn't load your recommendations right now. Please try again.";
@@ -118,9 +118,9 @@ function checkAnswer(answer, jobs) {
 
   // Each item must have a valid id and a score
   for (const item of list) {
+    if (!item || typeof item !== 'object') continue; // Not a recommendation (check this FIRST)
     const job = jobs.find(j => j.id === Number(item.job_id));
     const score = Math.round(Number(item.match_score));
-    if (!item || typeof item !== 'object') continue; // New, Not a recommendation
     if (!job) continue; // Job wasn't sent (made up by AI)
     if (results.some(r => r.jobId === job.id)) continue; // Already added
     if (!(score >= 1 && score <= 10)) continue; // Invalid score

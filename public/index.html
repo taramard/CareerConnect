@@ -120,7 +120,28 @@
 
       <!-- Donya: the "Recommended for you" carousel goes here (between the cards and All Jobs).
            It can reuse the carousel look of All Jobs below (.home-jobs-section, .job-carousel, .carousel-arrow). -->
+           <!-- RECOMMENDED JOBS CAROUSEL (only shown to logged-in job seekers) -->
+      <section class="home-jobs-section" id="rec-jobs-section" hidden>
+        <div class="home-jobs-heading">
+          <div>
+            <h2 id="rec-jobs-title">Recommended for you</h2>
+            <p id="rec-job-count" aria-live="polite">Finding jobs that match you...</p>
+          </div>
+          <a href="profile.html#preferences" class="view-all-jobs" id="rec-prefs-link">Edit preferences</a>
+        </div>
 
+        <div class="job-carousel">
+          <button type="button" class="carousel-arrow" id="rec-prev"
+                  aria-label="Show previous recommended job" disabled>&#10094;</button>
+
+          <div class="home-job-viewport">
+            <div id="rec-job-track" aria-live="polite"></div>
+          </div>
+
+          <button type="button" class="carousel-arrow" id="rec-next"
+                  aria-label="Show next recommended job" disabled>&#10095;</button>
+        </div>
+      </section>
       <!-- ALL JOBS CAROUSEL -->
       <section class="home-jobs-section" id="all-jobs-section">
         <div class="home-jobs-heading">
@@ -154,5 +175,6 @@
     <script src="scripts/home-shortcuts.js"></script>
     <script src="scripts/save-button.js"></script>
     <script src="scripts/home-jobs.js"></script>
+    <script src="scripts/home-recommendations.js"></script> 
   </body>
 </html>

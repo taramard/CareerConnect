@@ -82,12 +82,19 @@ def job_recommendations():
     if not data.get("preferences") and not data.get("resume_text"):
         return jsonify({"error": "Preferences or a resume are needed."}), 400
 
-    # Step 2: ask the AI in reccomend.py
+    #Donya - Step 2: ask the AI in reccomend.py
+    jobs = jobs[:50]
     try:
-        return jsonify(run_recommendations(data.get("preferences"), data.get("resume_text"), jobs[:50]))
+        result = run_recommendations(data.get("preferences"), data.get("resume_text"), jobs)
     except Exception as e:
         print(e)
-        return jsonify({"error": RECOMMEND_ERROR_MESSAGE}), 502 
+        return jsonify({"error": RECOMMEND_ERROR_MESSAGE}), 502
+
+    # Step 3: keep only jobs that really exist (the AI can make up ids)
+    valid_ids = {str(j.get("id")) for j in jobs}
+    recs = result.get("recommendations") or []
+    result["recommendations"] = [r for r in recs if str(r.get("job_id")) in valid_ids]
+    return jsonify(result)
 # ------------------------------------------------------------------------------------------------------------------------------------------
 
 if __name__ == "__main__":
