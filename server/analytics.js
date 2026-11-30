@@ -98,6 +98,13 @@ function buildStats(rows, now = new Date()) {
     });
   }
 
+  // Tara (US-19): "last 30 days" is today plus the 29 days before it, counted in calendar
+  // days from local midnight. Counting back 30 x 24 hours from now made the oldest day
+  // drop in and out during the day, and a whole day early after a clock change.
+  const last30Start = new Date(now);
+  last30Start.setHours(0, 0, 0, 0);
+  last30Start.setDate(last30Start.getDate() - 29);
+
   // Headline numbers
   const responded = applications.filter(a => a.status !== 'Applied').length;
   const weeksActive = total
@@ -108,7 +115,7 @@ function buildStats(rows, now = new Date()) {
     totals: {
       total,
       thisWeek: times.filter(t => t >= thisWeekStart.getTime()).length,
-      last30Days: times.filter(t => t >= now.getTime() - 30 * DAY_MS).length,
+      last30Days: times.filter(t => t >= last30Start.getTime()).length,
       avgPerWeek: total ? Math.round((total / weeksActive) * 10) / 10 : 0,
       // Share of applications that have moved past "Applied" (null if there are none)
       responseRate: total ? Math.round((responded / total) * 100) : null
