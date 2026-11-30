@@ -1,3 +1,4 @@
+/* global addSaveButton */ // defined in save-button.js (loaded before this file)
 // jobs.js (AMREEN)
 // This file runs on "jobs.html".
 // It reads the search + filters from the URL, asks the server for matching jobs,
@@ -15,6 +16,10 @@ const salaryMaxInput = document.getElementById('salaryMax');
 const salaryUnitSelect = document.getElementById('salaryUnit');
 const activeFiltersBox = document.getElementById('active-filters');
 const resetButton = document.getElementById('reset-filters');
+const paginationBox = document.getElementById('pagination');
+
+// The page shows this many jobs at a time (the server sends all of them, we only display one page)
+const JOBS_PER_PAGE = 12;
 
 // Read ?keywords=...&location=...&category=...&type=... from the address bar.
 // (Named search... because "location" is a reserved browser name.)
@@ -25,6 +30,7 @@ const searchCategory = params.get('category') || '';
 const searchType = params.get('type') || '';
 const searchSalaryMin = params.get('salaryMin') || '';
 const searchSalaryMax = params.get('salaryMax') || '';
+const requestedPage = Math.max(1, parseInt(params.get('page'), 10) || 1);
 
 // Keep the search bar filled in with what the user searched.
 keywordsInput.value = searchKeywords;
@@ -92,6 +98,7 @@ async function loadFilters() {
 function clearFilter(name) {
   const next = new URLSearchParams(window.location.search);
   next.delete(name);
+  next.delete('page'); // the results change, so go back to page 1
   window.location.search = next.toString();
 }
 
@@ -180,12 +187,58 @@ function buildJobCard(job) {
   viewLink.textContent = 'View details';
 
   card.append(title, company, badges, details, summary, skills, viewLink);
+  // Bookmark in the top-right corner (job seekers only; shared with the home carousel)
+  addSaveButton(card, job.id);
   return card;
+}
+
+// Previous / 1 2 3 / Next links. They reload this page with ?page=N and keep the filters.
+function pageUrl(page) {
+  const next = new URLSearchParams(window.location.search);
+  if (page <= 1) next.delete('page'); else next.set('page', page);
+  const query = next.toString();
+  return 'jobs.html' + (query ? '?' + query : '');
+}
+
+function buildPageLink(label, page, options = {}) {
+  const item = document.createElement('li');
+  item.className = 'page-item' + (options.active ? ' active' : '') + (options.disabled ? ' disabled' : '');
+  const link = document.createElement(options.disabled || options.active ? 'span' : 'a');
+  link.className = 'page-link';
+  link.textContent = label;
+  if (!options.disabled && !options.active) link.href = pageUrl(page);
+  if (options.active) link.setAttribute('aria-current', 'page');
+  if (options.ariaLabel) link.setAttribute('aria-label', options.ariaLabel);
+  item.appendChild(link);
+  return item;
+}
+
+function showPagination(current, totalPages) {
+  paginationBox.innerHTML = '';
+  if (totalPages <= 1) return;
+  const list = document.createElement('ul');
+  list.className = 'pagination justify-content-center';
+  list.appendChild(buildPageLink('Previous', current - 1, { disabled: current === 1 }));
+  for (let page = 1; page <= totalPages; page++) {
+    // With many pages keep the first, the last and the ones around the current page
+    const near = page === 1 || page === totalPages || Math.abs(page - current) <= 1;
+    if (!near) {
+      if (page === 2 || page === totalPages - 1) {
+        const dots = buildPageLink('\u2026', page, { disabled: true });
+        list.appendChild(dots);
+      }
+      continue;
+    }
+    list.appendChild(buildPageLink(String(page), page, { active: page === current, ariaLabel: `Page ${page}` }));
+  }
+  list.appendChild(buildPageLink('Next', current + 1, { disabled: current === totalPages }));
+  paginationBox.appendChild(list);
 }
 
 async function loadJobs() {
   resultCount.textContent = 'Searching...';
   resultsBox.innerHTML = '';
+  paginationBox.innerHTML = '';
 
   let response;
   try {
@@ -224,8 +277,18 @@ async function loadJobs() {
     return;
   }
 
+  // Show only the jobs of the current page
+  const totalPages = Math.ceil(data.jobs.length / JOBS_PER_PAGE);
+  const currentPage = Math.min(requestedPage, totalPages);
+  const first = (currentPage - 1) * JOBS_PER_PAGE;
+  const shown = data.jobs.slice(first, first + JOBS_PER_PAGE);
+
   resultCount.textContent = data.count === 1 ? '1 job found' : `${data.count} jobs found`;
-  data.jobs.forEach(job => resultsBox.appendChild(buildJobCard(job)));
+  if (totalPages > 1) {
+    resultCount.textContent += ` \u2013 showing ${first + 1}-${first + shown.length}`;
+  }
+  shown.forEach(job => resultsBox.appendChild(buildJobCard(job)));
+  showPagination(currentPage, totalPages);
 }
 
 // Fill the dropdowns first (so the chosen filters are applied), then search.

@@ -197,9 +197,9 @@ input[type="file"]::file-selector-button,
 #upload-section input[type="submit"],
 #upload-section input[type="button"],
 #upload-section .upload-btn {
-  background-color: #a85c69 !important;
+  background-color: var(--accent) !important;
   color: #ffffff !important;
-  border: 1px solid #a85c69 !important;
+  border: 1px solid var(--accent) !important;
   border-radius: 8px;
   padding: 8px 14px;
   cursor: pointer;
@@ -213,9 +213,9 @@ input[type="file"]::file-selector-button:hover,
 #upload-section input[type="submit"]:hover,
 #upload-section input[type="button"]:hover,
 #upload-section .upload-btn:hover {
-  background-color: #8f4a58 !important;
-  border-color: #8f4a58 !important;
-  box-shadow: 0 3px 8px rgba(168, 92, 105, 0.15);
+  background-color: var(--accent-hover) !important;
+  border-color: var(--accent-hover) !important;
+  box-shadow: 0 3px 8px rgba(var(--accent-rgb), 0.15);
 }
 
 /* ---------- AI Resume Feedback (Elsa) ---------- */
@@ -254,7 +254,7 @@ input[type="file"]::file-selector-button:hover,
 }
 #ai-feedback-btn:disabled { opacity: 0.6; }
 
-.ai-loading { color: #a85c69; } 
+.ai-loading { color: var(--accent); } 
 .ai-error { color: #b42318; }    
 .ai-score { font-size: 20px; font-weight: bold; }
 
@@ -316,7 +316,7 @@ input[type="file"]::file-selector-button:hover,
   font-size: 14px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #7a6a6e;
+  color: var(--text-muted);
   text-align: center;
 }
 
@@ -500,7 +500,7 @@ input[type="file"]::file-selector-button:hover,
 #preferences-save-btn {
   display: block;
   margin: 20px auto 0;
-  background-color: #a85c69;
+  background-color: var(--accent);
   color: #ffffff;
   border: none;
   border-radius: 8px;
@@ -509,7 +509,7 @@ input[type="file"]::file-selector-button:hover,
   cursor: pointer;
 }
 
-#preferences-save-btn:hover { background-color: #8f4a58; }
+#preferences-save-btn:hover { background-color: var(--accent-hover); }
 
 /* "Remove picture" button, looks like the "Change picture" link (Adila, US-24) */
 .photo-remove { background: none; border: none; padding: 0; margin-left: 12px; font-family: inherit; font-size: 14px; cursor: pointer; text-decoration: underline; }

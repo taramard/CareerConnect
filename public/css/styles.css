@@ -246,8 +246,8 @@ footer{
 }
 
 .resume-menu-button {
-  border: 1px solid #a85c69;
-  background-color: #a85c69;
+  border: 1px solid var(--accent);
+  background-color: var(--accent);
   border-radius: 8px;
   width: 34px;
   height: 34px;
@@ -261,8 +261,8 @@ footer{
   position: absolute;
   right: 0;
   top: 40px;
-  background-color: #d5b9bd;
-  border: 1px solid #d5b9bd;
+  background-color: var(--accent-border);
+  border: 1px solid var(--accent-border);
   border-radius: 8px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
   min-width: 180px;
@@ -367,8 +367,8 @@ main:has(#application-results) {
 }
 
 .job-card:hover {
-    border-color: #d8a9b1;
-    box-shadow: 0 3px 10px rgba(168, 92, 105, 0.10);
+    border-color: var(--accent-border);
+    box-shadow: 0 3px 10px rgba(var(--accent-rgb), 0.10);
 }
 
 .job-card h3 {
@@ -430,9 +430,9 @@ main:has(#application-results) {
 }
 
 .job-skills span {
-  background-color: #ead2d8;
-  color: #783c4b;
-  border: 1px solid #d9b5bf;
+  background-color: var(--chip-bg);
+  color: var(--chip-text);
+  border: 1px solid var(--chip-border);
   border-radius: 12px;
   padding: 3px 10px;
   font-size: 12px;
@@ -500,11 +500,11 @@ main:has(#application-results) {
 .applicant {
   padding: 14px 16px;
   background: #fff;
-  border: 1px solid #e7dcdc;
+  border: 1px solid var(--border-soft);
   border-radius: 12px;
   overflow-wrap: anywhere;
 }
-.view-profile { text-decoration: underline; color: #551a8b; cursor: pointer; }
+.view-profile { text-decoration: underline; color: var(--link); cursor: pointer; }
 
 .applicant select { padding: 4px; margin-right: 8px; }
 .job-actions { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -516,20 +516,20 @@ main:has(#application-results) {
   background: var(--card-bg); border: 1px solid var(--border-soft); border-radius: 12px;
 }
 .applicant-counter strong { display: block; font-size: 1.3rem; }
-.applicant-counter span { font-size: 0.8rem; color: #7a6a6e; }
+.applicant-counter span { font-size: 0.8rem; color: var(--text-muted); }
 .applicant-filters {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
   padding: 10px 0; margin-bottom: 12px; border-bottom: 1px solid #ddd;
 }
 .applicant-filters[hidden] { display: none; }
 .applicant-filters select, .applicant-filters input { padding: 4px; }
-.applicants-empty { grid-column: 1 / -1; padding: 10px 0; color: #7a6a6e; }
+.applicants-empty { grid-column: 1 / -1; padding: 10px 0; color: var(--text-muted); }
 
 #candidate-resume-section {
   max-width: 500px;
   margin: 24px auto;
   padding-top: 24px;
-  border-top: 1px solid #e7dcdc;
+  border-top: 1px solid var(--border-soft);
   text-align: center;
 }
 #candidate-resume-section h3 {
@@ -537,11 +537,11 @@ main:has(#application-results) {
   font-size: 14px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #7a6a6e;
+  color: var(--text-muted);
 }
 #candidate-resume-section a,
 #candidate-linkedin {
-  color: #551a8b;
+  color: var(--link);
   text-decoration: underline;
 }
 
@@ -571,7 +571,7 @@ header nav a#nav-dashboard-link {
   width: 100%;
   height: 800px;
   margin-top: 12px;
-  border: 1px solid #e7dcdc;
+  border: 1px solid var(--border-soft);
   border-radius: 8px;
   background: #fff;
 }
@@ -651,9 +651,9 @@ button,
 a.button,
 a.btn,
 .search button {
-  background-color: #a85c69;
+  background-color: var(--accent);
   color: #ffffff;
-  border: 1px solid #a85c69;
+  border: 1px solid var(--accent);
   border-radius: 8px;
   transition: background-color 0.2s ease,
               border-color 0.2s ease,
@@ -666,9 +666,9 @@ button:hover,
 a.button:hover,
 a.btn:hover,
 .search button:hover {
-  background-color: #8f4a58;
-  border-color: #8f4a58;
-  box-shadow: 0 3px 8px rgba(168, 92, 105, 0.15);
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+  box-shadow: 0 3px 8px rgba(var(--accent-rgb), 0.15);
 }
 
 /* ---------- Ornamental Website Frame ---------- */
@@ -733,7 +733,7 @@ footer {
   max-width: 500px;
   margin: 32px auto 24px;
   padding-top: 24px;
-  border-top: 1px solid #e7dcdc;   /* thin divider line */
+  border-top: 1px solid var(--border-soft);   /* thin divider line */
   text-align: center;
 }
 
@@ -742,7 +742,7 @@ footer {
   font-size: 14px;
   letter-spacing: 0.08em;
   text-transform: uppercase;       /* small label: ABOUT ME */
-  color: #7a6a6e;                  /* same gray as the location */
+  color: var(--text-muted);                  /* same gray as the location */
 }
 
 #about-section p {
@@ -752,7 +752,7 @@ footer {
 }
 
 /* Adila (US-25): browse candidates for a job posting */
-.browse-link { display: inline-block; margin-top: 10px; font-size: 14px; text-decoration: underline; color: #551a8b; cursor: pointer; }
+.browse-link { display: inline-block; margin-top: 10px; font-size: 14px; text-decoration: underline; color: var(--link); cursor: pointer; }
 .candidate-about { margin: 6px 0; color: #5c4f53; overflow-wrap: anywhere; }
 .candidate-applied { display: block; margin-bottom: 6px; font-size: 13px; color: #75656a; }
 
@@ -870,8 +870,8 @@ footer {
 .features .feature-card:hover,
 .features .feature-card:focus-visible {
   transform: translateY(-5px);
-  border-color: #d8a9b1;
-  box-shadow: 0 6px 16px rgba(168, 92, 105, 0.18);
+  border-color: var(--accent-border);
+  box-shadow: 0 6px 16px rgba(var(--accent-rgb), 0.18);
   outline: none;
 }
 
@@ -1464,8 +1464,8 @@ main:has(#job-results) {
 
 #dashboard-content .stat-tile:hover,
 #dashboard-content .dashboard-panel:hover {
-    border-color: #d8a9b1;
-    box-shadow: 0 3px 10px rgba(168, 92, 105, 0.10);
+    border-color: var(--accent-border);
+    box-shadow: 0 3px 10px rgba(var(--accent-rgb), 0.10);
 }
 
 #dashboard-content .dashboard-panel {
@@ -1701,8 +1701,8 @@ body:has(#job-results) main > p {
 }
 
 #job-results .job-card:hover {
-    border-color: #d8a9b1;
-    box-shadow: 0 3px 10px rgba(168, 92, 105, 0.10);
+    border-color: var(--accent-border);
+    box-shadow: 0 3px 10px rgba(var(--accent-rgb), 0.10);
 }
 
 /* Match the dashboard panels' appearance */
@@ -1778,8 +1778,8 @@ body:has(#job-results) #result-count {
 .applicant-stats > *:hover,
 .stat-tiles > *:hover {
     transform: translateY(-3px);
-    border-color: #d8a9b1;
-    box-shadow: 0 4px 12px rgba(168, 92, 105, 0.15);
+    border-color: var(--accent-border);
+    box-shadow: 0 4px 12px rgba(var(--accent-rgb), 0.15);
 }
 
 /* ==========================================
@@ -1801,8 +1801,8 @@ body:has(#job-results) #result-count {
 .candidate-list .job-card:hover,
 #candidate-results .job-card:hover {
     transform: translateY(-3px);
-    border-color: #d8a9b1;
-    box-shadow: 0 4px 12px rgba(168, 92, 105, 0.15);
+    border-color: var(--accent-border);
+    box-shadow: 0 4px 12px rgba(var(--accent-rgb), 0.15);
 }
 
 /* ==========================================
@@ -1819,8 +1819,8 @@ body:has(#job-results) #result-count {
 /* Match the job seeker dashboard's rose hover effect */
 .applicant:hover {
     transform: translateY(-3px);
-    border-color: #d8a9b1;
-    box-shadow: 0 4px 12px rgba(168, 92, 105, 0.15);
+    border-color: var(--accent-border);
+    box-shadow: 0 4px 12px rgba(var(--accent-rgb), 0.15);
 }
 
 /* ==========================================
