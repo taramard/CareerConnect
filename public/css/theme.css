@@ -3451,8 +3451,14 @@ main.browse-page .page-subtitle { margin-bottom: 18px; }
 
 /* A little space between the account icon and the search button (large screens) */
 @media (min-width: 992px) {
-    /* padding, because Bootstrap's ms-auto sets margin-left: auto !important */
-    header.site-header .header-actions {
-        padding-left: 0.6rem;
+    /* on the search button itself, so recruiters (who do not see it) get no extra gap */
+    header.site-header #nav-search,
+    header.site-header #nav-search[style*="display: none"] + #theme-toggle {
+        margin-left: 0.6rem;
     }
+}
+
+/* A hidden link leaves an empty list item that still adds a gap: hide the item too */
+header.site-header .navbar-nav > .nav-item:has(> .nav-link[style*="display: none"]) {
+    display: none;
 }
