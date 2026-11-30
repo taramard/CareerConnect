@@ -11,6 +11,8 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { createUser, getUserByEmail } = require('../db');
 const { signToken } = require('../auth');
+const fs = require('node:fs');
+const path = require('node:path');
 const app = require('../resume_b'); // exports the app without opening port 3001
 
 // Test server on a random free port.
@@ -39,30 +41,58 @@ function api(email, { method = 'GET', token, body } = {}) {
 
 const alice = makeUser('alice', 'recruiter');
 const bob = makeUser('bob', 'recruiter');
+const sam = makeUser('sam', 'jobseeker');
 
-// ===== GET ==============================================================
+// ===== AT-17.1: the recruiter profile is a separate page =================
 
-test('US-17: GET without a token is refused (401)', async () => {
-  const res = await api(alice.email);
-  assert.strictEqual(res.status, 401);
+test('AT-17.1 the recruiter profile has its own page, without the job-seeker resume upload', () => {
+  const publicDir = path.join(__dirname, '..', '..', 'public');
+  const recruiterPage = fs.readFileSync(path.join(publicDir, 'recruiter-profile.html'), 'utf8');
+  const seekerPage = fs.readFileSync(path.join(publicDir, 'profile.html'), 'utf8');
+  assert.ok(recruiterPage.includes('id="company-name"'));   // recruiter-only field
+  assert.ok(!recruiterPage.includes('type="file"'));        // no resume upload
+  assert.ok(seekerPage.includes('type="file"'));            // the job-seeker page has it
 });
 
-test("US-17: GET another user's profile is refused (403)", async () => {
-  const res = await api(alice.email, { token: bob.token });
+test('AT-17.1 a job seeker cannot read a recruiter profile (403)', async () => {
+  const res = await api(sam.email, { token: sam.token });
   assert.strictEqual(res.status, 403);
 });
 
-test('US-17: GET returns the recruiter profile, with no company name at first', async () => {
+test('AT-17.1 a job seeker cannot save a recruiter profile (403)', async () => {
+  const res = await api(sam.email, {
+    method: 'PUT', token: sam.token, body: { companyName: 'Not a recruiter' }
+  });
+  assert.strictEqual(res.status, 403);
+});
+
+// ===== AT-17.2: the page shows the company name and the contact email ====
+
+test('AT-17.2 the profile returns the username, the contact email and no company name at first', async () => {
   const res = await api(alice.email, { token: alice.token });
   const data = await res.json();
   assert.strictEqual(res.status, 200);
   assert.strictEqual(data.username, 'alice');
+  assert.strictEqual(data.email, alice.email);
   assert.strictEqual(data.companyName, null);
 });
 
-// ===== PUT ==============================================================
+test('AT-17.2 the saved company name shows up in the profile', async () => {
+  await api(alice.email, { method: 'PUT', token: alice.token, body: { companyName: 'Acme Corp' } });
+  const res = await api(alice.email, { token: alice.token });
+  assert.strictEqual((await res.json()).companyName, 'Acme Corp');
+});
 
-test('US-17: PUT saves the company name (trimmed) and GET shows it', async () => {
+test('AT-17.2 a profile with no account behind the token is not found (404)', async () => {
+  // a valid recruiter token whose email has no account in the database
+  const ghost = { email: 'ghost@test.com', token: signToken({ id: 999, email: 'ghost@test.com', account_type: 'recruiter' }) };
+  const res = await api(ghost.email, { token: ghost.token });
+  assert.strictEqual(res.status, 404);
+});
+
+// ===== AT-17.3: a recruiter can edit the username and the company name ===
+
+test('AT-17.3 saving the company name trims it and GET shows it', async () => {
   const putRes = await api(alice.email, {
     method: 'PUT', token: alice.token, body: { companyName: '  Acme Corp  ' }
   });
@@ -73,7 +103,7 @@ test('US-17: PUT saves the company name (trimmed) and GET shows it', async () =>
   assert.strictEqual((await getRes.json()).companyName, 'Acme Corp');
 });
 
-test('US-17: PUT updates the username', async () => {
+test('AT-17.3 saving the username changes it and keeps the company name', async () => {
   const res = await api(alice.email, {
     method: 'PUT', token: alice.token, body: { username: 'Alice Recruiter' }
   });
@@ -83,17 +113,42 @@ test('US-17: PUT updates the username', async () => {
   assert.strictEqual(data.companyName, 'Acme Corp'); // company name is untouched
 });
 
-test('US-17: PUT with an empty username is rejected (400)', async () => {
+test('AT-17.3 an empty username is rejected (400)', async () => {
   const res = await api(alice.email, {
     method: 'PUT', token: alice.token, body: { username: '   ' }
   });
   assert.strictEqual(res.status, 400);
 });
 
-test("US-17: PUT on another user's profile is refused (403)", async () => {
-  // Bob must not be able to change Alice's company name.
+test('AT-17.3 a username or company name that is not text is rejected (400)', async () => {
+  const res1 = await api(alice.email, { method: 'PUT', token: alice.token, body: { username: 123 } });
+  assert.strictEqual(res1.status, 400);
+  const res2 = await api(alice.email, { method: 'PUT', token: alice.token, body: { companyName: { a: 1 } } });
+  assert.strictEqual(res2.status, 400);
+});
+
+// ===== AT-17.4: a recruiter can only view and edit their own profile =====
+
+test('AT-17.4 reading a profile without a token is refused (401)', async () => {
+  const res = await api(alice.email);
+  assert.strictEqual(res.status, 401);
+});
+
+test('AT-17.4 saving a profile without a token is refused (401)', async () => {
+  const res = await api(alice.email, { method: 'PUT', body: { companyName: 'No token' } });
+  assert.strictEqual(res.status, 401);
+});
+
+test("AT-17.4 reading another recruiter's profile is refused (403)", async () => {
+  const res = await api(alice.email, { token: bob.token });
+  assert.strictEqual(res.status, 403);
+});
+
+test("AT-17.4 saving another recruiter's profile is refused (403) and nothing changes", async () => {
   const res = await api(alice.email, {
     method: 'PUT', token: bob.token, body: { companyName: 'Hacked' }
   });
   assert.strictEqual(res.status, 403);
+  const check = await api(alice.email, { token: alice.token });
+  assert.strictEqual((await check.json()).companyName, 'Acme Corp');
 });
