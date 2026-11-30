@@ -215,6 +215,24 @@ Tasks:
 15.4 Add a link from each job posting to the recruiter's company profile.
 15.5 Handle the case where no company description has been provided yet.
 
+**US-19: View application analytics**
+As a job seeker, I want to see a breakdown of my application statuses and my activity over time so that I can understand how my job search is going.
+Acceptance criteria:
+-The dashboard (My Dashboard in the header) shows the number and percent of applications in each status (Applied, Under Review, Interview, Offered, Rejected), always in the same order, even when a count is 0.
+-The dashboard shows the applications submitted per week for the last 8 weeks (Monday to Sunday). An application sent on a Monday counts in that week, in any time zone and after a clock change.
+-The summary shows the total, this week, the last 30 days (today and the 29 days before) and the share of applications that got a response (moved past Applied).
+-Metrics only include the logged-in job seeker's applications (the user comes from the login token).
+-A job seeker with no applications sees "No applications yet" with a link to browse jobs.
+-Recruiters cannot view the job seeker dashboard (the page sends them to their own dashboard, the API gives 403), and logged-out visitors get 401.
+Tasks:
+19.1 Implement GET /api/dashboard/summary (status breakdown, weekly activity, summary numbers).
+19.2 Build the job seeker dashboard page (summary tiles, status bars, weekly chart, empty state).
+19.F1 Review the feature against every acceptance criterion and fix any gaps
+19.F2 Complete the integration checklist
+19.F3 Write unit tests (server/tests/application-analytics.test.js, AT-19.1 to AT-19.6)
+19.F4 Run every acceptance test manually on main
+19.F5 Update the documentation
+
 ================================================
 3. JUSTIFICATION FOR AI-GENERATED SELECTIONS
 ================================================
