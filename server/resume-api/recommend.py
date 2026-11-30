@@ -38,6 +38,21 @@ def get_recommendations(preferences, resume_text, jobs):
         resume_text = resume_text.replace("<", "").replace(">", "")  # No tags in the resume
         user_msg += f"<resume>\n{resume_text}\n</resume>\n"
 
+    # Donya - Sending the jobs to Open AI
+    if jobs:
+        # Only send what the AI needs (keeps the prompt small)
+        slim = [{
+            "id": j.get("id"),
+            "title": j.get("title"),
+            "company": j.get("company"),
+            "location": j.get("location"),
+            "type": j.get("type"),
+            "category": j.get("category"),
+            "skills": j.get("skills") or [],
+            "description": (j.get("description") or "")[:300],
+        } for j in jobs]
+        jobs_text = json.dumps(slim).replace("<", "").replace(">", "")  # No tags in the jobs
+        user_msg += f"<jobs>\n{jobs_text}\n</jobs>\n"
     # Creates a response completion
     response = client.chat.completions.create(
         model="openai/gpt-oss-120b",
