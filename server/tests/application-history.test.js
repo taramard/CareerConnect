@@ -4,6 +4,8 @@
 //   GET   /api/applications/mine
 //   GET   /api/applications/:id/history
 //   PATCH /api/applications/:id   (recruiter changes the status -> saved in the history)
+//   POST  /api/applications       (applying saves the local date)
+//   POST  /api/invitations/:id/accept (accepting an interview invitation also adds to the history)
 //
 // HOW TO RUN: open a terminal in the server folder and type: npm test
 
@@ -13,16 +15,34 @@ process.env.DB_FILE = ':memory:';
 const test = require('node:test');
 const assert = require('node:assert');
 const express = require('express');
-const { db, createUser, getUserByEmail, createJob } = require('../db');
+const fs = require('fs');
+const nodePath = require('path');
+const { db, createUser, getUserByEmail, createJob, addResume } = require('../db');
 const { signToken } = require('../auth');
 const applicationsRouter = require('../applications');
+const invitationsRouter = require('../invitations');
 
 const app = express();
 app.use(express.json());
 app.use('/api/applications', applicationsRouter);
+app.use('/api/invitations', invitationsRouter);
 const server = app.listen(0);
 const base = `http://localhost:${server.address().port}/api/applications`;
-test.after(() => server.close());
+
+// Applying copies the resume into uploads, so the test creates a tiny resume and removes it,
+// and ONLY the copies made here (they are listed in the test database), when it is done.
+const UPLOADS_DIR = nodePath.join(__dirname, '..', 'uploads');
+const resumeFiles = ['test-history-resume.pdf', 'test-history-invited.pdf'];
+fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+resumeFiles.forEach(file => fs.writeFileSync(nodePath.join(UPLOADS_DIR, file), '%PDF-1.4 test'));
+test.after(() => {
+  server.close();
+  const copies = db.prepare("SELECT resume_file AS file FROM applications WHERE resume_file LIKE 'application-%'")
+    .all().map(row => row.file);
+  for (const file of [...resumeFiles, ...copies]) {
+    fs.rmSync(nodePath.join(UPLOADS_DIR, file), { force: true });
+  }
+});
 
 function makeUser(username, accountType) {
   const email = `${username}@test.com`;
@@ -51,6 +71,21 @@ function apply(job, seeker, appliedAt, status = 'Applied') {
 
 function setStatus(applicationId, status, token = recruiter.token) {
   return api(`/${applicationId}`, { method: 'PATCH', token, body: { status } });
+}
+
+// Runs fn as if the clock showed `isoTime` in the given time zone (TZ is put back after).
+// Only Date is faked, so the test server keeps working normally.
+async function atTimeIn(timeZone, isoTime, fn) {
+  const before = process.env.TZ;
+  process.env.TZ = timeZone;
+  test.mock.timers.enable({ apis: ['Date'], now: new Date(isoTime) });
+  try {
+    return await fn();
+  } finally {
+    test.mock.timers.reset();
+    if (before === undefined) delete process.env.TZ;
+    else process.env.TZ = before;
+  }
 }
 
 async function historyOf(applicationId, token = sam.token) {
@@ -109,6 +144,24 @@ test('AT-20.1 the list shows the current status after the recruiter changes it',
   await setStatus(appId, 'Offered');
   const { applications } = await (await api('/mine', { token: other.token })).json();
   assert.strictEqual(applications.find(a => a.id === appId).status, 'Offered');
+});
+
+// 8:30 pm in Montreal on June 14 is already June 15 in UTC (the server used to save June 15)
+const EVENING_IN_MONTREAL = '2026-06-15T00:30:00Z';
+
+test('AT-20.1 applying in the evening saves that day\'s date, not the next day (UTC)', async () => {
+  const seeker = makeUser('evening', 'jobseeker');
+  const resume = addResume(seeker.id, { originalName: 'evening-cv.pdf', storedName: resumeFiles[0], size: 13 });
+  const job = makeJob('Night Shift Developer', 'Acme');
+
+  const created = await atTimeIn('America/Toronto', EVENING_IN_MONTREAL, () =>
+    api('/', { method: 'POST', token: seeker.token, body: { jobId: job.id, resumeId: resume.id } }));
+  assert.strictEqual(created.status, 201);
+
+  const { applications } = await (await api('/mine', { token: seeker.token })).json();
+  assert.strictEqual(applications[0].appliedAt, '2026-06-14');
+  const { history } = await historyOf(applications[0].id, seeker.token);
+  assert.deepStrictEqual(history, [{ status: 'Applied', changedAt: '2026-06-14' }]);
 });
 
 // ===== AT-20.2 sorted by submission date, newest first ====================
@@ -184,6 +237,29 @@ test('AT-20.3 deleting the job also deletes the history (no leftover rows)', asy
   assert.strictEqual(left.n, 0);
 });
 
+test('AT-20.3 accepting an interview invitation shows Applied, then Interview, in the history', async () => {
+  const seeker = makeUser('invited', 'jobseeker');
+  addResume(seeker.id, { originalName: 'invited-cv.pdf', storedName: resumeFiles[1], size: 13 });
+  const job = makeJob('Product Owner', 'Acme');
+  const invitationId = db.prepare('INSERT INTO invitations (job_id, user_id, recruiter_id) VALUES (?, ?, ?)')
+    .run(job.id, seeker.id, recruiter.id).lastInsertRowid;
+
+  const accepted = await atTimeIn('America/Toronto', EVENING_IN_MONTREAL, () =>
+    fetch(base.replace('/applications', `/invitations/${invitationId}/accept`), {
+      method: 'POST', headers: { Authorization: `Bearer ${seeker.token}` }
+    }));
+  assert.strictEqual(accepted.status, 200);
+
+  const { applications } = await (await api('/mine', { token: seeker.token })).json();
+  assert.strictEqual(applications.length, 1);
+  assert.strictEqual(applications[0].status, 'Interview');
+  assert.strictEqual(applications[0].appliedAt, '2026-06-14', 'local date, like applying');
+
+  const { history } = await historyOf(applications[0].id, seeker.token);
+  assert.deepStrictEqual(history.map(step => step.status), ['Applied', 'Interview']);
+  assert.strictEqual(history[0].changedAt, '2026-06-14');
+});
+
 // ===== AT-20.4 empty state ================================================
 
 test('AT-20.4 a job seeker with no applications gets an empty list', async () => {
@@ -198,15 +274,23 @@ test('AT-20.5 another job seeker cannot see the history (403)', async () => {
   assert.strictEqual((await historyOf(novApp, other.token)).status, 403);
 });
 
-test('the recruiter cannot use the job seeker\'s history route (403)', async () => {
+test('AT-20.5 the recruiter cannot use the job seeker\'s history route either (403)', async () => {
   assert.strictEqual((await historyOf(novApp, recruiter.token)).status, 403);
 });
 
-test('logged out: the list and the history are refused (401)', async () => {
-  assert.strictEqual((await api('/mine')).status, 401);
-  assert.strictEqual((await api(`/${novApp}/history`)).status, 401);
+test('AT-20.5 an unknown application gives 404', async () => {
+  assert.strictEqual((await historyOf(99999)).status, 404);
 });
 
-test('an unknown application gives 404', async () => {
-  assert.strictEqual((await historyOf(99999)).status, 404);
+// ===== AT-20.6 only job seekers can use My Applications ===================
+
+test('AT-20.6 a recruiter cannot get a list of "their" applications (403)', async () => {
+  const res = await api('/mine', { token: recruiter.token });
+  assert.strictEqual(res.status, 403);
+  assert.match((await res.json()).error, /Only job seekers/);
+});
+
+test('AT-20.6 logged out: the list and the history are refused (401)', async () => {
+  assert.strictEqual((await api('/mine')).status, 401);
+  assert.strictEqual((await api(`/${novApp}/history`)).status, 401);
 });

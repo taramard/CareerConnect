@@ -4,7 +4,7 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
-const { db, getJobById, getResume } = require('./db');
+const { db, getJobById, getResume, localToday } = require('./db');
 const { requireAuth } = require('./auth');
 const { notify } = require('./notifications'); // (NEW) notifications
 
@@ -13,15 +13,6 @@ const UPLOADS_DIR = path.join(__dirname, 'uploads');
 
 // Application statuses (5 possible values that recruiter can change)
 const STATUSES = ['Applied', 'Under Review', 'Interview', 'Offered', 'Rejected'];
-
-// Tara (US-12): today's date (Year-Month-Day) in the server's own time zone.
-// toISOString() gives the UTC date, which in Montreal is already tomorrow after 7 or 8 pm,
-// so a job due "today" was blocked a few hours early.
-function localToday() {
-  const now = new Date();
-  const pad = n => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-}
 
 // SQL call to get application info from DB
 const SELECT_APPLICATION = `
@@ -35,7 +26,8 @@ const SELECT_APPLICATION = `
 
 // SQL queries for applications
 const queries = {
-  insert:       db.prepare('INSERT INTO applications (job_id, user_id, resume_name, resume_file) VALUES (?, ?, ?, ?)'),
+  // Tara (US-20): applied_at is given the local date (the table's default, date('now'), is the UTC date)
+  insert:       db.prepare('INSERT INTO applications (job_id, user_id, resume_name, resume_file, applied_at) VALUES (?, ?, ?, ?, ?)'),
   byId:         db.prepare(`${SELECT_APPLICATION} WHERE a.id = ?`),
   byJobAndUser: db.prepare(`${SELECT_APPLICATION} WHERE a.job_id = ? AND a.user_id = ?`),
   // Tara (US-20): newest submission first (applied_at is YYYY-MM-DD, id breaks ties on the same day)
@@ -94,7 +86,7 @@ router.post('/', (req, res) => {
   fs.copyFileSync(resumePath, path.join(UPLOADS_DIR, copyName));
 
   // INSERTS APPLICATION INTO DB
-  const id = queries.insert.run(job.id, req.user.id, resume.originalName, copyName).lastInsertRowid;
+  const id = queries.insert.run(job.id, req.user.id, resume.originalName, copyName, localToday()).lastInsertRowid;
   // New applicant notification for recruiter
   if(job.recruiterId){
     const applicant = queries.byId.get(id);
@@ -109,6 +101,10 @@ router.post('/', (req, res) => {
 
 // Lists all applications (job seeker) ---------------------------------------------------------
 router.get('/mine', (req, res) => {
+  // Tara (US-20): only job seekers have applications (a recruiter used to get an empty list)
+  if (req.user.accountType !== 'jobseeker') {
+    return res.status(403).json({ error: 'Only job seekers have applications.' });
+  }
   res.json({ applications: queries.forUser.all(req.user.id) });
 });
 

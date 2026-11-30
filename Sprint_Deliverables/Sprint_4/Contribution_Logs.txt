@@ -22,6 +22,7 @@ Elsa:
 
 
 Tara:
+- US-20 (finalization): Fixed the gaps in the application history (the date an application is sent was the UTC date, so one day ahead in the evening; recruiters could open My Applications). Added unit tests for them and AT IDs to every test (application-history.test.js, AT-20.1 to AT-20.6) and created the AT-20.6 issue. Ran the acceptance tests AT-20.1 to AT-20.6 manually.
 - US-19 (finalization): Fixed the "last 30 days" count on the job seeker dashboard so it uses calendar days and does not lose a day after a clock change. Added unit tests for it and for Mondays after a clock change (AT-19.2, AT-19.6). Ran the acceptance tests AT-19.1 to AT-19.6 manually.
 - US-13 (finalization): Fixed the gaps in viewing applicants and updating their status (missing resume file, message when a status can't be saved). Wrote unit tests (applicants.test.js, AT-13.1 to AT-13.4) and ran the acceptance tests AT-13.1 to AT-13.4 manually.
 - US-12: finalized applying to a job: added a step to confirm your information before applying, fixed gaps (missing resume file, deadline day, double-click), wrote the unit tests (AT-12.1 to AT-12.6), created the AT-12.3 to AT-12.6 issues, and ran the acceptance tests manually.

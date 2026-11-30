@@ -366,8 +366,17 @@ function reopenJob(id) {
 
 // IMPORTANT!!!!!
 // Exports the database and functions so other files can use them
+// Tara (US-12, moved here for US-20): today's date (Year-Month-Day) in the server's own time zone.
+// toISOString() and SQLite's date('now') give the UTC date, which in Montreal is already
+// tomorrow after 7 or 8 pm (used for job deadlines and for the date an application is sent).
+function localToday() {
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
 module.exports = {
-  db,
+  db, localToday,
   // users
   createUser, getUserByEmail, getUserById, toPublicUser, setCompanyName, setUsername,
   // resumes
