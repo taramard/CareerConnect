@@ -234,7 +234,10 @@ function buildApplicantRow(app, statuses, onStatusChanged) {
       if (onStatusChanged) onStatusChanged(); // refresh counters and tab list
     } catch (error) {
       select.value = app.status; // put the dropdown back
-      note.textContent = error.message || 'Could not save.';
+      // Tara (US-13): a TypeError means the server could not be reached ("Failed to fetch")
+      note.textContent = error.name === 'TypeError'
+        ? 'Could not save. Is the server running?'
+        : (error.message || 'Could not save.');
     }
   });
 

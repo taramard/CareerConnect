@@ -208,10 +208,16 @@ router.get('/:id/resume', (req, res) => {
   if (application.userId !== req.user.id && application.recruiterId !== req.user.id) {
     return res.status(403).json({ error: "You don't have access to this resume." });
   }
+  // Tara (US-13): if the file is gone from the uploads folder, send a clear message.
+  // res.download used to answer with an error page that showed the server's folder path.
+  const filePath = path.join(UPLOADS_DIR, application.resumeFile);
+  if (!fs.existsSync(filePath)) {
+    return res.status(404).json({ error: 'The resume file for this application is missing.' });
+  }
   // Download with original name
   const ext = path.extname(application.resumeFile);
   const downloadName = application.resumeName.endsWith(ext) ? application.resumeName : application.resumeName + ext;
-  res.download(path.join(UPLOADS_DIR, application.resumeFile), downloadName);
+  res.download(filePath, downloadName);
 });
 
 module.exports = router;
