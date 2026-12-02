@@ -2383,6 +2383,26 @@ main.applications-page #application-results {
     align-items: start;
 }
 
+/* Each status group is full width; its cards sit in 2 columns under the heading */
+main.applications-page #application-results {
+    display: block;
+}
+
+main.applications-page .application-status-group {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+    margin-bottom: 32px;
+}
+
+main.applications-page .application-status-group h2 {
+    grid-column: 1 / -1;
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0;
+}
+
 main.applications-page #application-results .job-card {
     position: relative;
     padding: 22px;
