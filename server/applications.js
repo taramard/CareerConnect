@@ -4,7 +4,7 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
-const { db, getJobById, getResume } = require('./db');
+const { db, getJobById, getResume, localToday } = require('./db');
 const { requireAuth } = require('./auth');
 const { notify } = require('./notifications'); // (NEW) notifications
 
@@ -13,15 +13,6 @@ const UPLOADS_DIR = path.join(__dirname, 'uploads');
 
 // Application statuses (5 possible values that recruiter can change)
 const STATUSES = ['Applied', 'Under Review', 'Interview', 'Offered', 'Rejected'];
-
-// Tara (US-12): today's date (Year-Month-Day) in the server's own time zone.
-// toISOString() gives the UTC date, which in Montreal is already tomorrow after 7 or 8 pm,
-// so a job due "today" was blocked a few hours early.
-function localToday() {
-  const now = new Date();
-  const pad = n => String(n).padStart(2, '0');
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-}
 
 // SQL call to get application info from DB
 const SELECT_APPLICATION = `
@@ -35,7 +26,8 @@ const SELECT_APPLICATION = `
 
 // SQL queries for applications
 const queries = {
-  insert:       db.prepare('INSERT INTO applications (job_id, user_id, resume_name, resume_file) VALUES (?, ?, ?, ?)'),
+  // Tara (US-20): applied_at is given the local date (the table's default, date('now'), is the UTC date)
+  insert:       db.prepare('INSERT INTO applications (job_id, user_id, resume_name, resume_file, applied_at) VALUES (?, ?, ?, ?, ?)'),
   byId:         db.prepare(`${SELECT_APPLICATION} WHERE a.id = ?`),
   byJobAndUser: db.prepare(`${SELECT_APPLICATION} WHERE a.job_id = ? AND a.user_id = ?`),
   // Tara (US-20): newest submission first (applied_at is YYYY-MM-DD, id breaks ties on the same day)
@@ -94,7 +86,7 @@ router.post('/', (req, res) => {
   fs.copyFileSync(resumePath, path.join(UPLOADS_DIR, copyName));
 
   // INSERTS APPLICATION INTO DB
-  const id = queries.insert.run(job.id, req.user.id, resume.originalName, copyName).lastInsertRowid;
+  const id = queries.insert.run(job.id, req.user.id, resume.originalName, copyName, localToday()).lastInsertRowid;
   // New applicant notification for recruiter
   if(job.recruiterId){
     const applicant = queries.byId.get(id);
@@ -107,8 +99,10 @@ router.post('/', (req, res) => {
   });
 });
 
+
 // Lists all applications (job seeker) ---------------------------------------------------------
 router.get('/mine', (req, res) => {
+  // Tara (US-20): only job seekers have applications (a recruiter used to get an empty list)
   if (req.user.accountType !== 'jobseeker') {
     return res.status(403).json({ error: 'Only job seekers can view their applications.' });
   }
@@ -126,12 +120,19 @@ router.get('/job/:jobId', (req, res) => {
   // Tara (US-18): optional filters ?status=Interview&from=2026-11-01&to=2026-11-30
   const { status, from, to } = req.query;
   const DATE_FORMAT = /^\d{4}-\d{2}-\d{2}$/; // same YYYY-MM-DD format as applied_at
+  // Tara (US-18): the date must also exist ("2026-02-31" or "2026-13-45" have the right
+  // format but are not real dates). A real date reads back the same once turned into a Date.
+  const isRealDate = text => {
+    if (!DATE_FORMAT.test(text)) return false;
+    const date = new Date(`${text}T00:00:00Z`);
+    return !isNaN(date) && date.toISOString().slice(0, 10) === text;
+  };
 
   if (status && !STATUSES.includes(status)) {
     return res.status(400).json({ error: 'Status must be one of: ' + STATUSES.join(', ') });
   }
-  if ((from && !DATE_FORMAT.test(from)) || (to && !DATE_FORMAT.test(to))) {
-    return res.status(400).json({ error: 'Dates must be in YYYY-MM-DD format.' });
+  if ((from && !isRealDate(from)) || (to && !isRealDate(to))) {
+    return res.status(400).json({ error: 'Dates must be real dates in YYYY-MM-DD format.' });
   }
   if (from && to && from > to) {
     return res.status(400).json({ error: 'The "from" date must be before the "to" date.' });
@@ -212,10 +213,16 @@ router.get('/:id/resume', (req, res) => {
   if (application.userId !== req.user.id && application.recruiterId !== req.user.id) {
     return res.status(403).json({ error: "You don't have access to this resume." });
   }
+  // Tara (US-13): if the file is gone from the uploads folder, send a clear message.
+  // res.download used to answer with an error page that showed the server's folder path.
+  const filePath = path.join(UPLOADS_DIR, application.resumeFile);
+  if (!fs.existsSync(filePath)) {
+    return res.status(404).json({ error: 'The resume file for this application is missing.' });
+  }
   // Download with original name
   const ext = path.extname(application.resumeFile);
   const downloadName = application.resumeName.endsWith(ext) ? application.resumeName : application.resumeName + ext;
-  res.download(path.join(UPLOADS_DIR, application.resumeFile), downloadName);
+  res.download(filePath, downloadName);
 });
 
 module.exports = router;

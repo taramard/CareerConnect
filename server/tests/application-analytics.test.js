@@ -180,12 +180,75 @@ test('AT-19.2 applications older than 8 weeks are not in the chart but still in 
 test('AT-19.2 "last 30 days" and "average per week" use the submission dates', () => {
   const stats = buildStats([
     row('Applied', '2026-11-10'),
-    row('Applied', '2026-10-15'), // 29.5 days ago -> inside the last 30 days
-    row('Applied', '2026-10-13')  // 31.5 days ago -> outside
+    row('Applied', '2026-10-15'), // 29 days before today -> inside the last 30 days
+    row('Applied', '2026-10-13')  // 31 days before today -> outside
   ], NOW);
   assert.strictEqual(stats.totals.last30Days, 2);
   // first application 31.5 days ago -> 5 weeks active -> 3 / 5 = 0.6 per week
   assert.strictEqual(stats.totals.avgPerWeek, 0.6);
+});
+
+// Runs fn with the server's clock in another time zone, then puts it back.
+// The clock-change bugs only happen where the clocks change (Montreal), not in UTC (used by CI).
+function inTimeZone(timeZone, fn) {
+  const before = process.env.TZ;
+  process.env.TZ = timeZone;
+  try {
+    return fn();
+  } finally {
+    if (before === undefined) delete process.env.TZ;
+    else process.env.TZ = before;
+  }
+}
+
+test('AT-19.2 "last 30 days" is today plus the 29 days before, at any time of day', () => {
+  // Today is Nov 13, so the oldest day counted is Oct 15 (29 days before), and Oct 14 is not.
+  for (const hour of [0, 12, 23]) {
+    const atTime = new Date(2026, 10, 13, hour, 30);
+    const { totals } = buildStats([row('Applied', '2026-10-15'), row('Applied', '2026-10-14')], atTime);
+    assert.strictEqual(totals.last30Days, 1, `at ${hour}:30`);
+  }
+});
+
+test('AT-19.2 "last 30 days" does not lose a day after a clock change (Montreal time)', () => {
+  inTimeZone('America/Toronto', () => {
+    // Clocks went back on Sunday Nov 1 2026. Late on Nov 30, Nov 1 is 29 days before: counted.
+    const fall = buildStats([row('Applied', '2026-11-01'), row('Applied', '2026-10-31')], new Date(2026, 10, 30, 23, 30));
+    assert.strictEqual(fall.totals.last30Days, 1, 'Nov 1 counted, Oct 31 not');
+    // Clocks went forward on Sunday Mar 8 2026. Late on Apr 6, Mar 8 is 29 days before: counted.
+    const spring = buildStats([row('Applied', '2026-03-08'), row('Applied', '2026-03-07')], new Date(2026, 3, 6, 23, 30));
+    assert.strictEqual(spring.totals.last30Days, 1, 'Mar 8 counted, Mar 7 not');
+  });
+});
+
+test('AT-19.2 the "This week" number matches this week\'s column in the chart', () => {
+  const { weekly, totals } = buildStats([
+    row('Applied', '2026-11-09'), row('Interview', '2026-11-11'), row('Applied', '2026-11-13'),
+    row('Applied', '2026-11-08') // Sunday of last week
+  ], NOW);
+  assert.strictEqual(totals.thisWeek, 3);
+  assert.strictEqual(weekly[7].count, totals.thisWeek);
+});
+
+test('AT-19.6 a Monday right after a clock change still counts in its own week (Montreal time)', () => {
+  inTimeZone('America/Toronto', () => {
+    // Fall: clocks went back on Sunday Nov 1 2026
+    const fall = buildStats([row('Applied', '2026-11-02'), row('Applied', '2026-11-01')], new Date(2026, 10, 4, 12));
+    assert.strictEqual(fall.weekly[7].label, 'Nov 2');
+    assert.strictEqual(fall.weekly[7].count, 1, 'Monday Nov 2 -> week of Nov 2');
+    assert.strictEqual(fall.weekly[6].count, 1, 'Sunday Nov 1 -> week of Oct 26');
+    // Spring: clocks went forward on Sunday Mar 8 2026
+    const spring = buildStats([row('Applied', '2026-03-09'), row('Applied', '2026-03-08')], new Date(2026, 2, 11, 12));
+    assert.strictEqual(spring.weekly[7].label, 'Mar 9');
+    assert.strictEqual(spring.weekly[7].count, 1, 'Monday Mar 9 -> week of Mar 9');
+    assert.strictEqual(spring.weekly[6].count, 1, 'Sunday Mar 8 -> week of Mar 2');
+    // Every week shown still starts on a Monday at midnight
+    for (const w of [...fall.weekly, ...spring.weekly]) {
+      const start = new Date(w.start);
+      assert.strictEqual(start.getDay(), 1, w.label);
+      assert.strictEqual(start.getHours(), 0, w.label);
+    }
+  });
 });
 
 test('AT-19.2 applications sent today show up in this week\'s column of the API', async () => {

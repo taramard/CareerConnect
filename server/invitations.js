@@ -11,7 +11,7 @@
 const express = require('express');
 const fs = require('fs');
 const path = require('path');
-const { db, getJobById, listResumes } = require('./db');
+const { db, getJobById, listResumes, localToday } = require('./db');
 const { requireAuth } = require('./auth');
 const { notify } = require('./notifications');
 
@@ -24,8 +24,9 @@ const queries = {
                     FROM invitations WHERE id = ?`),
   setStatus: db.prepare('UPDATE invitations SET status = ? WHERE id = ?'),
   applicationFor: db.prepare('SELECT id, status FROM applications WHERE job_id = ? AND user_id = ?'),
-  insertApplication: db.prepare(`INSERT INTO applications (job_id, user_id, resume_name, resume_file, status)
-                                 VALUES (?, ?, ?, ?, 'Interview')`),
+  // Tara (US-20): applied_at is given the local date (the table's default is the UTC date)
+  insertApplication: db.prepare(`INSERT INTO applications (job_id, user_id, resume_name, resume_file, status, applied_at)
+                                 VALUES (?, ?, ?, ?, 'Interview', ?)`),
   setInterview: db.prepare("UPDATE applications SET status = 'Interview' WHERE id = ?"),
   // same history table as the recruiter's status changes (Tara, US-20)
   addHistory: db.prepare("INSERT INTO application_status_history (application_id, status) VALUES (?, 'Interview')"),
@@ -79,7 +80,7 @@ const saveAccepted = db.transaction((invitation, userId, resume, copyName, exist
       queries.addHistory.run(existing.id);
     }
   } else {
-    const applicationId = queries.insertApplication.run(invitation.jobId, userId, resume.originalName, copyName).lastInsertRowid;
+    const applicationId = queries.insertApplication.run(invitation.jobId, userId, resume.originalName, copyName, localToday()).lastInsertRowid;
     queries.addHistory.run(applicationId);
   }
   queries.setStatus.run('accepted', invitation.id);

@@ -5,6 +5,7 @@ Adila
 - US-05 (finalization): Added the AT IDs to the unit tests for posting and managing job listings and wrote extra tests for the missing cases (saved fields, required fields, deadline, access rights) and ran the acceptance tests AT-05.1 to AT-05.4.
 - US-11 (finalization): Added the acceptance test IDs (AT-11.1 to AT-11.12) to the unit tests for viewing candidate profiles and the applicant counters, and created the missing acceptance tests AT-11.1 and AT-11.3.
 - US-16: finalized the recruiter dashboard: added the AT IDs AT-16.1 to AT-16.3 to the unit tests, added a test for the Edit/Archive buttons data, and ran the acceptance tests manually.
+- US-17: finalized the recruiter profile page: only recruiters can read or save a recruiter profile (job seekers now get 403), the username and company name must be text, added the AT IDs AT-17.1 to AT-17.4 to new unit tests (recruiter-profile.test.js), and ran the acceptance tests manually. Also added the "Username saved." confirmation on the recruiter profile page.
 - US-22: finalized archive and restore: added AT-22.4 (archived posting hidden from the public search) with a unit test, completed AT-22.3 for archiving, created the AT-22.4 issue, and ran the acceptance tests AT-22.1 to AT-22.4 manually.
 - US-23: finalized the About me description: added AT IDs AT-23.1 to AT-23.4 to the unit tests, added tests for the logged-out case and for clearing the description, and ran the acceptance tests manually.
 - US-25: finalized browsing and inviting candidates: added the AT IDs AT-25.1 to AT-25.8 to the unit tests in candidates, invitations and invitation-answers, and ran the acceptance tests manually.
@@ -21,5 +22,9 @@ Elsa:
 
 
 Tara:
+- US-20 (finalization): Fixed the gaps in the application history (the date an application is sent was the UTC date, so one day ahead in the evening; recruiters could open My Applications). Added unit tests for them and AT IDs to every test (application-history.test.js, AT-20.1 to AT-20.6) and created the AT-20.6 issue. Ran the acceptance tests AT-20.1 to AT-20.6 manually.
+- US-19 (finalization): Fixed the "last 30 days" count on the job seeker dashboard so it uses calendar days and does not lose a day after a clock change. Added unit tests for it and for Mondays after a clock change (AT-19.2, AT-19.6). Ran the acceptance tests AT-19.1 to AT-19.6 manually.
+- US-13 (finalization): Fixed the gaps in viewing applicants and updating their status (missing resume file, message when a status can't be saved). Wrote unit tests (applicants.test.js, AT-13.1 to AT-13.4) and ran the acceptance tests AT-13.1 to AT-13.4 manually.
 - US-12: finalized applying to a job: added a step to confirm your information before applying, fixed gaps (missing resume file, deadline day, double-click), wrote the unit tests (AT-12.1 to AT-12.6), created the AT-12.3 to AT-12.6 issues, and ran the acceptance tests manually.
 - US-06 (finalization): Fixed the gaps in job search and filtering, added clearing and resetting of filters and an hourly wage filter, and made job type a dropdown on the job posting forms. Wrote unit tests for job search (job-search.test.js) and the acceptance test issues AT-06.3 and AT-06.4. Ran the acceptance tets AT-06.1 to AT-06.4.
+- US-18 (finalization): Fixed the gaps in filtering applicants (impossible dates are refused, the filter labels are linked to their boxes). Added the AT IDs AT-18.1 to AT-18.4 to the filter unit tests and covered the missing cases. Ran the acceptance tests AT-18.1 to AT-18.4 manually.

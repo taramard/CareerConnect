@@ -163,19 +163,25 @@ Tasks
 12.F5 Update the documentation
 
 **US-13: Review/Manage applicants for job postings**
-As a recruiter, I want to view the list of applicants for each of my job postings and update their application status to track candidates through my hiring process.
+As a recruiter, I want to view the applicants for my job postings and update their application status so that I can review candidates and keep them informed.
 Acceptance criteria:
--Recruiters can view a list of applicants for a specific job they posted showing the name, date of application submission and a link to their resume.
--Applicant status changes are visible to the job seeker on their end(applied, under review, interview, rejected/hired).
--Recruiter can sort or filter applicants by status or application submission date
--Only recruiters who owns the job posting can view or manage its applicants.
--Changing a status to Rejected or Interview optionally notifies the applicant.
+-A recruiter can view a list of applicants for their posting with name, email, application date and a link to their resume (opened from "View applicants" on the recruiter dashboard).
+-A recruiter can update an applicant's status (Applied, Under Review, Interview, Offered, Rejected). Any other status is refused.
+-Status changes are visible to the job seeker on My Applications, and they get a notification (an interview invitation for Interview, a status update for the others; none if the status did not change).
+-Only the recruiter who owns the posting can view or manage its applicants and download their resumes (other users get 403, logged-out visitors get 401).
+-If an applicant's resume file is missing, the recruiter gets a clear message instead of an error page.
+(Filtering applicants by status or date is covered by US-18, and the status history by US-20.)
 Tasks:
 13.1 Design applications schema (applicant, job postings, status, timestamps, status history)
 13.2 Implement API endpoints to list applicants per job posting and update application status.
 13.3 Build applicant list/dashboard UI with sorting and filtering for recruiters use.
 13.4 Add status-change notifications (email or in-app) to applicants.
 13.5 Enforce ownership checks so recruiters only see applicants for their own job postings
+13.F1 Review the feature against every acceptance criterion and fix any gaps
+13.F2 Complete the integration checklist
+13.F3 Write unit tests (server/tests/applicants.test.js, AT-13.1 to AT-13.4)
+13.F4 Run every acceptance test manually on main
+13.F5 Update the documentation
 
 **US-14: Track Job Application Status**
 User Story
@@ -208,6 +214,7 @@ Tasks:
 15.3 Build the company profile page UI.
 15.4 Add a link from each job posting to the recruiter's company profile.
 15.5 Handle the case where no company description has been provided yet.
+
 
 ================================================
 3. JUSTIFICATION FOR AI-GENERATED SELECTIONS

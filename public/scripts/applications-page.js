@@ -13,6 +13,11 @@ if (!currentUser) {
   window.location.href = 'login.html';
   throw new Error('Not logged in');
 }
+// Tara (US-20): this page is for job seekers; a recruiter goes to their own dashboard
+if (currentUser.accountType !== 'jobseeker') {
+  window.location.href = 'recruiter-dashboard.html';
+  throw new Error('Not a job seeker');
+}
 
 const authHeaders = { Authorization: `Bearer ${currentUser.token}` };
 
