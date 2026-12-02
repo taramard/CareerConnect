@@ -1,3 +1,4 @@
+
 // notifications.js (ELSA)
 // Notifications and reminders + saving jobs
 // Everything the server does with notifications 
@@ -12,7 +13,24 @@ const { requireAuth } = require('./auth');
 const router = express.Router();
 
 // How many days before a deadline the reminders are sent
-const REMINDER_DAYS = 5;
+const REMINDER_DAYS = 2;
+
+function montrealDatePlusDays(days = 0) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Toronto',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(new Date());
+
+  const year = Number(parts.find(p => p.type === 'year').value);
+  const month = Number(parts.find(p => p.type === 'month').value);
+  const day = Number(parts.find(p => p.type === 'day').value);
+
+  const date = new Date(Date.UTC(year, month - 1, day + days));
+
+  return date.toISOString().slice(0, 10);
+}
 
 // Database  -------------------------------------------------------------------------------------
 const queries = {
@@ -24,12 +42,12 @@ const queries = {
 
   // Saved jobs
   // Return saved jobs for the logged-in user, newest saved first.
-savedForUser: db.prepare(`
-  SELECT job_id AS jobId
-  FROM saved_jobs
-  WHERE user_id = ?
-  ORDER BY saved_at DESC, job_id DESC
-`),
+  savedForUser: db.prepare(`
+    SELECT job_id AS jobId
+    FROM saved_jobs
+    WHERE user_id = ?
+    ORDER BY saved_at DESC, job_id DESC
+  `),
 
   isSaved: db.prepare('SELECT 1 FROM saved_jobs WHERE user_id = ? AND job_id = ?'),
   save:    db.prepare('INSERT OR IGNORE INTO saved_jobs (user_id, job_id) VALUES (?, ?)'),
@@ -40,12 +58,17 @@ savedForUser: db.prepare(`
     SELECT j.id, j.title, j.company, j.deadline
     FROM saved_jobs s JOIN jobs j ON j.id = s.job_id
     WHERE s.user_id = ? AND j.status = 'open'
-      AND j.deadline BETWEEN date('now') AND date('now', '+' || ? || ' days')
-      AND j.id NOT IN (SELECT job_id FROM applications WHERE user_id = s.user_id)`), // already applied, no reminder
+      AND j.deadline = ?
+      AND j.id NOT IN (
+        SELECT job_id FROM applications WHERE user_id = s.user_id
+      )
+  `), // already applied, no reminder
+
   myPostingsClosingSoon: db.prepare(`
     SELECT id, title, deadline FROM jobs
     WHERE recruiter_id = ? AND status = 'open'
-      AND deadline BETWEEN date('now') AND date('now', '+' || ? || ' days')`)
+      AND deadline BETWEEN ? AND ?
+  `)
 };
 
 // Sends a notification to one user
@@ -57,14 +80,22 @@ function notify(userId, type, message, jobId) {
 // Each one is only sent once, no repeats
 function createReminders(user) {
   if (user.accountType === 'jobseeker') {
-    for (const job of queries.savedJobsClosingSoon.all(user.id, REMINDER_DAYS)) {
+    for (const job of queries.savedJobsClosingSoon.all(
+      user.id,
+      montrealDatePlusDays(REMINDER_DAYS)
+    )) {
       if (!queries.alreadySent.get(user.id, 'deadline', job.id)) {
         notify(user.id, 'deadline', `${job.title} at ${job.company} closes on ${job.deadline}. You saved this job but haven't applied yet.`, job.id);
       }
     }
   }
+
   if (user.accountType === 'recruiter') {
-    for (const job of queries.myPostingsClosingSoon.all(user.id, REMINDER_DAYS)) {
+    for (const job of queries.myPostingsClosingSoon.all(
+      user.id,
+      montrealDatePlusDays(0),
+      montrealDatePlusDays(REMINDER_DAYS)
+    )) {
       if (!queries.alreadySent.get(user.id, 'expiring', job.id)) {
         notify(user.id, 'expiring', `Your posting ${job.title} expires on ${job.deadline}.`, job.id);
       }
