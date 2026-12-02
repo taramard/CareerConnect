@@ -216,7 +216,7 @@ test('AT-13.3: a job seeker, even one who applied, cannot see the applicants (40
   assert.strictEqual((await listApplicants(job.id, seeker.token)).status, 403);
 });
 
-test('AT-13.3: another recruiter or the job seeker cannot change the status (403), and it stays the same', async () => {
+test('AT-08.3: another recruiter or the job seeker cannot change the status (403), and it stays the same', async () => {
   const job = addJob();
   const id = addApplication(job, seeker);
   assert.strictEqual((await setStatus(id, 'Offered', otherRecruiter.token)).status, 403);
@@ -250,7 +250,7 @@ test('AT-13.3: an unknown posting or application gives 404', async () => {
 
 // ----- AT-13.4: updating the status -----
 
-test('AT-13.4: the recruiter can set each of the five statuses', async () => {
+test('AT-08.3: the recruiter can set each of the five statuses', async () => {
   const job = addJob();
   const id = addApplication(job, seeker);
   for (const status of ['Under Review', 'Interview', 'Offered', 'Rejected', 'Applied']) {
