@@ -130,6 +130,7 @@ function showEmptyState() {
 }
 
 // Loads all applications for the user ---------------------------------------------------
+
 async function loadApplications() {
   try { // Takes care of errors
     const response = await fetch('/api/applications/mine', { headers: authHeaders });
@@ -143,9 +144,37 @@ async function loadApplications() {
       showEmptyState();
       return;
     }
-    // Shows applications in results (the server already sorts them newest first)
-    resultCount.textContent = `${data.applications.length} application(s), newest first`;
-    data.applications.forEach(app => resultsBox.appendChild(buildApplicationCard(app)));
+
+    // US-14: group applications under their current status.
+    const statuses = ['Applied', 'Under Review', 'Interview', 'Offered', 'Rejected'];
+
+    resultCount.textContent = `${data.applications.length} application(s), grouped by status`;
+
+    resultsBox.replaceChildren();
+
+    statuses.forEach(statusName => {
+      const matchingApplications = data.applications.filter(
+        app => app.status === statusName
+      );
+
+      // Only show groups that contain applications.
+      if (matchingApplications.length === 0) return;
+
+      const section = document.createElement('section');
+      section.className = 'application-status-group';
+
+      const heading = document.createElement('h2');
+      heading.textContent = `${statusName} (${matchingApplications.length})`;
+      section.appendChild(heading);
+
+      // The server already sorts applications newest first.
+      matchingApplications.forEach(app => {
+        section.appendChild(buildApplicationCard(app));
+      });
+
+      resultsBox.appendChild(section);
+    });
+
   } catch (error) {
     resultCount.textContent = 'Could not reach the server. Is it running?';
   }

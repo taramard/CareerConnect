@@ -194,6 +194,62 @@ test('AT-20.4 a job seeker with no applications gets an empty list', async () =>
 
 // ===== Access rules =======================================================
 
+// ===== US-14: Track job application status ================================
+
+test('AT-14.1 a job seeker can retrieve all of their applications', async () => {
+  const res = await api('/mine', { token: sam.token });
+  assert.strictEqual(res.status, 200);
+
+  const { applications } = await res.json();
+  assert.ok(applications.length >= 4);
+  assert.ok(applications.some(a => a.id === novApp));
+  assert.ok(applications.some(a => a.id === octApp));
+});
+
+test('AT-14.2 each application includes its current status as text', async () => {
+  const res = await api('/mine', { token: sam.token });
+  const { applications } = await res.json();
+
+  const designerApp = applications.find(a => a.id === novApp);
+  assert.strictEqual(typeof designerApp.status, 'string');
+  assert.strictEqual(designerApp.status, 'Applied');
+});
+
+test('AT-14.4 each application includes its submission date', async () => {
+  const res = await api('/mine', { token: sam.token });
+  const { applications } = await res.json();
+
+  const designerApp = applications.find(a => a.id === novApp);
+  assert.strictEqual(designerApp.appliedAt, '2026-11-10');
+});
+
+test('AT-14.5 each application includes its job posting information', async () => {
+  const res = await api('/mine', { token: sam.token });
+  const { applications } = await res.json();
+
+  const designerApp = applications.find(a => a.id === novApp);
+  assert.strictEqual(designerApp.jobId, designer.id);
+  assert.strictEqual(designerApp.jobTitle, 'Designer');
+});
+
+test("AT-14.6 a job seeker cannot see another job seeker's applications", async () => {
+  const res = await api('/mine', { token: sam.token });
+  const { applications } = await res.json();
+
+  assert.ok(applications.every(a => a.userId === sam.id));
+  assert.ok(!applications.some(a => a.userId === other.id));
+});
+
+test('AT-14.6 a recruiter cannot access the job seeker application list (403)', async () => {
+  const res = await api('/mine', { token: recruiter.token });
+  assert.strictEqual(res.status, 403);
+});
+
+test('AT-14.6 a logged-out user cannot access the application list (401)', async () => {
+  const res = await api('/mine');
+  assert.strictEqual(res.status, 401);
+});
+
 test('AT-20.5 another job seeker cannot see the history (403)', async () => {
   assert.strictEqual((await historyOf(novApp, other.token)).status, 403);
 });

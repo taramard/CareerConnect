@@ -109,6 +109,10 @@ router.post('/', (req, res) => {
 
 // Lists all applications (job seeker) ---------------------------------------------------------
 router.get('/mine', (req, res) => {
+  if (req.user.accountType !== 'jobseeker') {
+    return res.status(403).json({ error: 'Only job seekers can view their applications.' });
+  }
+
   res.json({ applications: queries.forUser.all(req.user.id) });
 });
 
