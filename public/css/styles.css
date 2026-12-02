@@ -422,6 +422,11 @@ main:has(#application-results) {
   color: #1a7f37;
 }
 
+.job-badge.closed {
+  background-color: #e5e7eb;
+  color: #4b5563;
+}
+
 .job-skills {
   display: flex;
   flex-wrap: wrap;

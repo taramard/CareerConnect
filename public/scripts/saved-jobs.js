@@ -37,6 +37,13 @@ function createSavedJobCard(job) {
   titleLink.textContent = job.title || 'Untitled job';
   title.appendChild(titleLink);
 
+  if (job.status === 'closed') {
+    const closedBadge = document.createElement('span');
+    closedBadge.className = 'job-badge closed';
+    closedBadge.textContent = 'Closed';
+    title.appendChild(closedBadge);
+  }
+
   const company = document.createElement('p');
   company.className = 'job-company';
   company.textContent = `${job.company || 'Company not listed'} - ${job.location || 'Location not listed'}`;
@@ -111,7 +118,7 @@ async function loadSavedJobs() {
 
     if (jobs.length === 0) {
       if (savedJobCount) savedJobCount.textContent = '0 saved jobs';
-      showSavedJobsMessage('You have not saved any open jobs yet.', true);
+      showSavedJobsMessage('You have not saved any jobs yet.', true);
       return;
     }
 
