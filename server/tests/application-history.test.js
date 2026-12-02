@@ -180,7 +180,7 @@ test('AT-20.3 a new application has one step: Applied, on the day it was sent', 
   assert.deepStrictEqual(result.history, [{ status: 'Applied', changedAt: '2026-11-12' }]);
 });
 
-test('AT-20.3 each status change is added in order, with its date', async () => {
+test('AT-08.1 each status change is added in order, with its date', async () => {
   const before = Date.now();
   for (const status of ['Under Review', 'Interview', 'Offered']) {
     assert.strictEqual((await setStatus(octApp, status)).status, 200);
@@ -219,7 +219,7 @@ test('AT-20.3 a status set before the history existed is shown without a date', 
   ]);
 });
 
-test('AT-20.3 a refused status change (bad status, other recruiter) is not added', async () => {
+test('AT-08.2 a refused status change (bad status, other recruiter) is not added', async () => {
   const appId = apply(makeJob('Cook', 'Acme'), sam, '2026-11-07');
   const otherRecruiter = makeUser('otherRecruiter', 'recruiter');
   assert.strictEqual((await setStatus(appId, 'Hired')).status, 400);
@@ -272,7 +272,7 @@ test('AT-20.4 a job seeker with no applications gets an empty list', async () =>
 
 // ===== US-14: Track job application status ================================
 
-test('AT-14.1 a job seeker can retrieve all of their applications', async () => {
+test('AT-08.1 a job seeker can retrieve all of their applications', async () => {
   const res = await api('/mine', { token: sam.token });
   assert.strictEqual(res.status, 200);
 
@@ -282,7 +282,7 @@ test('AT-14.1 a job seeker can retrieve all of their applications', async () => 
   assert.ok(applications.some(a => a.id === octApp));
 });
 
-test('AT-14.2 each application includes its current status as text', async () => {
+test('AT-08.2 each application includes its current status as text', async () => {
   const res = await api('/mine', { token: sam.token });
   const { applications } = await res.json();
 
@@ -308,7 +308,7 @@ test('AT-14.5 each application includes its job posting information', async () =
   assert.strictEqual(designerApp.jobTitle, 'Designer');
 });
 
-test("AT-14.6 a job seeker cannot see another job seeker's applications", async () => {
+test("AT-08.3 a job seeker cannot see another job seeker's applications", async () => {
   const res = await api('/mine', { token: sam.token });
   const { applications } = await res.json();
 
@@ -316,12 +316,12 @@ test("AT-14.6 a job seeker cannot see another job seeker's applications", async 
   assert.ok(!applications.some(a => a.userId === other.id));
 });
 
-test('AT-14.6 a recruiter cannot access the job seeker application list (403)', async () => {
+test('AT-08.3 a recruiter cannot access the job seeker application list (403)', async () => {
   const res = await api('/mine', { token: recruiter.token });
   assert.strictEqual(res.status, 403);
 });
 
-test('AT-14.6 a logged-out user cannot access the application list (401)', async () => {
+test('AT-08.3 a logged-out user cannot access the application list (401)', async () => {
   const res = await api('/mine');
   assert.strictEqual(res.status, 401);
 });
