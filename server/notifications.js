@@ -15,6 +15,12 @@ const router = express.Router();
 // How many days before a deadline the reminders are sent
 const REMINDER_DAYS = 2;
 
+// Validate saved-job IDs before using them in database queries.
+function getValidJobId(value) {
+  const id = Number(value);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
 function montrealDatePlusDays(days = 0) {
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone: 'America/Toronto',
@@ -136,14 +142,21 @@ router.get('/saved-jobs', requireAuth, (req, res) => {
 
   const jobs = savedRows
     .map(row => getJobById(row.jobId))
-    .filter(job => job && job.status !== 'closed');
+    .filter(Boolean);
 
   res.json({ count: jobs.length, jobs });
 });
 
 // Get for saved jobs (statuses)
 router.get('/saved-jobs/:jobId', requireAuth, (req, res) => {
-  res.json({ saved: Boolean(queries.isSaved.get(req.user.id, Number(req.params.jobId))) });
+  if (req.user.accountType !== 'jobseeker') {
+    return res.status(403).json({ error: 'Only job seekers can view saved job status.' });
+  }
+
+  const jobId = getValidJobId(req.params.jobId);
+  if (!jobId) return res.status(400).json({ error: 'Invalid job id.' });
+
+  res.json({ saved: Boolean(queries.isSaved.get(req.user.id, jobId)) });
 });
 
 // Save a job
@@ -151,7 +164,10 @@ router.post('/saved-jobs/:jobId', requireAuth, (req, res) => {
   if (req.user.accountType !== 'jobseeker') {
     return res.status(403).json({ error: 'Only job seekers can save jobs.' });
   }
-  const job = getJobById(Number(req.params.jobId));
+  const jobId = getValidJobId(req.params.jobId);
+  if (!jobId) return res.status(400).json({ error: 'Invalid job id.' });
+
+  const job = getJobById(jobId);
   if (!job) return res.status(404).json({ error: 'Job not found.' });
 
   queries.save.run(req.user.id, job.id);
@@ -160,7 +176,14 @@ router.post('/saved-jobs/:jobId', requireAuth, (req, res) => {
 
 // Unsave a job
 router.delete('/saved-jobs/:jobId', requireAuth, (req, res) => {
-  queries.unsave.run(req.user.id, Number(req.params.jobId));
+  if (req.user.accountType !== 'jobseeker') {
+    return res.status(403).json({ error: 'Only job seekers can remove saved jobs.' });
+  }
+
+  const jobId = getValidJobId(req.params.jobId);
+  if (!jobId) return res.status(400).json({ error: 'Invalid job id.' });
+
+  queries.unsave.run(req.user.id, jobId);
   res.json({ saved: false });
 });
 
