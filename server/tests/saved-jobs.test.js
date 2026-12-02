@@ -7,6 +7,8 @@
 // AT-09.2: Saved jobs appear on a dedicated Saved Jobs page (API data).
 // AT-09.3: Closed jobs remain visible and are clearly marked.
 // AT-09.4: A job seeker only sees their own saved jobs.
+// AT-09.5: Recruiters cannot access saved jobs.
+// AT-09.6: Unauthenticated users cannot access saved jobs.
 //
 // HOW TO RUN:
 // node --test --test-reporter=spec tests/saved-jobs.test.js
@@ -167,7 +169,7 @@ test('US-09 AT-09.4 job seekers only see their own saved jobs', async () => {
 });
 
 // Access control: recruiters cannot use saved jobs
-test('US-09 recruiters cannot access saved jobs', async () => {
+test('US-09 AT-09.5 recruiters cannot access saved jobs', async () => {
   const listResponse = await api('/saved-jobs', {
     token: recruiter.token
   });
@@ -193,7 +195,7 @@ test('US-09 recruiters cannot access saved jobs', async () => {
 });
 
 // Authentication: users must be logged in
-test('US-09 unauthenticated users cannot access saved jobs', async () => {
+test('US-09 AT-09.6 unauthenticated users cannot access saved jobs', async () => {
   const response = await api('/saved-jobs');
   assert.strictEqual(response.status, 401);
 });
