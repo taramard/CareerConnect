@@ -1,4 +1,4 @@
-// Unit tests for US-03: Manage my profile
+// Unit tests for US-03: Manage my profile (Donya)
 // Routes tested: GET / PUT /api/profile/:userId  (server/resume_b.js)
 // Note: :userId is the user's EMAIL, not their number id.
 // Run: open a terminal in the server folder and type: npm test
