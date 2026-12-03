@@ -1,4 +1,4 @@
-// AT-10: unit tests for the AI resume feedback backend (server/resume-api, Flask).
+// AT-10: unit tests for the AI resume feedback backend (server/resume-api, Flask). (Donya)
 //  Unit tests for US-10
 // run with `npm test` from the server folder.
 //

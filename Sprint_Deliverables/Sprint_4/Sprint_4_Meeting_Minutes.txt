@@ -63,3 +63,40 @@ Next Meeting (during lab time):
 ** Ask the TA about the amount of Gen-AI features + Original feature.
 - Establish & finalize the work to be completed for Sprint 4.
 - Review the website
+
+---------------------------------------------------------------------------------------------------------------------------------------
+(Donya)
+Thursday 26th of November, 2026
+
+Meeting Run Time: 16h15 - 17h15
+Attendance: Adila, Donya, Elsa, Tara. (4/5)
+
+Goals
+- Assigning the final tasks needed to finish the project.
+- Planning the final presentation: format, timing and who covers what.
+- Going over what the presentation needs to show and how to present it well.
+
+Discussions and Decisions Made
+
+- Final Task Assignments:
+= Elsa (backend): will finish the backend, work on the CSS and work on the report.
+= Adila: will handle the static analysis. She will review the static analysis report and create a dedicated directory on GitHub for it. The directory will hold the report and a table (or similar) listing each problem found and how it was fixed. She will also help with finalization.
+= Tara (sprint planning): will add the magnifying glass icon to the search feature and lead the finalization of all features.
+= Donya (questions and backend): will help with finalization and build the frontend for the AI feature.
+= Amreen: will work on feature finalization and add dark/light mode.
+
+- Presentation Format and Logistics:
+= The presentation will most likely be in person during the labs, and will show the GitHub project along with the core features.
+= Templates were provided in the previous semester and can be used as a reference.
+= If our slot is on Thursday, we can attend the Tuesday presentations to see how others approach it.
+= There will be two parts: A recorded demo, which one person can do, that walks through both sides of the website (job seeker and recruiter). 
+The presentation to the professor, where every team member has to speak.
+
+- Presentation Content and Guidelines:
+= Put the key screenshots in the slides. Also have the website running and ready in case the professor asks to see more or has follow-up questions.
+= Use valid data throughout the demo, with no fake or invalid emails or other placeholder inputs.
+= Show what makes our project different from others: present each feature clearly and explain how it stands apart from similar ones.
+= For the AI feature, explain clearly what the input is, what the AI does, and how we validated the results.
+= Show how a user would actually work with the system from start to finish.
+= Don't read from slides or notes; explain what has been done so far in our own words.
+= The presentation is a maximum of 10 minutes, so time ourselves during practice and make sure every part is clearly explained.
