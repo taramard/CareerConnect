@@ -13,6 +13,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert');
+const http = require('node:http');
 const { spawn, execFileSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -136,9 +137,35 @@ test('AT-10.1 edge: file under the wrong field name is refused (400)', async () 
 });
 
 test('AT-10.1 edge: file over 5MB is refused (413)', async () => {
+  const boundary = `----CareerConnectBoundary${Date.now()}`;
   const big = Buffer.alloc(5 * 1024 * 1024 + 1024, 'a');
-  const res = await upload(BASE_OK, 'big.pdf', big, 'application/pdf');
-  assert.strictEqual(res.status, 413);
+
+  const header = Buffer.from(
+    `--${boundary}\r\n` +
+    `Content-Disposition: form-data; name="${FIELD}"; filename="big.pdf"\r\n` +
+    `Content-Type: application/pdf\r\n\r\n`
+  );
+
+  const footer = Buffer.from(`\r\n--${boundary}--\r\n`);
+  const body = Buffer.concat([header, big, footer]);
+
+  const res = await new Promise((resolve, reject) => {
+    const req = http.request({
+      hostname: '127.0.0.1',
+      port: PORT_OK,
+      path: ENDPOINT,
+      method: 'POST',
+      headers: {
+        'Content-Type': `multipart/form-data; boundary=${boundary}`,
+        'Content-Length': body.length
+      }
+    }, resolve);
+
+    req.on('error', reject);
+    req.end(body);
+  });
+
+  assert.strictEqual(res.statusCode, 413);
 });
 
 test('AT-10.1 edge: corrupt file named .pdf gives a clean 422, not a crash', async () => {
