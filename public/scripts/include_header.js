@@ -132,12 +132,29 @@ if (sessionStorage.getItem('showWelcomeBack') === 'true') {
   }
 }
 
-      // Wire up the Log out link inside the header.
-      document.getElementById('nav-logout').addEventListener('click', (event) => {
-        event.preventDefault();
-        localStorage.removeItem('currentUser');
-        window.location.href = 'login.html';
+// Wire up the Log out link inside the header.
+document.getElementById('nav-logout').addEventListener('click', async (event) => {
+  event.preventDefault();
+
+  const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+
+  try {
+    if (currentUser && currentUser.token) {
+      await fetch('/api/logout', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${currentUser.token}`
+        }
       });
+    }
+  } catch (err) {
+    console.error('Logout request failed:', err);
+  }
+
+  localStorage.removeItem('currentUser');
+  sessionStorage.removeItem('showWelcomeBack');
+  window.location.href = 'login.html';
+});
     } else {
       // Nobody logged in: keep showing the logged-out nav (already visible).
       loggedInNav.style.display = 'none';

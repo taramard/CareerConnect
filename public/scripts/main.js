@@ -19,7 +19,23 @@ if (!currentUser) {
 }
 
 // Log out
-document.getElementById('logout-button').addEventListener('click', () => {
+document.getElementById('logout-button').addEventListener('click', async () => {
+    const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
+
+    try {
+        if (user && user.token) {
+            await fetch('/api/logout', {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${user.token}`
+                }
+            });
+        }
+    } catch (err) {
+        console.error('Logout request failed:', err);
+    }
+
     localStorage.removeItem('currentUser');
+    sessionStorage.removeItem('showWelcomeBack');
     window.location.href = 'login.html';
 });
