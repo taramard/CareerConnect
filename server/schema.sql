@@ -1,3 +1,4 @@
+
 -- schema.sql (Elsa)
 -- Database for Users, Jobs, Resumes, and Keywords
 
@@ -22,8 +23,8 @@ CREATE TABLE IF NOT EXISTS resumes (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   original_name TEXT    NOT NULL, -- Original name of file
-  stored_name   TEXT    NOT NULL UNIQUE, -- New Name of file           
-  size          INTEGER NOT NULL,                 
+  stored_name   TEXT    NOT NULL UNIQUE, -- New Name of file
+  size          INTEGER NOT NULL,
   resume_text   TEXT, -- Adila (US-26): text inside the file, for the keyword filter (NULL = not read yet)
   is_default    INTEGER NOT NULL DEFAULT 0 CHECK (is_default IN (0, 1)),
   uploaded_at   TEXT    NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
@@ -31,7 +32,7 @@ CREATE TABLE IF NOT EXISTS resumes (
 CREATE INDEX IF NOT EXISTS idx_resumes_user ON resumes(user_id);
 
 -- Jobs
--- for each job card, the following information is stored
+-- for each job card
 CREATE TABLE IF NOT EXISTS jobs (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
   title        TEXT    NOT NULL,
@@ -43,6 +44,7 @@ CREATE TABLE IF NOT EXISTS jobs (
   salary_min   INTEGER, -- Yearly, worked out from salary (used by the salary filter)
   salary_max   INTEGER, -- Yearly, worked out from salary (used by the salary filter)
   description  TEXT,
+  deadline     TEXT, -- Elsa - last day to apply for notifications
   posted_at    TEXT    NOT NULL DEFAULT (date('now')), -- Year-Month-Day
   recruiter_id INTEGER REFERENCES users(id) ON DELETE SET NULL, -- SAVES RECRUITER ID!!!
   status       TEXT    NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'closed')) -- Adila, job status
@@ -58,8 +60,8 @@ CREATE TABLE IF NOT EXISTS job_skills (
 
 -- Applications
 -- Each application is tied to a job and a user
-CREATE TABLE IF NOT EXISTS applications ( 
-  id          INTEGER PRIMARY KEY AUTOINCREMENT, 
+CREATE TABLE IF NOT EXISTS applications (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
   job_id      INTEGER NOT NULL REFERENCES jobs(id) ON DELETE CASCADE, -- job posting
   user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, -- the job seeker
   resume_name TEXT    NOT NULL, -- Orginial name of resume file
@@ -115,12 +117,12 @@ CREATE TABLE IF NOT EXISTS notifications (
   user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, -- who receives it
   type       TEXT    NOT NULL CHECK (type IN ('status_update', 'interview', 'deadline', 'new_applicant', 'expiring')),
   message    TEXT    NOT NULL,
-  job_id     INTEGER REFERENCES jobs(id) ON DELETE CASCADE, 
+  job_id     INTEGER REFERENCES jobs(id) ON DELETE CASCADE,
   is_read    INTEGER NOT NULL DEFAULT 0, -- 0 = new, 1 = seen
   created_at TEXT    NOT NULL DEFAULT (datetime('now')) -- Year-Month-Day Hour:min:sec
 );
 
--- Invitations (Adila, US-25) 
+-- Invitations (Adila, US-25)
 -- a recruiter invites a job seeker to interview for one of their jobs.
 -- The job seeker answers from the Notifications tab (pending -> accepted / declined).
 CREATE TABLE IF NOT EXISTS invitations (
@@ -148,6 +150,6 @@ CREATE TABLE IF NOT EXISTS job_preferences (
 -- Stores token IDs, not the actual JWTs, so logged-out sessions
 -- cannot continue using their tokens.
 CREATE TABLE IF NOT EXISTS revoked_tokens (
-  token_id  TEXT PRIMARY KEY,
+  token_id   TEXT PRIMARY KEY,
   expires_at INTEGER NOT NULL
 );
