@@ -143,3 +143,11 @@ CREATE TABLE IF NOT EXISTS job_preferences (
   job_types  TEXT    NOT NULL DEFAULT '[]', -- full time, intern... etc
   updated_at TEXT    NOT NULL DEFAULT (datetime('now'))
 );
+
+-- Revoked login tokens (US-02)
+-- Stores token IDs, not the actual JWTs, so logged-out sessions
+-- cannot continue using their tokens.
+CREATE TABLE IF NOT EXISTS revoked_tokens (
+  token_id  TEXT PRIMARY KEY,
+  expires_at INTEGER NOT NULL
+);

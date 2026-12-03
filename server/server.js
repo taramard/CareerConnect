@@ -6,8 +6,8 @@ const crypto = require('crypto');
 // SQLite database Addtion
 const { createUser, getUserByEmail, toPublicUser } = require('./db'); 
 
-// Adila - issues a login token so the server can actually verify who's making a request later, instead of trusting a userId the client sends.
-const { signToken } = require('./auth');
+// Adila - issues and manages login tokens for authenticated users.
+const { signToken, requireAuth, revokeToken, getToken } = require('./auth');
 
 const app = express();
 const PORT = 3000;
@@ -93,6 +93,18 @@ app.post('/api/login', (req, res) => {
   res.status(200).json({ ...toPublicUser(user), token });
 });
 
+// US-02 - Logs out the current user by revoking their login token.
+app.post('/api/logout', requireAuth, (req, res) => {
+  try {
+    const token = getToken(req);
+    revokeToken(token);
+
+    res.status(200).json({ message: 'Logged out successfully.' });
+  } catch (err) {
+    res.status(401).json({ error: 'Could not log out. Please log in again.' });
+  }
+});
+
 // ----------- NEW ADDITIONs FOR DB, API calls -----------------
 // Get one user's info ----------------------------------------------
 app.get('/api/users/:email', (req, res) => {
@@ -124,7 +136,12 @@ app.use('/api/invitations', require('./invitations'));
 // AI job recommendations and job preferences --------------------------
 app.use('/api', require('./recommendations').router);
 
-// Start of the server, listens on port 
-app.listen(PORT, () => {
-  console.log(`Server running at http://localhost:${PORT}`);
-});
+// Start the server only when this file is run directly.
+// This also allows the app to be imported by acceptance tests.
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Server running at http://localhost:${PORT}`);
+  });
+}
+
+module.exports = app;
