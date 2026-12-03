@@ -36,7 +36,7 @@ function verifyPassword(password, stored) {
 
 // Signup ----------------------------------------------------------
 app.post('/api/signup', (req, res) => {
-  const { username, email, password, accountType } = req.body;
+  const { username, email, password, accountType, companyName } = req.body;
 
   // Error catches
   if (!username || !email || !password || !accountType) {
@@ -45,6 +45,30 @@ app.post('/api/signup', (req, res) => {
   if (accountType !== 'recruiter' && accountType !== 'jobseeker') {
     return res.status(400).json({ error: 'Invalid account type.' });
   }
+
+    // Validate email format
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailPattern.test(email)) {
+    return res.status(400).json({ error: 'Please enter a valid email address.' });
+  }
+
+  // Validate password requirements
+  const passwordPattern = /^(?=.*[a-zA-Z])(?=.*\d).{4,}$/;
+  if (!passwordPattern.test(password)) {
+    return res.status(400).json({
+      error: 'Password must be at least 4 characters, letters and numbers only, with at least 1 letter and 1 digit.'
+    });
+  }
+
+  // Validate company name for recruiters
+  if (companyName !== undefined && typeof companyName !== 'string') {
+    return res.status(400).json({ error: 'Company name must be text.' });
+  }
+
+  if (accountType === 'recruiter' && !companyName?.trim()) {
+    return res.status(400).json({ error: 'Company name is required for recruiters.' });
+  }
+
   // ----------- NEW ADDITION FOR DB -----------------
   // Make sure there's no duplicates (email is UNIQUE in the database)
   if (getUserByEmail(email)) {
@@ -56,11 +80,18 @@ app.post('/api/signup', (req, res) => {
     username,
     email,
     passwordHash: hashPassword(password),
-    accountType
+    accountType,
+    companyName: accountType === 'recruiter' ? companyName.trim() : null
   });
 
-  // Sends success
-  res.status(201).json({ id, username, email, accountType });
+// Sends success
+res.status(201).json({
+  id,
+  username,
+    email,
+    accountType,
+    companyName: accountType === 'recruiter' ? companyName.trim() : null
+  });
 });
 
 // Login ----------------------------------------------------------
@@ -68,14 +99,14 @@ app.post('/api/login', (req, res) => {
   // Pulls user, password, from body
   const { email, password } = req.body;
 
-  // Error if nothign included
-  if (!email || !password) {
-    return res.status(400).json({ error: 'Email and password are required.' });
-  }
+// Error if nothign included
+if (!email || !password) {
+  return res.status(400).json({ error: 'Email and password are required.' });
+}
 
-  // ----------- NEW ADDITION FOR DB -----------------
-  // Pull the user from the database
-  const user = getUserByEmail(email);
+// ----------- NEW ADDITION FOR DB -----------------
+// Pull the user from the database
+const user = getUserByEmail(email);
 
   // Make sure it's valid
   if (!user || !verifyPassword(password, user.password_hash)) {

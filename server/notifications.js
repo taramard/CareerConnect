@@ -59,7 +59,7 @@ const queries = {
   save:    db.prepare('INSERT OR IGNORE INTO saved_jobs (user_id, job_id) VALUES (?, ?)'),
   unsave:  db.prepare('DELETE FROM saved_jobs WHERE user_id = ? AND job_id = ?'),
 
-  // Open jobs whose deadline is between today and 5 days from now
+  // Open jobs whose deadline is between today and 2 days from now
   savedJobsClosingSoon: db.prepare(`
     SELECT j.id, j.title, j.company, j.deadline
     FROM saved_jobs s JOIN jobs j ON j.id = s.job_id

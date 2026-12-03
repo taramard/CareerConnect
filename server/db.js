@@ -117,8 +117,8 @@ for (const row of db.prepare('SELECT id, salary, salary_min, salary_max FROM job
 // Information is tied to each account (including password)
 const userQueries = {
   insert: db.prepare(`
-    INSERT INTO users (username, email, password_hash, account_type)
-    VALUES (@username, @email, @passwordHash, @accountType)`),
+    INSERT INTO users (username, email, password_hash, account_type, company_name)
+    VALUES (@username, @email, @passwordHash, @accountType, @companyName)`),
   byEmail: db.prepare('SELECT * FROM users WHERE email = ?'),
   byId: db.prepare('SELECT * FROM users WHERE id = ?'),
   setCompany: db.prepare('UPDATE users SET company_name = ? WHERE id = ?'),
@@ -140,8 +140,14 @@ function toPublicUser(row) {
 }
 
 // Creates new user during sign up
-function createUser({ username, email, passwordHash, accountType }) {
-  return userQueries.insert.run({ username, email, passwordHash, accountType }).lastInsertRowid;
+function createUser({ username, email, passwordHash, accountType, companyName = null }) {
+  return userQueries.insert.run({
+    username,
+    email,
+    passwordHash,
+    accountType,
+    companyName
+  }).lastInsertRowid;
 }
 
 // Get user information for login

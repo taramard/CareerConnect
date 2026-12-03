@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -48,7 +49,7 @@
             </div>
 
             <div class="field">
-            <label class="form-label">Account Type</label>
+                <label class="form-label">Account Type</label>
                 <div class="account-type-options">
                     <label>
                         <input type="radio" name="accountType" value="jobseeker" checked>
@@ -59,6 +60,11 @@
                         Recruiter
                     </label>
                 </div>
+            </div>
+
+            <div class="field" id="company-name-field" style="display: none;">
+                <label class="form-label" for="companyName">Company Name</label>
+                <input type="text" class="form-control" id="companyName" name="companyName">
             </div>
 
             <button type="submit" class="btn btn-primary w-100 mt-2">Sign Up</button>

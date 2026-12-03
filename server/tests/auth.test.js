@@ -33,7 +33,8 @@ async function signup(username, accountType = 'jobseeker') {
       username,
       email: `${username}@test.com`,
       password: 'TestPassword123!',
-      accountType
+      accountType,
+      ...(accountType === 'recruiter' ? { companyName: 'Test Company' } : {})
     }
   });
 
