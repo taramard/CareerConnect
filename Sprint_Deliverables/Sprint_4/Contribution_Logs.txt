@@ -28,3 +28,6 @@ Tara:
 - US-12: finalized applying to a job: added a step to confirm your information before applying, fixed gaps (missing resume file, deadline day, double-click), wrote the unit tests (AT-12.1 to AT-12.6), created the AT-12.3 to AT-12.6 issues, and ran the acceptance tests manually.
 - US-06 (finalization): Fixed the gaps in job search and filtering, added clearing and resetting of filters and an hourly wage filter, and made job type a dropdown on the job posting forms. Wrote unit tests for job search (job-search.test.js) and the acceptance test issues AT-06.3 and AT-06.4. Ran the acceptance tets AT-06.1 to AT-06.4.
 - US-18 (finalization): Fixed the gaps in filtering applicants (impossible dates are refused, the filter labels are linked to their boxes). Added the AT IDs AT-18.1 to AT-18.4 to the filter unit tests and covered the missing cases. Ran the acceptance tests AT-18.1 to AT-18.4 manually.
+- Sprint Planning 
+- Github Organization: Project board, Milestones, Wiki
+- Github Review ppt
