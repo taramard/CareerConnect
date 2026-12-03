@@ -35,8 +35,12 @@ form.addEventListener('submit', async (event) => {
     // Show a welcome-back message after successful login
     sessionStorage.setItem('showWelcomeBack', 'true');
 
-    // Adila - everybody lands on the homepage, which shows shortcuts for their account type
-    window.location.href = 'index.html';
+    // Redirect users to the dashboard matching their account type.
+    if (data.accountType === 'recruiter') {
+      window.location.href = 'recruiter-dashboard.html';
+    } else {
+      window.location.href = 'seeker-dashboard.html';
+  }
 
     // Error if cannot reach the server
   } catch (err) {

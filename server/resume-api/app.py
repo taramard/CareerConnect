@@ -1,6 +1,7 @@
 import os
 from flask import Flask, request, jsonify
 from flask_cors import CORS
+from werkzeug.exceptions import RequestEntityTooLarge
 from extract import extract_resume_text
 from feedback import get_feedback
 from recommend import get_recommendations
@@ -8,6 +9,10 @@ from recommend import get_recommendations
 app = Flask(__name__)
 CORS(app, origins=["http://localhost:3000"])
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # 5MB max upload
+
+@app.errorhandler(RequestEntityTooLarge)
+def handle_file_too_large(e):
+    return jsonify({"error": "File exceeds the 5 MB upload limit."}), 413
 
 AI_ERROR_MESSAGE = "We couldn't generate feedback right now. Please try again."
 
