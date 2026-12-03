@@ -47,7 +47,7 @@ function startServer(port, mockMode) {
       MOCK_AI: mockMode,
       PORT: String(port)
     },
-    stdio: 'ignore'
+    stdio: ['ignore', 'inherit', 'inherit']
   });
   procs.push(proc);
 }
