@@ -136,14 +136,15 @@ if (sessionStorage.getItem('showWelcomeBack') === 'true') {
 document.getElementById('nav-logout').addEventListener('click', async (event) => {
   event.preventDefault();
 
-  const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+  
+  const user = JSON.parse(localStorage.getItem('currentUser') || 'null');
 
   try {
-    if (currentUser && currentUser.token) {
+    if (user && user.token) {
       await fetch('/api/logout', {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${currentUser.token}`
+          Authorization: `Bearer ${user.token}`
         }
       });
     }
