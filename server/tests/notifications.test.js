@@ -93,8 +93,7 @@ const elsa = makeUser('Elsa', 'recruiter');
 const annie = makeUser('Annika', 'jobseeker');
 const ursie = makeUser('Ursula', 'jobseeker');
 const annieResume = addResume(annie.id, { originalName: 'annie_CV.pdf', storedName: testFile, size: 9 });
-const ursieResume = addResume(ursie.id, { originalName: 'ursie_CV.pdf', storedName: 'ursie_test_resume.pdf', size: 9});
-
+addResume(ursie.id, { originalName: 'ursie_CV.pdf', storedName: 'ursie_test_resume.pdf', size: 9 });
 const devJob = createJob({ title: 'Web Dev', company: 'Boss', location: 'Montreal', recruiterId: elsa.id });
 const soonJob = createJob({ title: 'Java Dev', company: 'Boss', location: 'Montreal', recruiterId: elsa.id, deadline: daysFromNow(2) });
 const laterJob = createJob({ title: 'Data Analyst', company: 'Boss', location: 'Laval', recruiterId: elsa.id, deadline: daysFromNow(30) });

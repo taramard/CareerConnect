@@ -9,7 +9,6 @@ const test = require('node:test');
 const assert = require('node:assert');
 const jwt = require('jsonwebtoken');
 const app = require('../server');
-const { requireAuth } = require('../auth');
 
 const server = app.listen(0);
 const base = `http://localhost:${server.address().port}/api`;
@@ -111,7 +110,6 @@ test('AT-02.2 expired tokens are rejected', async () => {
   const user = await signup('login-expired');
 
   // Create a correctly signed token that has already expired.
-  const { signToken } = require('../auth');
   const expiredToken = jwt.sign(
     {
       id: user.id,
