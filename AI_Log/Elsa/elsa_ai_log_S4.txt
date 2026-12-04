@@ -1,10 +1,113 @@
 ================================================
-Task ID/Title:
-Purpose of AI Use:
-Chat Link or Prompt/Response:
-AI-Suggested Content:
-Validation:
-Decision: Accepted / Modified before use / Rejected
-Reflection:
-Responsible Person:
+Task ID/Title: US-27 – Planning the AI job recommendations backend
+Purpose of AI Use: To get guidance on how to structure the backend and connect it to the existing AI resume feedback feature.
+Chat Link or Prompt/Response: Asked for a step-by-step explanation of how to build the job recommendation backend, including how 
+to handle job preferences, resume information, job filtering and communication between the Node and Flask backends.
+AI-Suggested Content: AI suggested splitting the responsibilities between the Node server and Flask backend. Node would retrieve 
+the user's preferences, resume text and available jobs, while Flask would handle communication with Groq. It also suggested reusing 
+the resume text already stored in the database and limiting recommendations to 50 jobs to reduce API usage.
+Validation: I compared the proposed structure with the project requirements and acceptance criteria. I checked that the resume text 
+was already available in the database and that the existing environment configuration could support the new feature.
+Decision: Modified before use
+Reflection: Planning the backend structure first helped me understand how the different parts of the feature would communicate. I 
+also had to consider how the existing resume feedback feature could be reused instead of creating unnecessary duplicate functionality.
+Responsible Person: Elsa
 ================================================
+Task ID/Title: US-27 – Job preferences table and quiz routes
+Purpose of AI Use: To get assistance with storing and validating job preferences submitted through the quiz.
+Chat Link or Prompt/Response: Asked for suggestions on handling preferred job titles, locations and employment types, including 
+saving preferences, allowing users to edit them and rejecting invalid input.
+AI-Suggested Content: AI suggested adding a job_preferences table with one row per job seeker and using GET and PUT routes to
+retrieve and update preferences. It also suggested a function to clean submitted lists by removing duplicate values and unnecessary spaces.
+Validation: I checked that the table was created automatically when the server started without deleting my existing database. 
+I tested saving and editing preferences through the routes and submitted an empty selection to check that the correct error message was returned.
+Decision: Accepted
+Reflection: I learned how ON CONFLICT can be used to save and update preferences with the same query, avoiding the need for separate routes.
+Responsible Person: Elsa
+================================================
+Task ID/Title: US-27 – Gathering the data for the AI
+Purpose of AI Use: To get guidance on retrieving the correct job postings and user information before sending them to the AI.
+Chat Link or Prompt/Response: Asked how to retrieve jobs based on the seeker's saved preferences and resume, while excluding inactive 
+postings and jobs the user had already applied to.
+AI-Suggested Content: AI suggested using a SQL query to retrieve active, non-expired jobs that the user had not applied to, ordered by the 
+newest posting date and limited to 50 results. It also suggested using the default resume or the first available resume and allowing the 
+feature to work when only preferences or a resume are available. It recommended avoiding sending personal information such as the user's name, email and ID to the AI.
+Validation: I created test cases with a closed job, an expired job and a job I had already applied to. I checked that these jobs were excluded 
+from the results. I also tested the feature with only a resume and then with only saved preferences to make sure both situations were supported.
+Decision: Accepted
+Reflection: Filtering the jobs in the database before sending them to the AI gives me more control over what information is processed. It is 
+more reliable than depending on the AI to ignore jobs that should not be recommended.
+Responsible Person: Elsa
+================================================
+Task ID/Title: US-27 – Groq prompt and Flask route
+Purpose of AI Use: To get assistance with creating the AI prompt and integrating the recommendation feature into the existing Flask backend.
+Chat Link or Prompt/Response: Asked for help implementing the AI portion of the feature, following a similar structure to the existing AI 
+resume feedback functionality.
+AI-Suggested Content: AI suggested creating a separate recommend.py file following the structure of the existing feedback.py. It helped structure 
+the prompt to include job preferences, resume information and available job postings. It also suggested requesting a score from 1 to 10 and 
+a short explanation for each recommendation in JSON format. A new Flask route and a MOCK_AI option for testing were also suggested.
+Validation: I compared the new implementation with the existing feedback.py to check that it followed the same structure and configuration. 
+I also checked that the appropriate friendly error message appeared when the AI service was unavailable and that technical error details were not exposed to the user.
+Decision: Modified before use
+Reflection: I learned more about prompt injection and why information supplied through job descriptions should be treated as data rather 
+than instructions. This is important because the job descriptions come from external sources.
+Responsible Person: Elsa
+================================================
+Task ID/Title: US-27 – Unit tests for job recommendations
+Purpose of AI Use: To get assistance with identifying and implementing unit tests for the recommendation feature without relying on the real AI service.
+Chat Link or Prompt/Response: Asked for help covering the acceptance criteria and the Definition of Done requirement that unit tests pass in CI.
+AI-Suggested Content: AI suggested creating two test files. One tested the Node backend using a fake AI server, including preference validation, 
+account access, job filtering, invalid AI responses, recommendation limits and error handling. The second tested the Flask backend using MOCK_AI to avoid making real API calls.
+Validation: I ran npm test and checked that the tests passed. I also read through the individual test cases to understand what each one was 
+checking and how the fake AI server controlled the responses.
+Decision: Accepted
+Reflection: Using a fake AI service made testing more predictable and avoided using API credits. It also allowed me to test different AI 
+responses and edge cases without depending on an external service.
+Responsible Person: Elsa
+================================================
+Task ID/Title: US-27 – Reviewing my branch before merging
+Purpose of AI Use: To get a second review of my branch and identify potential issues before merging it.
+Chat Link or Prompt/Response: Asked whether anything was missing from my branch, excluding AI testing, and whether the changes would 
+merge correctly. I provided my branch for review.
+AI-Suggested Content: AI identified that the import for get_recommendations had been removed from app.py. It explained that the tests 
+could still pass because they used MOCK_AI, even though real requests would fail. It also pointed out that I had modified some comments 
+on my teammates' lines, which could create merge conflicts.
+Validation: I restored the missing import and started the Flask server to check that it ran without the previous error. I also added 
+the two test files to my branch.
+Decision: Accepted
+Reflection: This review showed me that passing unit tests does not always guarantee that the actual application works, especially 
+when using mock services. I also need to be careful when making changes around my teammates' code to avoid unnecessary merge conflicts.
+Responsible Person: Elsa
+================================================
+Task ID/Title: US-27 – Reviewing my partner's code suggestions
+Purpose of AI Use: To get clarification on my group partner's suggested code changes and where they should be implemented.
+Chat Link or Prompt/Response: Shared six suggestions from my group partner related to error handling, unexpected AI responses and 
+prompt injection, and asked where the changes should be made.
+AI-Suggested Content: AI explained how to implement five of the suggestions, including additional error handling for resume text, 
+skipping null items in AI responses, cleaning potentially problematic characters from job information and handling TypeErrors. It 
+also suggested removing the max_tokens=2000 setting because it could cause responses to be cut off.
+Validation: I implemented the suggested changes and ran the tests to check that the updated code still worked. I also discussed the 
+max_tokens recommendation with my partner, and we decided to keep a limit but increase it.
+Decision: Modified before use
+Reflection: I learned that not every suggested change should automatically be implemented. It is important to understand the reason 
+behind a suggestion and discuss possible drawbacks before deciding whether it is appropriate for the project.
+Responsible Person: Elsa
+================================================
+Task ID/Title: US-27 – Fixing CI failing after the merge
+Purpose of AI Use: To troubleshoot why 15 tests were failing in GitHub Actions with the error message that the Flask server could 
+not start in time.
+Chat Link or Prompt/Response: Shared the CI error message and the updated get_recommendations function to investigate whether the 
+function was responsible for the failure.
+AI-Suggested Content: AI helped narrow down the issue to the Flask backend failing during startup. It suggested modifying the test 
+file to display the actual Python error instead of hiding it. After reviewing my function, it also pointed out that the line responsible 
+for sending the jobs to the AI had been deleted.
+Validation: I restored the missing line that sends the jobs to the AI and checked the CI output to identify the actual error coming 
+from app.py.
+Decision: Modified before use
+Reflection: I learned that debugging is much harder when error messages are hidden. Making the actual error visible helped narrow 
+down the problem. I also need to be more careful when applying code changes from multiple sources so that existing functionality is 
+not accidentally removed.
+Responsible Person: Elsa
+================================================
+
+
