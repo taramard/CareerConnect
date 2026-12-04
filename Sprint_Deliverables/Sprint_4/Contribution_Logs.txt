@@ -27,6 +27,12 @@ Amreen:
 - Meeting minutes
 
 Donya:
+- Preference questionnaire: Built the job preference questionnaire for job seekers. They can fill in and save their preferences, and the answers are used for the AI job recommendations.
+- I recommended jobs: Built the frontend for the AI recommended jobs section and connected it to the AI backend. The recommendations are loaded from the API and shown to the job seeker.
+- Unit tests (profile and landing page): Wrote unit tests for the job seeker profile and for the job carousel on the landing page.
+- US-28 (finalization): Added the AT IDs to the unit tests, wrote tests for the missing cases, and ran the acceptance tests manually.
+- US-03 (finalization): Added the AT IDs to the unit tests, wrote tests for the missing cases, and ran the acceptance tests manually.
+- Meeting minutes: Helped write the minutes for one of the team meetings.
 
 
 Elsa:
