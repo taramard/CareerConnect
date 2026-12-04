@@ -4,7 +4,7 @@ No AI usage for polishing the user stories and coming up with an original story.
 
 ------------------------------------------------------------------------------------------------------------------------------------------
 SPRINT 2:
-
+------------------------------------------------------------------------------------------------------------------------------------------
 Task: What function cleans and splits the search text for a job search on a job search website.
 
 Purpose of AI Use: To make the job search forgiving, so capital letters, accents and filler words don’t change the results (for example “Montréal” vs “montreal”, or “a developer job in montreal”).
@@ -39,7 +39,7 @@ Responsible Person: Amreen
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------
 SPRINT 3:
-
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
 Task ID/Title: Git Commit and Push – Committing Changes to GitHub
 
 Purpose of AI Use: To provide step-by-step guidance on how to commit changes to a GitHub repository using Git commands in PowerShell.
@@ -204,5 +204,59 @@ Validation: I reviewed the suggested security and testing considerations against
 Decision: Accepted
 
 Reflection: AI assistance helped me recognize that backend development involves more than simply retrieving and displaying information. Security, data accuracy, and handling unusual scenarios are equally important. I learned why backend endpoints must restrict access to the authenticated user's records and why testing with different datasets is necessary to ensure reliable analytics.
+
+Responsible Person: Amreen
+
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SPRINT 4
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Task ID/Title: US-01 – Reviewing signup validation and acceptance criteria
+
+Purpose of AI Use: To get assistance reviewing the signup functionality and identifying missing validation requirements and test scenarios.
+
+Chat Link or Prompt/Response: Asked for help reviewing the signup implementation, understanding the acceptance criteria and identifying which cases needed to be covered by automated tests.
+
+AI-Suggested Content: AI helped identify validation scenarios for signup, including required fields, invalid input, duplicate accounts and password requirements. It also helped organize these scenarios into acceptance tests and suggested how to verify the expected responses.
+
+Validation: I compared the suggested scenarios with the project requirements and existing signup implementation. I reviewed the test cases to make sure they matched the expected behaviour and did not duplicate existing coverage.
+
+Decision: Modified before use
+
+Reflection: Reviewing the acceptance criteria before writing tests helped me understand what the signup feature was expected to do. I also learned that testing invalid input and edge cases is just as important as testing a successful signup.
+
+Responsible Person: Amreen
+
+--------------------------------------------------------------------------
+Task ID/Title: US-01 – Troubleshooting signup test failures
+
+Purpose of AI Use: To get assistance investigating issues encountered while running the signup tests and understanding how to correct them.
+
+Chat Link or Prompt/Response: Shared the signup test implementation and terminal output and asked for help understanding test failures and checking whether the tests were correctly interacting with the backend.
+
+AI-Suggested Content: AI helped analyze the test output, identify possible causes of failures and explain how to verify the expected responses and database behaviour. It also provided guidance on checking the test setup and making corrections without unnecessarily changing the existing signup implementation.
+
+Validation: I reviewed the suggested corrections and ran the signup tests again. I also ran the complete test suite using npm.cmd test to make sure the changes did not negatively affect other features.
+
+Decision: Modified before use
+
+Reflection: Troubleshooting test failures helped me understand that a failing test does not always mean the feature itself is broken. I learned to examine the error messages and investigate whether the issue comes from the application, the test setup or the expected result.
+
+Responsible Person: Amreen
+
+--------------------------------------------------------------------------
+Task ID/Title: US-01 – Fixing CI failure and merging changes
+
+Purpose of AI Use: To troubleshoot a failing GitHub Actions test and safely prepare my changes for merging into the main branch.
+
+Chat Link or Prompt/Response: Shared the CI failure involving the test for refusing resume files larger than 5 MB. Asked for help understanding why the test failed in CI even though the Flask backend returned the expected 413 response.
+
+AI-Suggested Content: AI explained that Node's fetch() request was causing a connection error when the server rejected the oversized upload. It suggested replacing the request in that specific test with Node's built-in http.request() and manually constructing the multipart request. 
+
+Validation: I ran the individual resume-feedback tests and confirmed that the oversized-file test returned 413. I then ran the complete test suite, which passed with 392 tests and no failures. I reviewed the Git diff to confirm that only the intended test was changed, pushed the fix and verified that the pull request was merged. Finally, I ran git status and confirmed that my local main branch was up to date with a clean working tree.
+
+Decision: Modified before use
+
+Reflection: I learned that a test can fail because of how the request is sent rather than because the application itself is behaving incorrectly. I also learned the importance of checking the full test suite, reviewing changes before committing and verifying that the local repository is synchronized after merging.
 
 Responsible Person: Amreen
