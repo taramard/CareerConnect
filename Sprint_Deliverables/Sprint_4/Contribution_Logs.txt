@@ -23,7 +23,8 @@ Amreen:
 - US-21 (finalization): Fixed the deadline reminder date-handling logic to use the Montreal time zone, preventing reminders from being sent on the wrong day. Updated `notifications.test.js` to cover the exact two-day reminder window, verify that reminders are not sent three days or one day before the deadline, and ensure users who already applied do not receive a deadline reminder. Added the US-21 acceptance test IDs to the relevant notification tests.
 - US-28 (finalization) : Implemented the homepage jobs carousel and shortcuts, displaying job listings on the main page. Updated `index.html`, `home-jobs.js`, `home-shortcuts.js` and the related CSS. Also made visual refinements to the homepage, including the cursor design and carousel layout.
 - Final integration and CI: Reviewed the changes before merging, fixed the oversized resume upload test that was failing in GitHub Actions, and replaced the failing `fetch()` request with a manually constructed multipart request using Node's `http.request()`. Verified that the oversized-file test returned HTTP 413, ran the complete test suite with 392 passing tests and 0 failures, committed and pushed the fix, and merged the pull request into `main`. Updated the local `main` branch and verified that the working tree was clean and synchronized with `origin/main`.
-
+- Added Dark/Light mode 
+- Meeting minutes
 
 Donya:
 
