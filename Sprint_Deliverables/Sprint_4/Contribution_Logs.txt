@@ -19,7 +19,15 @@ Donya:
 
 
 Elsa:
-
+- US-27: Built the backend for AI job recommendations:
+   - Job seekers can save and edit their preferences: job titles, locations including Remote, and job types. Empty or invalid choices are refused with a clear message.
+   - The recommendations route sends the AI the saved preferences, the resume text, and the 50 newest open jobs the user hasn't applied to.
+   - Added a Flask route that calls Groq, with protection against prompt injection.
+   - The AI's answer is checked so only real jobs are shown, sorted best match first, top 10.
+   - A friendly error is shown if the AI fails, and the API key is never sent to the browser.
+- US-27: Wrote the unit tests for the recommendations, using a fake AI and MOCK_AI so Groq is never called (job-recommendations.test.js, job-recommendations-ai.test.js).
+- US-27: Applied the code review fixes: crash protection for unreadable resumes and broken AI answers, and removing < > from job, resume and preference text. Fixed a missing import found before merging, and made the tests print Flask's startup errors so CI failures are easier to find.
+- Created the video review of CareerConnects features
 
 Tara:
 - US-20 (finalization): Fixed the gaps in the application history (the date an application is sent was the UTC date, so one day ahead in the evening; recruiters could open My Applications). Added unit tests for them and AT IDs to every test (application-history.test.js, AT-20.1 to AT-20.6) and created the AT-20.6 issue. Ran the acceptance tests AT-20.1 to AT-20.6 manually.
