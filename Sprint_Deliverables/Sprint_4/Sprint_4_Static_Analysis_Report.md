@@ -64,5 +64,5 @@ The ESLint configuration and the interpretation of the first report were prepare
 
 ## 6. Maintenance notes
 
-- New code is checked by ESLint on every push and pull request. Fix new errors and warnings before merging.
+- ESLint checks the whole project on every push and pull request, so any new code is analysed too. Fix new errors and warnings before merging.
 - If a rule must be turned off for one line, add an `eslint-disable-next-line` comment that explains why (see issue 5).
