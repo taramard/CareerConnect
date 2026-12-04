@@ -26,11 +26,15 @@ Section 5.3 of the Sprint 4 description: use a static analysis tool, integrate i
 | Run | Result | File |
 |---|---|---|
 | Before the fixes | 7 problems (0 errors, 7 warnings) | `Sprint_4_Static_Analysis_Before.txt` |
-| After the fixes | 0 problems | `Sprint_4_Static_Analysis_After.txt` |
+| After the fixes (PR #334) | 0 problems | `Sprint_4_Static_Analysis_After.txt` |
+| After later merges (Dec 3) | 4 problems (0 errors, 4 warnings) | `npm run lint` before PR #364 |
+| After the second round of fixes (PR #364) | 0 problems | `npm run lint` after PR #364 |
 
-No bug or vulnerability was reported: all 7 findings were code smells (unused variables and shadowed names).
+No bug or vulnerability was reported: all 7 findings were code smells (unused variables and shadowed names). Four new code-smell warnings appeared after later merges and were fixed in a second round (PR #364).
 
 ## 3. Issues found and how they were handled
+
+Issues 1 to 7 were fixed in PR #334. Issues 8 to 11 appeared after later merges and were fixed in PR #364.
 
 | # | File | Line | Rule | Issue | Decision | Commit |
 |---|---|---|---|---|---|---|
@@ -41,14 +45,18 @@ No bug or vulnerability was reported: all 7 findings were code smells (unused va
 | 5 | `server/resume_b.js` | 207 | `no-unused-vars` | `next` is never used in the Multer error handler. | **Justified exception.** Express only treats a function as an error handler when it has 4 parameters, so `next` must stay. Documented with an `eslint-disable-next-line` comment and an explanation. | `14d1f32` |
 | 6 | `server/tests/candidates.test.js` | 35 | `no-shadow` | The parameter `path` of the `api` helper hides the `path` module. | **Fixed.** Renamed to `urlPath`. | `55e618c` |
 | 7 | `server/tests/notifications.test.js` | 97 | `no-shadow` | The `find` callback parameter `n` hides the variable `n` being declared. | **Fixed.** Renamed to `item`. | `55e618c` |
+| 8 | `public/scripts/include_header.js` | 139 | `no-shadow` | `currentUser` in the logout handler hides the `currentUser` declared on line 67. | **Fixed.** Renamed to `user`. | `53eb2df` |
+| 9 | `server/tests/auth.test.js` | 12 | `no-unused-vars` | `requireAuth` is imported but never used. | **Fixed.** Removed the import. | `15e142f` |
+| 10 | `server/tests/auth.test.js` | 114 | `no-unused-vars` | `signToken` is imported but never used. | **Fixed.** Removed the import. | `15e142f` |
+| 11 | `server/tests/notifications.test.js` | 96 | `no-unused-vars` | `ursieResume` is assigned but never used. | **Fixed.** Kept the call (it adds Ursula's resume to the test database) and removed the variable. | `1feec14` |
 
 ## 4. Verification
 
-- `npm test` in `server/`: 228 tests, 228 pass, 0 fail (after the fixes).
-- `npm run lint`: 0 problems.
+- `npm test` in `server/`: 400 tests, 400 pass, 0 fail (after the second round of fixes). At the time of PR #334: 228 tests, 228 pass.
+- `npm run lint`: 0 problems (after PR #334, and again after PR #364).
 - Manual check: account creation with a full name that contains a space still works.
 - CI run with the ESLint step: https://github.com/taramard/CareerConnect/actions/runs/45937595650
-- PR: #334
+- PRs: #334 and #364
 
 ## 5. Use of AI
 
@@ -56,5 +64,5 @@ The ESLint configuration and the interpretation of the first report were prepare
 
 ## 6. Maintenance notes
 
-- New code is checked by ESLint on every push and pull request. Fix new errors before merging.
+- New code is checked by ESLint on every push and pull request. Fix new errors and warnings before merging.
 - If a rule must be turned off for one line, add an `eslint-disable-next-line` comment that explains why (see issue 5).
